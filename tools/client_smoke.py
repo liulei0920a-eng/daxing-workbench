@@ -92,8 +92,15 @@ if(Environment.GetEnvironmentVariable("DXB_TEST_WORKER")=="1")
 
     Func<string, int> stepCount = path =>
     {
-        try { return File.Exists(path) ? File.ReadAllLines(path).Length : 0; }
-        catch { return -1; }
+        // A poll must not deny the worker write access to its next step on Windows.
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd().Count(c => c == '\n');
+        }
+        catch (FileNotFoundException) { return 0; }
+        catch (IOException) { return -1; }
     };
     async Task<bool> WaitTerminal(string job, string want, int timeoutMs)
     {
