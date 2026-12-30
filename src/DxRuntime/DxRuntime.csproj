@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <RootNamespace>DxCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../DxCore/**/*.cs" Exclude="../DxCore/bin/**;../DxCore/obj/**;../DxCore/Boot.cs;../DxCore/SelfTest.cs;../DxCore/Ai/*.cs;../DxCore/Business/*.cs;../DxCore/Checkin/*.cs;../DxCore/Library/*.cs;../DxCore/Gallery/*.cs;../DxCore/ImageBatch/*.cs;../DxCore/Release/*.cs;../DxCore/Shop/*.cs;../DxCore/Xiumi/*.cs;../DxCore/Modules/Toolbox*.cs" />
+    <Compile Include="../DxCore/Checkin/JsonHelp.cs;../DxCore/Checkin/Scheduler.cs" />
+    <Compile Include="../Shared/StoragePaths.cs" />
+    <EmbeddedResource Include="../../market/packages/daxing.*.json" LogicalName="market.%(Filename).json" />
+    <EmbeddedResource Include="../../market/native.pub" LogicalName="native.trust" />
+    <EmbeddedResource Include="../../market/trust.pub" LogicalName="market.trust" />
+    <InternalsVisibleTo Include="DxCore.Tests" />
+    <InternalsVisibleTo Include="DxCore" />
+    <InternalsVisibleTo Include="DxTool.ai" />
+    <InternalsVisibleTo Include="DxTool.business" />
+    <InternalsVisibleTo Include="DxTool.checkin" />
+    <InternalsVisibleTo Include="DxTool.docs" />
+    <InternalsVisibleTo Include="DxTool.gallery" />
+    <InternalsVisibleTo Include="DxTool.imagebatch" />
+    <InternalsVisibleTo Include="DxTool.release" />
+    <InternalsVisibleTo Include="DxTool.shop" />
+    <InternalsVisibleTo Include="DxTool.xiumi" />
+    <InternalsVisibleTo Include="DxTool.toolbox" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <PackageReference Include="SkiaSharp" Version="3.116.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.116.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.116.1" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.56.0" />
+    <PackageReference Include="ClosedXML" Version="0.105.0" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(DxMinimal)' == 'true'">
+    <DefineConstants>$(DefineConstants);DX_MINIMAL</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DxMinimal)' == 'true'">
+    <Compile Remove="../DxCore/Shop.cs;../DxCore/Browser.cs;../DxCore/Toolbox*.cs" />
+    <PackageReference Remove="Microsoft.Playwright;ClosedXML" />
+  </ItemGroup>
+</Project>

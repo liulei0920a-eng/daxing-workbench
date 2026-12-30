@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DxWorkbench.App.Views.Dialogs.GalleryWorkspaceDialog"
+        Title="{DynamicResource Loc.Workspace}" Width="620" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource CardBrush}">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock x:Name="Heading" Classes="h2" FontSize="19" TextAlignment="Center" />
+    <TextBlock Text="{DynamicResource Loc.WorkspaceName}" Classes="label" />
+    <TextBox x:Name="NameBox" MaxLength="80" Watermark="{DynamicResource Loc.EGNewCollection}" />
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{DynamicResource Loc.FolderPaths}" Classes="label" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Content="{DynamicResource Loc.ChooseFolder}" Classes="ghost" Click="OnPickFolder" />
+    </Grid>
+    <TextBox x:Name="PathsBox" Height="146" AcceptsReturn="True"
+             Watermark="{DynamicResource Loc.OneFullPathPerLineYou}" />
+    <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="False" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,6,0,0">
+      <Button Classes="ghost dialog-action" IsCancel="True" Content="{DynamicResource Loc.Cancel}" Click="OnCancel" />
+      <Button Classes="primary dialog-action" IsDefault="True" Content="{DynamicResource Loc.Save}" Click="OnSave" />
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DxWorkbench.App.Views.Dialogs.UpdateDialog"
+        Title="{DynamicResource Loc.UpdateAvailable}" Width="560" SizeToContent="Height" MaxHeight="660"
+        CanResize="False" CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource CardBrush}">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto" Margin="26,22,26,22" RowSpacing="16">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+      <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSolidBrush}" VerticalAlignment="Center">
+        <Path Data="{StaticResource IconStar}" Width="20" Height="20" Stretch="Uniform"
+              Fill="{DynamicResource TextOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+        <TextBlock Name="HeaderText" Text="{DynamicResource Loc.UpdateAvailable}" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock Name="SubtitleText" Classes="muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="panel" Padding="14,10">
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{DynamicResource Loc.NewVersion}" Classes="label" FontSize="11.5"/>
+          <TextBlock Name="VersionValue" FontSize="15" FontWeight="SemiBold" Classes="accent"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="{DynamicResource Loc.CurrentVersion}" Classes="label" FontSize="11.5"/>
+          <TextBlock Name="CurrentValue" FontSize="13.5" FontWeight="SemiBold"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="2">
+          <TextBlock Text="{DynamicResource Loc.DownloadSize}" Classes="label" FontSize="11.5"/>
+          <TextBlock Name="SizeValue" FontSize="13.5" FontWeight="SemiBold"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="2" Classes="panel" Padding="16,12">
+      <Grid RowDefinitions="Auto,Auto" RowSpacing="6">
+        <TextBlock Text="{DynamicResource Loc.WhatSNew}" FontSize="13" FontWeight="SemiBold"/>
+        <ScrollViewer Grid.Row="1" MaxHeight="280" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+          <StackPanel Name="NotesPanel" Spacing="6" Margin="0,0,6,0"/>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <Button Grid.Row="3" Name="ConfirmAction" Classes="primary dialog-action" Content="{DynamicResource Loc.Ok2}"
+            HorizontalAlignment="Center" IsDefault="True" IsCancel="True" Click="OnConfirm"/>
+  </Grid>
+</Window>

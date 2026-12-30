@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>HelloUi.Backend</AssemblyName>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <DxRuntimePath Condition="'$(DxRuntimePath)' == ''">../../.work/artifacts/bin/DxRuntime/debug/DxRuntime.dll</DxRuntimePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="UiPlugin.cs" />
+    <Reference Include="DxRuntime">
+      <HintPath>$(DxRuntimePath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

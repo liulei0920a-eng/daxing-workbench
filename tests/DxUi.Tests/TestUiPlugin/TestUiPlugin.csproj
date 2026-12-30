@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DxUi.TestUi</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/DxWorkbench.UiContracts/DxWorkbench.UiContracts.csproj" Private="false" />
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+  </ItemGroup>
+</Project>

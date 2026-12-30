@@ -1,0 +1,17 @@
+<Project>
+  <!-- One maintained version source; MSBuild generates AssemblyInfo for every binary. -->
+  <PropertyGroup>
+    <DxManifest>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.json'))</DxManifest>
+    <DxVersion>$([System.Text.RegularExpressions.Regex]::Match('$(DxManifest)', '&quot;version&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Groups[1].Value)</DxVersion>
+    <DxBuild>$([System.Text.RegularExpressions.Regex]::Match('$(DxManifest)', '&quot;build&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Groups[1].Value)</DxBuild>
+    <DxEnv>$([System.Text.RegularExpressions.Regex]::Match('$(DxManifest)', '&quot;env&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Groups[1].Value)</DxEnv>
+    <Version>$(DxVersion)</Version>
+    <InformationalVersion>$(DxVersion)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="DxVersion" Value="$(DxVersion)" />
+    <AssemblyMetadata Include="DxBuild" Value="$(DxBuild)" />
+    <AssemblyMetadata Include="DxEnv" Value="$(DxEnv)" />
+  </ItemGroup>
+</Project>

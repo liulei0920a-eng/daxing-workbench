@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <RootNamespace>DxCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../DxRuntime/DxRuntime.csproj" />
+    <InternalsVisibleTo Include="DxCore.Tests" />
+    <Compile Include="../../DxCore/Xiumi/*.cs" />
+  </ItemGroup>
+</Project>

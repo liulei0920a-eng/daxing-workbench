@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DxWorkbench.App.ViewModels"
+             x:Class="DxWorkbench.App.Views.Pages.CheckinPage"
+             x:DataType="vm:CheckinPageViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="14" Margin="0,0,6,0">
+
+      <!-- 验证码识别组件缺失时会一直刷新验证码，必须显眼地提示 -->
+      <Border Classes="card" IsVisible="{Binding HasOcrProblem}"
+              Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding OcrTitle}" FontWeight="SemiBold"
+                     Foreground="{DynamicResource WarnBrush}" />
+          <TextBlock Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}"
+                     Text="{Binding OcrHint}" />
+        </StackPanel>
+      </Border>
+
+      <!-- 定时设置 -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+            <TextBlock Text="{DynamicResource Loc.Schedule}" Classes="h2" />
+            <TextBlock Grid.Column="1" Text="{Binding ScheduleText}" Classes="label"
+                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ScheduleText}" />
+          </Grid>
+
+          <CheckBox Content="{DynamicResource Loc.EnableDailyCheckIn}" IsChecked="{Binding Enabled}" />
+
+          <WrapPanel ItemSpacing="24" LineSpacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{DynamicResource Loc.RunDailyAt}" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBox Text="{Binding HourText}" Width="52" MaxLength="2" Classes="num" />
+              <TextBlock Text="{DynamicResource Loc.H}" Classes="label" VerticalAlignment="Center" />
+              <TextBox Text="{Binding MinuteText}" Width="52" MaxLength="2" Classes="num" Margin="8,0,0,0" />
+              <TextBlock Text="{DynamicResource Loc.Min}" Classes="label" VerticalAlignment="Center" />
+            </StackPanel>
+            <CheckBox Content="{DynamicResource Loc.RunInBackgroundHideBrowser}" IsChecked="{Binding Headless}" />
+          </WrapPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{DynamicResource Loc.CaptchaRetries}" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox Text="{Binding RetryText}" Width="52" MaxLength="2" Classes="num" />
+            <TextBlock Text="{DynamicResource Loc.RetriesWithANewImage}" Classes="label" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <CheckBox Content="{DynamicResource Loc.CatchUpAtLoginIfNot}"
+                    IsChecked="{Binding Startup}" />
+        </StackPanel>
+      </Border>
+
+      <!-- 账号列表 -->
+      <Border Classes="card" Padding="0">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="18,16,18,10">
+            <TextBlock Text="{DynamicResource Loc.Accounts}" Classes="h2" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <TextBlock Text="{DynamicResource Loc.DoubleClickARowToEdit}" Classes="label" FontSize="11.5" Opacity="0.72" />
+              <TextBlock Text="{Binding AccountCountText}" Classes="label" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="18,0,18,16">
+            <Border Classes="table" MinHeight="176">
+              <Grid RowDefinitions="Auto,*">
+                <Border Classes="tableHead">
+                  <Grid ColumnDefinitions="1.2*,2*,80,84">
+                    <TextBlock Text="{DynamicResource Loc.Notes}" Classes="label" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource Loc.Account}" Classes="label" FontSize="12" />
+                    <TextBlock Grid.Column="2" Text="{DynamicResource Loc.Status}" Classes="label" FontSize="12" />
+                    <TextBlock Grid.Column="3" Text="{DynamicResource Loc.Password}" Classes="label" FontSize="12" />
+                  </Grid>
+                </Border>
+
+                <ListBox Grid.Row="1" Name="AccountList" Classes="table"
+                         ItemsSource="{Binding Accounts}"
+                         SelectedItem="{Binding SelectedAccount}"
+                         DoubleTapped="OnAccountDoubleTapped"
+                         MinHeight="150">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AccountRow">
+                      <Grid ColumnDefinitions="1.2*,2*,80,84">
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Username}" Classes="mono"
+                                   FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Username}" />
+                        <TextBlock Grid.Column="2" Text="{l:Translate {Binding StateText}}" VerticalAlignment="Center"
+                                   Foreground="{Binding StateBrush}" />
+                        <TextBlock Grid.Column="3" Text="{l:Translate {Binding PasswordText}}" FontSize="12.5"
+                                   FontWeight="{Binding PasswordWeight}" VerticalAlignment="Center"
+                                   Foreground="{Binding PasswordBrush}"
+                                   ToolTip.Tip="{Binding PasswordTip}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+
+            <StackPanel Grid.Column="1" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Top">
+              <Button Classes="ghost" Content="{DynamicResource Loc.AddAccount}" Width="104" Command="{Binding AddAccountCommand}" />
+              <Button Classes="ghost" Content="{DynamicResource Loc.Edit}" Width="104" Command="{Binding EditAccountCommand}" />
+              <Button Classes="ghost" Content="{DynamicResource Loc.Delete}" Width="104" Command="{Binding DeleteAccountCommand}" />
+              <Button Classes="ghost" Content="{DynamicResource Loc.Toggle}" Width="104" Command="{Binding ToggleAccountCommand}" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- 动作 -->
+      <StackPanel Spacing="8">
+        <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button Classes="primary" Content="{DynamicResource Loc.TestNow}" Command="{Binding TestCommand}" />
+        <Button Classes="ghost" Name="SaveBtn" Content="{DynamicResource Loc.SaveSettings}" Command="{Binding SaveCommand}" />
+        <Button Classes="ghost" Content="{DynamicResource Loc.ViewLog}" Command="{Binding OpenLogCommand}" />
+        </WrapPanel>
+        <TextBlock Text="{Binding Status}" Classes="label" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Border Classes="card" Padding="16,14">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding TodayText}" Classes="value" />
+          <TextBlock Text="{DynamicResource Loc.TheBackendHandlesSchedulingAccountsAnd}"
+                     Classes="label" FontSize="11.5" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextTertiaryBrush}" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

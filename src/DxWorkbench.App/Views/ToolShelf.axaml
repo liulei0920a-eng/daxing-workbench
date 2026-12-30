@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:DxWorkbench.App.ViewModels" x:Class="DxWorkbench.App.Views.ToolShelf"
+    x:DataType="vm:MainWindowViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.shelf">
+      <Setter Property="Width" Value="178"/>
+      <Setter Property="Padding" Value="9,15,9,14"/>
+    </Style>
+    <Style Selector="Border.shelf.compact">
+      <Setter Property="Width" Value="54"/>
+      <Setter Property="Padding" Value="6,15,6,14"/>
+    </Style>
+    <Style Selector="Border.compact TextBlock, Border.compact Path.tool-grip">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Button.shelf-action">
+      <Setter Property="Padding" Value="8,8"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Border.shortcut-row">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="9"/>
+    </Style>
+    <Style Selector="Border.shortcut-row:pointerover">
+      <Setter Property="Background" Value="{DynamicResource NavHoverBrush}"/>
+    </Style>
+    <Style Selector="Border.shortcut-row.active">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+    </Style>
+    <Style Selector="Border.active Path.nav-icon">
+      <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Border.active TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.shortcut /template/ ContentPresenter">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+  </UserControl.Styles>
+  <Border x:Name="Shelf" Classes="shelf" Background="{DynamicResource NavBrush}"
+          BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <Button Classes="shelf-action" Command="{Binding ReturnToWorkspaceCommand}"
+              ToolTip.Tip="{DynamicResource Loc.BackToWorkspace}" AutomationProperties.Name="{DynamicResource Loc.BackToWorkspace}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Path Classes="nav-icon" Width="15" Height="15" Data="M11,5 L4,12 L11,19 M4,12 H21" VerticalAlignment="Center"/>
+          <TextBlock Text="{DynamicResource Loc.BackToWorkspace}" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Button>
+      <TextBlock Grid.Row="1" Text="{DynamicResource Loc.Pinned}" Classes="muted" Margin="10,7,0,0" ToolTip.Tip="{DynamicResource Loc.DragToReorder}"/>
+      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+          <TextBlock Classes="muted" TextWrapping="Wrap" Margin="10,0" IsVisible="{Binding !HasPins}"
+                     Text="{DynamicResource Loc.PinToolsToSwitchBetweenThem}"/>
+          <ItemsControl x:Name="Shortcuts" ItemsSource="{Binding PinnedTools}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ToolCard">
+                <Border Classes="shortcut-row" Classes.active="{Binding Active}" Margin="0,0,0,5">
+                  <Button Classes="shortcut" Padding="9,8" MinHeight="38" HorizontalAlignment="Stretch"
+                          Click="OnOpen" AutomationProperties.Name="{l:Translate {Binding Name}}" ToolTip.Tip="{l:Translate {Binding Name}}">
+                    <Grid ColumnDefinitions="20,*,Auto">
+                      <Path Classes="nav-icon" Data="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="1" Text="{l:Translate {Binding Name}}" VerticalAlignment="Center" Margin="7,0,5,0" TextTrimming="CharacterEllipsis"/>
+                      <Path Grid.Column="2" Classes="tool-grip" Cursor="SizeAll" ToolTip.Tip="{DynamicResource Loc.DragToReorderPinnedTools}"/>
+                    </Grid>
+                  </Button>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+      <Button Grid.Row="3" Classes="shelf-action" IsVisible="{Binding CanPinCurrent}"
+              Command="{Binding ToggleCurrentPinCommand}" ToolTip.Tip="{l:Translate {Binding ActiveTool.PinText}}"
+              AutomationProperties.Name="{l:Translate {Binding ActiveTool.PinText}}" Classes.pinned="{Binding ActiveTool.Pinned, FallbackValue=False}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Path Classes="tool-pin"/>
+          <TextBlock Text="{l:Translate {Binding ActiveTool.PinText}}" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

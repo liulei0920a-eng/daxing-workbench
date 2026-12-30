@@ -1,0 +1,9 @@
+{
+  "name": "hello-ui",
+  "version": "1.0.0",
+  "assembly": "HelloUi.Backend.dll",
+  "uiAssembly": "HelloUi.Ui.dll",
+  "description": "原生 UI 插件示例：自定义 Avalonia 页面、子导航、对话框与 RPC 调用。",
+  "permissions": ["ui"],
+  "enabled": true
+}

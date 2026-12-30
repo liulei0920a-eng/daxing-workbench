@@ -1,0 +1,7 @@
+# macOS/Linux 上直接执行的脚本必须是 LF。
+# 少了这一行，脚本被检出成 CRLF 后运行会报：
+#   bash: ./build_mac.sh: /bin/bash^M: bad interpreter: No such file or directory
+*.sh text eol=lf
+*.py text eol=lf
+
+# Avalonia 的 XAML 与 csproj 无所谓，交给 git 默认处理

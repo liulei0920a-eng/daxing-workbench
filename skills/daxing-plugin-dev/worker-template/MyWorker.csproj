@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>MyWorker</AssemblyName>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <DxRuntimePath Condition="'$(DxRuntimePath)' == ''">../lib/DxRuntime.dll</DxRuntimePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="DxRuntime">
+      <HintPath>$(DxRuntimePath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

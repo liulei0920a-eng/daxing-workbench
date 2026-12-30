@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>MyUi.Ui</AssemblyName>
+    <RootNamespace>MyUiTool</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- Skill ZIP unpack layout: ../lib/DxWorkbench.UiContracts.dll. If you copy this project out,
+         pass -p:DxUiContractsPath=/absolute/path/to/lib/DxWorkbench.UiContracts.dll when building. -->
+    <DxUiContractsPath Condition="'$(DxUiContractsPath)' == ''">../lib/DxWorkbench.UiContracts.dll</DxUiContractsPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="BackendPlugin.cs" />
+    <Reference Include="DxWorkbench.UiContracts">
+      <HintPath>$(DxUiContractsPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+  </ItemGroup>
+</Project>

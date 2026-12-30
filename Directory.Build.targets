@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup Condition="'$(DxPluginVersion)' != '' and $([System.String]::Copy('$(MSBuildProjectName)').StartsWith('DxTool.'))">
+    <AssemblyVersion>$(DxPluginVersion).0</AssemblyVersion>
+    <FileVersion>$(DxPluginVersion).0</FileVersion>
+    <InformationalVersion>$(DxPluginVersion)</InformationalVersion>
+  </PropertyGroup>
+  <Target Name="ValidateDxVersion" BeforeTargets="GenerateAssemblyInfo">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DxVersion)', '^\d+\.\d+\.\d+$'))"
+           Text="version.json must contain a valid x.y.z version." />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DxBuild)', '^\d{4}-\d{2}-\d{2}$'))"
+           Text="version.json must contain a yyyy-MM-dd build date." />
+    <Error Condition="'$(DxEnv)' == ''" Text="version.json must declare an environment version." />
+  </Target>
+</Project>

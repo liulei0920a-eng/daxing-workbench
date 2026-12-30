@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>DxWorkbench.App</RootNamespace>
+    <AssemblyName>DxWorkbench</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="11.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../market/templates/*.json" LogicalName="template.%(Filename).json" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/SKILL.md" LogicalName="daxing-plugin-dev/SKILL.md" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/validate_plugin.py" LogicalName="daxing-plugin-dev/validate_plugin.py" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/install_plugin.py" LogicalName="daxing-plugin-dev/install_plugin.py" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/update_skill.py" LogicalName="daxing-plugin-dev/update_skill.py" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/native-template/MyPlugin.csproj" LogicalName="daxing-plugin-dev/native-template/MyPlugin.csproj" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/native-template/Plugin.cs" LogicalName="daxing-plugin-dev/native-template/Plugin.cs" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/native-template/plugin.json" LogicalName="daxing-plugin-dev/native-template/plugin.json" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/ui-template/MyUi.Backend.csproj" LogicalName="daxing-plugin-dev/ui-template/MyUi.Backend.csproj" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/ui-template/MyUi.Ui.csproj" LogicalName="daxing-plugin-dev/ui-template/MyUi.Ui.csproj" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/ui-template/BackendPlugin.cs" LogicalName="daxing-plugin-dev/ui-template/BackendPlugin.cs" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/ui-template/UiPlugin.cs" LogicalName="daxing-plugin-dev/ui-template/UiPlugin.cs" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/ui-template/plugin.json" LogicalName="daxing-plugin-dev/ui-template/plugin.json" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/worker-template/MyWorker.csproj" LogicalName="daxing-plugin-dev/worker-template/MyWorker.csproj" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/worker-template/Worker.cs" LogicalName="daxing-plugin-dev/worker-template/Worker.cs" />
+    <EmbeddedResource Include="../../skills/daxing-plugin-dev/worker-template/plugin.json" LogicalName="daxing-plugin-dev/worker-template/plugin.json" />
+    <EmbeddedResource Include="Assets/Strings.json" LogicalName="DxWorkbench.Strings.json" />
+    <AvaloniaResource Include="Assets\app.ico" />
+    <None Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DxWorkbench.UiContracts\DxWorkbench.UiContracts.csproj" />
+    <!-- Ship DxRuntime.dll beside DxWorkbench.exe so native plugins can compile locally,
+         and copy it into Skill ZIP output / tests without pulling DxRuntime NuGet deps into the frontend. -->
+    <ProjectReference Include="..\DxRuntime\DxRuntime.csproj" ReferenceOutputAssembly="false" OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup><Compile Include="..\Shared\StoragePaths.cs" Link="StoragePaths.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\Shared\ImageBatchContracts.cs" Link="ImageBatchContracts.cs" /></ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DxCore.Tests" />
+    <InternalsVisibleTo Include="DxUi.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,214 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DxWorkbench.App.ViewModels"
+             x:Class="DxWorkbench.App.Views.Pages.XiumiPage"
+             x:DataType="vm:XiumiPageViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="14">
+      <Border Classes="card" Padding="16,14" Margin="0,0,6,0">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{DynamicResource Loc.Activity}" Classes="h2" />
+              <TextBlock Text="{Binding WorkflowStatus}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+              <Button Content="{DynamicResource Loc.CloseXiumi}" Command="{Binding RunCommand}" CommandParameter="close" />
+              <Button Content="{DynamicResource Loc.CloseWebsiteAdmin}" Command="{Binding RunCommand}" CommandParameter="closePortal" />
+            </StackPanel>
+          </Grid>
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Height="4" />
+        </StackPanel>
+      </Border>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="14" Margin="0,0,6,8" IsEnabled="{Binding !Busy}">
+
+        <!-- 秀米账号 -->
+        <Border Classes="card" Padding="0">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="18,14,18,8">
+              <TextBlock Text="{DynamicResource Loc.XiumiAccounts}" Classes="h2" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Loc.DoubleClickARowToEdit}" Classes="label" FontSize="11.5" Opacity="0.72" />
+                <TextBlock Text="{Binding AccountCountText}" Classes="label" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="18,0,18,14">
+              <Border Classes="table" MinHeight="152">
+                <Grid RowDefinitions="Auto,*">
+                  <Border Classes="tableHead">
+                    <Grid ColumnDefinitions="1.2*,2*,80,84">
+                      <TextBlock Text="{DynamicResource Loc.Notes}" Classes="label" FontSize="12" />
+                      <TextBlock Grid.Column="1" Text="{DynamicResource Loc.PhoneEmail2}" Classes="label" FontSize="12" />
+                      <TextBlock Grid.Column="2" Text="{DynamicResource Loc.Status}" Classes="label" FontSize="12" />
+                      <TextBlock Grid.Column="3" Text="{DynamicResource Loc.Password}" Classes="label" FontSize="12" />
+                    </Grid>
+                  </Border>
+                  <ListBox Grid.Row="1" Name="AccountList" Classes="table"
+                           ItemsSource="{Binding Accounts}"
+                           SelectedItem="{Binding SelectedAccount}"
+                           DoubleTapped="OnAccountDoubleTapped"
+                           MinHeight="120">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:AccountRow">
+                        <Grid ColumnDefinitions="1.2*,2*,80,84">
+                          <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Username}" Classes="mono"
+                                     FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Username}" />
+                          <TextBlock Grid.Column="2" Text="{l:Translate {Binding StateText}}" VerticalAlignment="Center"
+                                     Foreground="{Binding StateBrush}" />
+                          <TextBlock Grid.Column="3" Text="{l:Translate {Binding PasswordText}}" FontSize="12.5"
+                                     FontWeight="{Binding PasswordWeight}" VerticalAlignment="Center"
+                                     Foreground="{Binding PasswordBrush}"
+                                     ToolTip.Tip="{Binding PasswordTip}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Top">
+                <Button Classes="ghost" Content="{DynamicResource Loc.AddAccount}" Width="104" Command="{Binding AddAccountCommand}" />
+                <Button Classes="ghost" Content="{DynamicResource Loc.Edit}" Width="104" Command="{Binding EditAccountCommand}" />
+                <Button Classes="ghost" Content="{DynamicResource Loc.Delete}" Width="104" Command="{Binding DeleteAccountCommand}" />
+                <Button Classes="ghost" Content="{DynamicResource Loc.Toggle}" Width="104" Command="{Binding ToggleAccountCommand}" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+
+        <!-- 网站后台账号 -->
+        <Border Classes="card" Padding="0">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto" Margin="18,14,18,6">
+              <TextBlock Text="{DynamicResource Loc.WebsiteAccount}" Classes="h2" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Loc.DoubleClickToEditRightClick}" Classes="label" FontSize="11.5" Opacity="0.72" />
+                <TextBlock Text="{Binding PortalAccountCountText}" Classes="label" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Grid.Row="1" Text="{Binding PortalSelectionText}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="18,0,18,8" />
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="18,0,18,12">
+              <Border Classes="table" MinHeight="132">
+                <Grid RowDefinitions="Auto,*">
+                  <Border Classes="tableHead">
+                    <Grid ColumnDefinitions="0.85*,1.25*,1.05*,64,1.05*,0.95*,56,64">
+                      <TextBlock Text="{DynamicResource Loc.Notes}" Classes="label" FontSize="11.5" />
+                      <TextBlock Grid.Column="1" Text="{DynamicResource Loc.MemberPortal2}" Classes="label" FontSize="11.5" />
+                      <TextBlock Grid.Column="2" Text="{DynamicResource Loc.Login}" Classes="label" FontSize="11.5" />
+                      <TextBlock Grid.Column="3" Text="{DynamicResource Loc.Language}" Classes="label" FontSize="11.5" />
+                      <TextBlock Grid.Column="4" Text="{DynamicResource Loc.WechatAccount}" Classes="label" FontSize="11.5" />
+                      <TextBlock Grid.Column="5" Text="{DynamicResource Loc.Category}" Classes="label" FontSize="11.5" />
+                      <TextBlock Grid.Column="6" Text="{DynamicResource Loc.Status}" Classes="label" FontSize="11.5" />
+                      <TextBlock Grid.Column="7" Text="{DynamicResource Loc.Password}" Classes="label" FontSize="11.5" />
+                    </Grid>
+                  </Border>
+                  <ListBox Grid.Row="1" Name="PortalAccountList" Classes="table"
+                           ItemsSource="{Binding PortalAccounts}"
+                           SelectedItem="{Binding SelectedPortalAccount}"
+                           DoubleTapped="OnPortalAccountDoubleTapped"
+                           MinHeight="100">
+                    <ListBox.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="{DynamicResource Loc.CopyAccount}" Click="OnDuplicatePortalAccountClick" />
+                        <MenuItem Header="{DynamicResource Loc.EditAccount}" Click="OnEditPortalAccountClick" />
+                      </ContextMenu>
+                    </ListBox.ContextMenu>
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PortalAccountRow">
+                        <Grid ColumnDefinitions="0.85*,1.25*,1.05*,64,1.05*,0.95*,56,64">
+                          <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                          <TextBlock Grid.Column="1" Text="{Binding PortalText}" Classes="mono" FontSize="11.5"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PortalText}" />
+                          <TextBlock Grid.Column="2" Text="{Binding Username}" Classes="mono" FontSize="11.5"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Username}" />
+                          <TextBlock Grid.Column="3" Text="{Binding Lang}" FontSize="11.5" VerticalAlignment="Center" ToolTip.Tip="{Binding LangText}" />
+                          <TextBlock Grid.Column="4" Text="{Binding TargetAccountText}" FontSize="11.5"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TargetAccountText}" />
+                          <TextBlock Grid.Column="5" Text="{Binding CategoryText}" FontSize="11.5"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CategoryText}" />
+                          <TextBlock Grid.Column="6" Text="{l:Translate {Binding StateText}}" FontSize="11.5" VerticalAlignment="Center" Foreground="{Binding StateBrush}" />
+                          <TextBlock Grid.Column="7" Text="{l:Translate {Binding PasswordText}}" FontSize="11.5"
+                                     FontWeight="{Binding PasswordWeight}" VerticalAlignment="Center"
+                                     Foreground="{Binding PasswordBrush}" ToolTip.Tip="{Binding PasswordTip}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Top">
+                <Button Classes="ghost" Content="{DynamicResource Loc.AddAccount2}" Width="112" Command="{Binding AddPortalAccountCommand}" />
+                <Button Classes="ghost" Content="{DynamicResource Loc.EditAccount}" Width="112" Command="{Binding EditPortalAccountCommand}" />
+                <Button Classes="ghost" Content="{DynamicResource Loc.DeleteAccount}" Width="112" Command="{Binding DeletePortalAccountCommand}" />
+                <Button Classes="ghost" Content="{DynamicResource Loc.ToggleAccount}" Width="112" Command="{Binding TogglePortalAccountCommand}" />
+              </StackPanel>
+            </Grid>
+            <WrapPanel Grid.Row="3" Orientation="Horizontal" ItemSpacing="12" LineSpacing="8" Margin="18,0,18,14">
+              <Button Classes="primary" Content="{DynamicResource Loc.SaveSettings}" Command="{Binding SaveSettingsCommand}" />
+              <Button Content="{DynamicResource Loc.ExportSettings2}" Command="{Binding ExportSettingsCommand}" />
+              <Button Content="{DynamicResource Loc.ImportSettings2}" Command="{Binding ImportSettingsCommand}" />
+              <CheckBox Content="{DynamicResource Loc.RunInBackgroundDisableToComplete}" IsChecked="{Binding Headless}" VerticalAlignment="Center" />
+              <TextBlock Classes="muted" Text="{DynamicResource Loc.EachAdminAccountHasASeparate}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </WrapPanel>
+          </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+        <Border Classes="card" Padding="16,14">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="h2" Text="{DynamicResource Loc.XiumiArticles}" />
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+              <Button Content="{DynamicResource Loc.OpenXiumi}" Command="{Binding RunCommand}" CommandParameter="openXiumi" />
+              <TextBlock Classes="muted" Text="{DynamicResource Loc.FillInTheSelectedAccountComplete}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </WrapPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding Query}" Watermark="{DynamicResource Loc.TitleOrDescriptionBlankForAll}" />
+              <Button Grid.Column="1" Classes="primary" Content="{DynamicResource Loc.SignInLoad}" Command="{Binding RunCommand}" CommandParameter="search" />
+            </Grid>
+            <Grid MinHeight="92">
+              <ListBox Classes="table" ItemsSource="{Binding Articles}" SelectedItem="{Binding SelectedArticle}" MaxHeight="200"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:XiumiPageViewModel+ArticleRow">
+                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Margin="4,6" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Classes="muted" Text="{DynamicResource Loc.SelectAnArticleFromMyArticles}" IsVisible="{Binding !HasArticles}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False" />
+            </Grid>
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+              <Button Content="{DynamicResource Loc.OpenArticle}" Command="{Binding RunCommand}" CommandParameter="openArticle" />
+              <Button Classes="primary" Content="{DynamicResource Loc.PrepareWechatSync}" Command="{Binding RunCommand}" CommandParameter="prepareSync" />
+              <Button Content="{DynamicResource Loc.CheckSync}" Command="{Binding RunCommand}" CommandParameter="verifySync" />
+            </WrapPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding Block}" Watermark="{DynamicResource Loc.ExactTextOfAComponentTo}" />
+              <Button Grid.Column="1" Content="{DynamicResource Loc.FindComponent}" Command="{Binding RunCommand}" CommandParameter="locateBlock" />
+            </Grid>
+            <TextBlock Classes="muted" Text="{DynamicResource Loc.ReviewTheBrowserBeforeDeletingSaving}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card" Padding="16,14" VerticalAlignment="Top">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="h2" Text="{DynamicResource Loc.WebsiteImport}" />
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+              <Button Classes="primary" Content="{DynamicResource Loc.SignInToAdmin}" Command="{Binding RunCommand}" CommandParameter="loginPortal" />
+              <Button Content="{DynamicResource Loc.OpenArticles}" Command="{Binding RunCommand}" CommandParameter="openNews" />
+            </WrapPanel>
+            <TextBlock Classes="label" Text="{DynamicResource Loc.FullWechatArticleTitle}" />
+            <TextBox Text="{Binding TitleInWebsite}" Watermark="{DynamicResource Loc.ReviewAndEditTheTitleIf}" />
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+              <Button Classes="primary" Content="{DynamicResource Loc.PrepareImport}" Command="{Binding RunCommand}" CommandParameter="prepareImport" />
+              <Button Content="{DynamicResource Loc.ConfirmImport}" Command="{Binding RunCommand}" CommandParameter="confirmImport" />
+              <Button Content="{DynamicResource Loc.CheckImport}" Command="{Binding RunCommand}" CommandParameter="verifyImport" />
+              <Button Content="{DynamicResource Loc.ChangeCategory}" Command="{Binding RunCommand}" CommandParameter="prepareCategory" />
+            </WrapPanel>
+            <TextBlock Classes="muted" Text="{DynamicResource Loc.OpensArticleManagementAndLocatesThe}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        </Grid>
+      </StackPanel>
+      </ScrollViewer>
+  </Grid>
+</UserControl>

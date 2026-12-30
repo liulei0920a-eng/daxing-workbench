@@ -1,0 +1,24 @@
+{
+  "name": "my-native-tool",
+  "version": "1.0.0",
+  "assembly": "MyPlugin.dll",
+  "description": "示例原生插件：回显输入的文本。请按实际用途修改名称、说明和权限。",
+  "permissions": ["network"],
+  "enabled": true,
+  "pages": [
+    {
+      "key": "echo",
+      "title": "文本回显",
+      "kind": "form",
+      "submitRpc": "my-native-tool.echo",
+      "fields": [
+        {
+          "name": "text",
+          "label": "文字",
+          "type": "text",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

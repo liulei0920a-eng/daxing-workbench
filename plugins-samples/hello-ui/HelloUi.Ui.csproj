@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>HelloUi.Ui</AssemblyName>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <DxUiContractsPath Condition="'$(DxUiContractsPath)' == ''">../../.work/artifacts/bin/DxWorkbench.UiContracts/debug/DxWorkbench.UiContracts.dll</DxUiContractsPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="BackendPlugin.cs" />
+    <Reference Include="DxWorkbench.UiContracts">
+      <HintPath>$(DxUiContractsPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+  </ItemGroup>
+</Project>

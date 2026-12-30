@@ -1,0 +1,182 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    设计令牌：所有颜色都在这里按 Light / Dark 成对定义，
+    页面只引用语义化 key，不写死色值。加新颜色请两边一起加。
+  -->
+  <ResourceDictionary.ThemeDictionaries>
+
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="BrandStartColor">#2F8A68</Color>
+      <Color x:Key="BrandEndColor">#1D5140</Color>
+      <Color x:Key="AppBackgroundColor">#F5F2EA</Color>
+      <!-- 暖白纸面底：左上略亮、右下略深，给卡片留出层次。 -->
+      <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#FBF9F4" />
+        <GradientStop Offset="0.55" Color="#F4F1E8" />
+        <GradientStop Offset="1" Color="#EDE9DE" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="CardBrush" Color="#FFFEFB" />
+      <SolidColorBrush x:Key="NavBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NavHoverBrush" Color="#F4F4F1" />
+      <SolidColorBrush x:Key="NavActiveBrush" Color="#EDF3EF" />
+      <SolidColorBrush x:Key="SidebarTopBrush" Color="#FFFFFF" />
+
+      <SolidColorBrush x:Key="LineBrush" Color="#E8E2D6" />
+      <SolidColorBrush x:Key="LineStrongBrush" Color="#D4CCBC" />
+
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1F1E1A" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5B5A52" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#6B685F" />
+      <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextOnDangerBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="FocusBrush" Color="#2F7A5D" />
+
+      <SolidColorBrush x:Key="AccentBrush" Color="#1D5140" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#143A2E" />
+      <SolidColorBrush x:Key="AccentSolidBrush" Color="#1D5140" />
+      <SolidColorBrush x:Key="AccentSolidHoverBrush" Color="#153D30" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#E5F0E9" />
+      <SolidColorBrush x:Key="AccentBorderBrush" Color="#BBD5C5" />
+
+      <SolidColorBrush x:Key="SuccessBrush" Color="#167D46" />
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#E6F6EC" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#C23840" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#FDECEC" />
+      <SolidColorBrush x:Key="MarkAccentBrush" Color="#1F7BFF" />
+      <SolidColorBrush x:Key="MarkBadgeBrush" Color="#E0484D" />
+      <SolidColorBrush x:Key="WarnBrush" Color="#995B04" />
+      <SolidColorBrush x:Key="WarnSoftBrush" Color="#FEF3D8" />
+
+      <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="CanvasBrush" Color="#F7F4ED" />
+      <SolidColorBrush x:Key="TableHeadBrush" Color="#F6F3EB" />
+      <SolidColorBrush x:Key="ZebraBrush" Color="#FBF9F4" />
+      <SolidColorBrush x:Key="ChipBrush" Color="#EFEBE1" />
+      <SolidColorBrush x:Key="BubbleAiBrush" Color="#F5F2EB" />
+      <SolidColorBrush x:Key="BubbleUserBrush" Color="#E8F0EB" />
+      <SolidColorBrush x:Key="NoteChipBrush" Color="#FFF3D0" />
+      <SolidColorBrush x:Key="NoteChipTextBrush" Color="#8A6100" />
+      <SolidColorBrush x:Key="ScrimBrush" Color="#33000000" />
+      <BoxShadows x:Key="CardShadow">0 8 22 -16 #2B1F1D18</BoxShadows>
+      <BoxShadows x:Key="NavShadow">0 6 18 -10 #2E1F1D18</BoxShadows>
+
+      <Color x:Key="SystemAccentColor">#1D5140</Color>
+      <Color x:Key="SystemAccentColorLight1">#2F7A5D</Color>
+      <Color x:Key="SystemAccentColorLight2">#4F9C7E</Color>
+      <Color x:Key="SystemAccentColorLight3">#8FC6AF</Color>
+      <Color x:Key="SystemAccentColorDark1">#153D30</Color>
+      <Color x:Key="SystemAccentColorDark2">#0E2C22</Color>
+      <Color x:Key="SystemAccentColorDark3">#081B15</Color>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="BrandStartColor">#8FD4B2</Color>
+      <Color x:Key="BrandEndColor">#3F8065</Color>
+      <Color x:Key="AppBackgroundColor">#151815</Color>
+      <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#1B1F1B" />
+        <GradientStop Offset="0.55" Color="#171A17" />
+        <GradientStop Offset="1" Color="#121412" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="CardBrush" Color="#202420" />
+      <SolidColorBrush x:Key="NavBrush" Color="#171A17" />
+      <SolidColorBrush x:Key="NavHoverBrush" Color="#222622" />
+      <SolidColorBrush x:Key="NavActiveBrush" Color="#23332B" />
+      <SolidColorBrush x:Key="SidebarTopBrush" Color="#171A17" />
+
+      <SolidColorBrush x:Key="LineBrush" Color="#2F352F" />
+      <SolidColorBrush x:Key="LineStrongBrush" Color="#454C44" />
+
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F2F0E9" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#BAB7AC" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#A3A096" />
+      <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextOnDangerBrush" Color="#2A1013" />
+      <SolidColorBrush x:Key="FocusBrush" Color="#8FD4B2" />
+
+      <SolidColorBrush x:Key="AccentBrush" Color="#8FD4B2" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#B9EAD3" />
+      <SolidColorBrush x:Key="AccentSolidBrush" Color="#2C6854" />
+      <SolidColorBrush x:Key="AccentSolidHoverBrush" Color="#34755F" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#1F3A2F" />
+      <SolidColorBrush x:Key="AccentBorderBrush" Color="#3C6654" />
+
+      <SolidColorBrush x:Key="SuccessBrush" Color="#4ADB9F" />
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#12291F" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#FF6369" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#2C1619" />
+      <SolidColorBrush x:Key="MarkAccentBrush" Color="#6FB6FF" />
+      <SolidColorBrush x:Key="MarkBadgeBrush" Color="#FF6B70" />
+      <SolidColorBrush x:Key="WarnBrush" Color="#F0A93B" />
+      <SolidColorBrush x:Key="WarnSoftBrush" Color="#2A2113" />
+
+      <SolidColorBrush x:Key="InputBrush" Color="#181B18" />
+      <SolidColorBrush x:Key="CanvasBrush" Color="#1B1F1B" />
+      <SolidColorBrush x:Key="TableHeadBrush" Color="#1E221E" />
+      <SolidColorBrush x:Key="ZebraBrush" Color="#1F231F" />
+      <SolidColorBrush x:Key="ChipBrush" Color="#2B312B" />
+      <SolidColorBrush x:Key="BubbleAiBrush" Color="#242824" />
+      <SolidColorBrush x:Key="BubbleUserBrush" Color="#2D3A33" />
+      <SolidColorBrush x:Key="NoteChipBrush" Color="#3A2E10" />
+      <SolidColorBrush x:Key="NoteChipTextBrush" Color="#F3C860" />
+      <SolidColorBrush x:Key="ScrimBrush" Color="#66000000" />
+      <BoxShadows x:Key="CardShadow">0 10 26 -18 #66000000</BoxShadows>
+      <BoxShadows x:Key="NavShadow">0 8 22 -12 #80000000</BoxShadows>
+
+      <Color x:Key="SystemAccentColor">#2C6854</Color>
+      <Color x:Key="SystemAccentColorLight1">#34755F</Color>
+      <Color x:Key="SystemAccentColorLight2">#4C9179</Color>
+      <Color x:Key="SystemAccentColorLight3">#8FD4B2</Color>
+      <Color x:Key="SystemAccentColorDark1">#245546</Color>
+      <Color x:Key="SystemAccentColorDark2">#1C4237</Color>
+      <Color x:Key="SystemAccentColorDark3">#143028</Color>
+    </ResourceDictionary>
+
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- 图片叠层和标记颜色保持原图语义，不随明暗主题反转。 -->
+  <SolidColorBrush x:Key="ImageOverlayBrush" Color="#B3000000" />
+  <SolidColorBrush x:Key="ImageOverlayHoverBrush" Color="#E610100E" />
+  <SolidColorBrush x:Key="ImageCaptionBrush" Color="#59000000" />
+  <SolidColorBrush x:Key="TextOnImageBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="MarkRedBrush" Color="#FF2D55" />
+  <SolidColorBrush x:Key="MarkYellowBrush" Color="#FFCC00" />
+  <SolidColorBrush x:Key="MarkBlueBrush" Color="#1F7BFF" />
+  <SolidColorBrush x:Key="MarkGreenBrush" Color="#12B886" />
+  <BoxShadows x:Key="FloatingToolbarShadow">0 4 14 0 #40000000</BoxShadows>
+
+  <!-- ============ 图标几何（24 网格，线性描边；与主题无关） ============ -->
+
+  <!-- 应用 / 品牌 -->
+  <StreamGeometry x:Key="IconStar">M12,3.2 L14.35,9.35 L20.9,9.6 L15.75,13.75 L17.45,20.1 L12,16.35 L6.55,20.1 L8.25,13.75 L3.1,9.6 L9.65,9.35 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconRefresh">M20.2,12 A8.2,8.2 0 1 1 17.8,6.1 M17.9,3.4 L17.9,6.6 L14.7,6.6</StreamGeometry>
+  <StreamGeometry x:Key="IconFolder">M3.5,7 A1.5,1.5 0 0 1 5,5.5 L9.2,5.5 L10.9,7.8 L19,7.8 A1.5,1.5 0 0 1 20.5,9.3 L20.5,17.5 A1.5,1.5 0 0 1 19,19 L5,19 A1.5,1.5 0 0 1 3.5,17.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconFile">M6,3.8 L14.2,3.8 L18,7.6 L18,20.2 L6,20.2 Z M14,3.9 L14,7.7 L17.8,7.7 M8.8,12 L15.2,12 M8.8,15.6 L15.2,15.6</StreamGeometry>
+  <StreamGeometry x:Key="IconTrash">M4.8,7.2 L19.2,7.2 M9.6,7.2 L9.6,4.8 L14.4,4.8 L14.4,7.2 M6.6,7.2 L7.5,19.2 L16.5,19.2 L17.4,7.2 M10.3,10.5 L10.3,16 M13.7,10.5 L13.7,16</StreamGeometry>
+  <StreamGeometry x:Key="IconLog">M4.5,5.5 L19.5,5.5 M4.5,10.5 L19.5,10.5 M4.5,15.5 L13.5,15.5 M4.5,20 L10.5,20</StreamGeometry>
+  <StreamGeometry x:Key="IconChevronDown">M6,9.5 L12,15.5 L18,9.5</StreamGeometry>
+  <StreamGeometry x:Key="IconChevronUp">M6,14.5 L12,8.5 L18,14.5</StreamGeometry>
+  <StreamGeometry x:Key="IconSearch">M10.8,4.5 A6.3,6.3 0 1 1 10.79,4.5 M15.4,15.4 L20.5,20.5</StreamGeometry>
+  <StreamGeometry x:Key="IconPlus">M12,5 L12,19 M5,12 L19,12</StreamGeometry>
+  <StreamGeometry x:Key="IconMinus">M5,12 L19,12</StreamGeometry>
+  <StreamGeometry x:Key="IconCheck">M4.8,12.6 L9.6,17.4 L19.2,6.8</StreamGeometry>
+  <StreamGeometry x:Key="IconClose">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
+  <StreamGeometry x:Key="IconInfo">M12,3.4 A8.6,8.6 0 1 1 11.99,3.4 M12,11 L12,17.2 M12,7.4 L12,7.7</StreamGeometry>
+  <StreamGeometry x:Key="IconSun">M12,7.6 A4.4,4.4 0 1 1 11.99,7.6 M12,2.6 L12,4.4 M12,19.6 L12,21.4 M4.6,12 L2.8,12 M21.2,12 L19.4,12 M6.4,6.4 L5.1,5.1 M18.9,18.9 L17.6,17.6 M17.6,6.4 L18.9,5.1 M5.1,18.9 L6.4,17.6</StreamGeometry>
+  <StreamGeometry x:Key="IconMoon">M20,14.4 A8.4,8.4 0 0 1 9.6,4 A8.6,8.6 0 1 0 20,14.4 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconMonitor">M3.6,5.2 L20.4,5.2 L20.4,16.2 L3.6,16.2 Z M9,20 L15,20 M12,16.2 L12,20</StreamGeometry>
+  <StreamGeometry x:Key="IconImage">M4,5.2 L20,5.2 L20,18.8 L4,18.8 Z M4,15.2 L8.6,10.6 L12.4,14.4 L15.6,11.2 L20,15.8 M8.9,9.2 A1.15,1.15 0 1 1 6.6,9.2 A1.15,1.15 0 1 1 8.9,9.2</StreamGeometry>
+  <StreamGeometry x:Key="IconDownload">M12,4 L12,14.6 M7.6,10.4 L12,14.9 L16.4,10.4 M5,19 L19,19</StreamGeometry>
+  <StreamGeometry x:Key="IconPlay">M8.2,5.2 L18.6,12 L8.2,18.8 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconStop">M7,7 L17,7 L17,17 L7,17 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconBrush">M15.5,4.5 L19.5,8.5 L10.5,17.5 L5.5,18.5 L6.5,13.5 Z M13.5,6.5 L17.5,10.5</StreamGeometry>
+  <StreamGeometry x:Key="IconSparkle">M12,3.4 L13.8,9.2 L19.6,11 L13.8,12.8 L12,18.6 L10.2,12.8 L4.4,11 L10.2,9.2 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconGrid">M4,4 L10.4,4 L10.4,10.4 L4,10.4 Z M13.6,4 L20,4 L20,10.4 L13.6,10.4 Z M4,13.6 L10.4,13.6 L10.4,20 L4,20 Z M13.6,13.6 L20,13.6 L20,20 L13.6,20 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconCalendar">M4.5,6.2 L19.5,6.2 L19.5,19.8 L4.5,19.8 Z M4.5,10.2 L19.5,10.2 M8.2,3.6 L8.2,7.2 M15.8,3.6 L15.8,7.2 M8.6,14.8 L11,17.2 L15.6,12.6</StreamGeometry>
+  <StreamGeometry x:Key="IconGlobe">M3.4,12 A8.6,8.6 0 1 1 20.6,12 A8.6,8.6 0 1 1 3.4,12 M3.4,12 L20.6,12 M12,3.4 C8.2,8.2 8.2,15.8 12,20.6 M12,3.4 C15.8,8.2 15.8,15.8 12,20.6</StreamGeometry>
+  <StreamGeometry x:Key="IconTag">M4,4 L11.6,4 L20,12.4 L12.4,20 L4,11.6 Z M8.2,8.2 L8.4,8.2</StreamGeometry>
+  <StreamGeometry x:Key="IconSettings">M12,8.9 A3.1,3.1 0 1 1 11.99,8.9 M12,2.8 L12,5.2 M12,18.8 L12,21.2 M4.4,12 L2,12 M22,12 L19.6,12 M6.6,6.6 L4.9,4.9 M19.1,19.1 L17.4,17.4 M17.4,6.6 L19.1,4.9 M4.9,19.1 L6.6,17.4</StreamGeometry>
+
+</ResourceDictionary>

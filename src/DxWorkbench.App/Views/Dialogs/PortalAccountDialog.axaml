@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DxWorkbench.App.Views.Dialogs.PortalAccountDialog"
+        Title="{DynamicResource Loc.WebsiteAccount}"
+        Width="560" SizeToContent="Height" CanResize="False"
+        CanMinimize="False" CanMaximize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CardBrush}"
+        ShowInTaskbar="False">
+  <Border Padding="28,24">
+    <StackPanel Spacing="16">
+      <TextBlock Name="HeaderText" Text="{DynamicResource Loc.AddWebsiteAccount}" Classes="h2" FontSize="17" TextAlignment="Center" HorizontalAlignment="Stretch" />
+
+      <Grid ColumnDefinitions="104,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc.Notes}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="0" Grid.Column="1" Name="LabelBox" Watermark="{DynamicResource Loc.EGEventsEnglishSite}" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc.MemberPortal}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Name="PortalBox" Watermark="{DynamicResource Loc.EGWd98smscWebportalTopRequired}" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc.AdminLogin}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" Name="UserBox" Watermark="{DynamicResource Loc.MemberPortalLogin}" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Loc.AdminPassword}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="3" Grid.Column="1" Name="PassBox" PasswordChar="●" Watermark="{DynamicResource Loc.LeaveBlankToKeepUnchanged}" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource Loc.SiteLanguage}" Classes="label" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="4" Grid.Column="1" Name="LangBox" SelectedIndex="0" HorizontalAlignment="Stretch">
+          <ComboBoxItem Content="{DynamicResource Loc.ChineseZh}" />
+          <ComboBoxItem Content="English（en）" />
+        </ComboBox>
+
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="{DynamicResource Loc.WechatOfficialAccount}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="5" Grid.Column="1" Name="AccountBox" Watermark="{DynamicResource Loc.FullAccountName}" />
+
+        <TextBlock Grid.Row="6" Grid.Column="0" Text="{DynamicResource Loc.CategoryOptional}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="6" Grid.Column="1" Name="CategoryBox" Watermark="{DynamicResource Loc.EGEvents2026}" />
+      </Grid>
+
+      <CheckBox Name="EnabledBox" Content="{DynamicResource Loc.EnableThisAccount}" IsChecked="True" />
+      <TextBlock Name="HintText" Classes="label" FontSize="11.5" TextWrapping="Wrap"
+                 TextAlignment="Center"
+                 Foreground="{DynamicResource TextTertiaryBrush}"
+                 Text="{DynamicResource Loc.EachAccountHasASeparateBrowser}" />
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,4,0,0">
+        <Button Classes="ghost dialog-action" Content="{DynamicResource Loc.Cancel}" IsCancel="True" Click="OnCancel" />
+        <Button Classes="primary dialog-action" Content="{DynamicResource Loc.Save}" IsDefault="True" Click="OnOk" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

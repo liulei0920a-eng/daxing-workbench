@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DxWorkbench.App.ViewModels"
+             x:Class="DxWorkbench.App.Views.Pages.GalleryWorkspaceBoard"
+             x:DataType="vm:GalleryPageViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="14">
+    <Border Classes="card" Padding="14">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="5">
+          <TextBlock Text="{DynamicResource Loc.Workspace}" Classes="h2" />
+          <TextBox Text="{Binding WorkspaceSearch}" Watermark="{DynamicResource Loc.SearchByWorkspaceOrFolder}"
+                   Width="360" HorizontalAlignment="Left" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="{DynamicResource Loc.NewWorkspace}" Classes="primary" VerticalAlignment="Center"
+                IsEnabled="{Binding !Busy}" Command="{Binding NewWorkspaceCommand}" />
+      </Grid>
+    </Border>
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <Border Classes="card" Padding="22" IsVisible="{Binding WorkspaceListEmpty}">
+          <TextBlock Text="{Binding WorkspaceEmptyText}" Classes="label" TextWrapping="Wrap" />
+        </Border>
+        <ItemsControl ItemsSource="{Binding VisibleWorkspaces}" IsEnabled="{Binding !Busy}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="12" LineSpacing="12" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:GalleryWorkspaceCard">
+              <Border Classes="card" Width="254" Padding="10">
+                <Grid RowDefinitions="*,Auto" RowSpacing="10">
+                  <Button Classes="ghost" Height="128" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          AutomationProperties.Name="{Binding Name}"
+                          Command="{Binding $parent[ItemsControl].((vm:GalleryPageViewModel)DataContext).EnterWorkspaceCommand}"
+                          CommandParameter="{Binding}" ToolTip.Tip="{Binding AllPaths}">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="5" Margin="4" VerticalAlignment="Top">
+                      <TextBlock Text="{Binding Name}" Classes="h2" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Row="1" Text="{Binding PathCount}" Classes="label" />
+                      <TextBlock Grid.Row="2" Text="{Binding PreviewPaths}" Classes="label" FontSize="11.5"
+                                 TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </Button>
+                  <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="5">
+                    <Button Classes="ghost" Padding="9,5" Content="{DynamicResource Loc.Up}"
+                            Command="{Binding $parent[ItemsControl].((vm:GalleryPageViewModel)DataContext).MoveWorkspaceUpCommand}" CommandParameter="{Binding}" />
+                    <Button Grid.Column="1" Classes="ghost" Padding="9,5" Content="{DynamicResource Loc.Down}"
+                            Command="{Binding $parent[ItemsControl].((vm:GalleryPageViewModel)DataContext).MoveWorkspaceDownCommand}" CommandParameter="{Binding}" />
+                    <Button Grid.Column="3" Classes="ghost" Padding="9,5" Content="{DynamicResource Loc.Edit}"
+                            Command="{Binding $parent[ItemsControl].((vm:GalleryPageViewModel)DataContext).EditWorkspaceCommand}" CommandParameter="{Binding}" />
+                    <Button Grid.Column="4" Classes="ghost" Padding="9,5" Content="{DynamicResource Loc.Delete}"
+                            Command="{Binding $parent[ItemsControl].((vm:GalleryPageViewModel)DataContext).DeleteWorkspaceCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DxWorkbench.App.Controls"
+             xmlns:vm="using:DxWorkbench.App.ViewModels"
+             x:Class="DxWorkbench.App.Views.Pages.DocsPage"
+             x:DataType="vm:DocsPageViewModel">
+  <Grid RowDefinitions="Auto,*" ColumnDefinitions="250,*" ColumnSpacing="14" RowSpacing="12">
+    <Expander Grid.ColumnSpan="2" Header="{DynamicResource Loc.ImportExport}" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="10" Margin="10">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBox Text="{Binding LocalFileInput}" Watermark="{DynamicResource Loc.ChooseMarkdownImagesOrAnOffline}"/>
+          <Button Grid.Column="1" Content="{DynamicResource Loc.ChooseFiles}" Click="SelectImport"/>
+          <Button Grid.Column="2" Content="{DynamicResource Loc.ImportLocally}" Command="{Binding ImportLocalFileCommand}"/>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8"><TextBox Text="{Binding ArchivePath}" Watermark="{DynamicResource Loc.OfflineArchiveLocation}"/><Button Grid.Column="1" Content="{DynamicResource Loc.SaveAs}" Click="SelectExport"/><Button Grid.Column="2" Content="{DynamicResource Loc.ExportArchive}" Command="{Binding ExportLibraryCommand}"/></Grid>
+        <TextBlock Text="{DynamicResource Loc.FilesStayOnThisDeviceUse}" Classes="muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Expander>
+
+    <!-- 左：文档清单 -->
+    <Border Grid.Row="1" Grid.Column="0" Classes="card" Padding="12" VerticalAlignment="Stretch">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{DynamicResource Loc.LocalFiles2}" Classes="h2"/><WrapPanel><Button Content="{DynamicResource Loc.Documents}" Command="{Binding ShowDocumentsCommand}"/><Button Content="{DynamicResource Loc.Images}" Command="{Binding ShowImagesCommand}" Margin="6,0,0,0"/><Button Content="{DynamicResource Loc.New}" Command="{Binding NewDocumentCommand}" Margin="6,0,0,0"/></WrapPanel>
+          <TextBlock Text="{DynamicResource Loc.FullOfflineCopy}" Classes="muted" TextWrapping="Wrap"/><TextBox Text="{Binding LibraryQuery}" Watermark="{DynamicResource Loc.SearchTitlesOrContent}"/><Button Content="{DynamicResource Loc.SearchLibrary}" Command="{Binding SearchLibraryCommand}"/>
+        </StackPanel>
+        <ListBox Grid.Row="1" ItemsSource="{Binding Docs}" SelectedItem="{Binding SelectedDoc}"
+                 Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:DocsPageViewModel+DocEntry">
+              <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontSize="12.5"/>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="2" Spacing="6">
+          <Button Classes="ghost" Content="{DynamicResource Loc.OpenFile}" Command="{Binding OpenFileCommand}"
+                  HorizontalAlignment="Stretch"/>
+          <Button Classes="ghost" Content="{DynamicResource Loc.OpenFolder}" Command="{Binding OpenFolderCommand}"
+                  HorizontalAlignment="Stretch"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- 右：正文 -->
+    <Border Grid.Row="1" Grid.Column="1" Classes="card" Padding="0" VerticalAlignment="Stretch">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Border Padding="14,12" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderBrush}">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+              <TextBox Grid.Column="0" Text="{Binding SearchText}" Watermark="{DynamicResource Loc.FindInDocument}"/>
+              <TextBlock Grid.Column="1" Text="{Binding HitText}" VerticalAlignment="Center"
+                         Classes="muted" IsVisible="{Binding HasHits}"/>
+              <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.Next3}" Command="{Binding NextHitCommand}"
+                      IsEnabled="{Binding HasHits}"/>
+            </Grid>
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <Button Content="{DynamicResource Loc.ImportOriginal}" Command="{Binding ImportCurrentCommand}"/>
+              <Button Content="{DynamicResource Loc.EditLocally}" Command="{Binding EditLocalCommand}"/>
+              <Button Content="{DynamicResource Loc.SaveLocally2}" Command="{Binding SaveLocalCommand}"/>
+              <Button Content="{DynamicResource Loc.Preview}" Command="{Binding PreviewLocalCommand}"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding VersionText}" Classes="muted" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto" Name="BodyScroll">
+          <StackPanel>
+            <controls:LocalMarkdownView x:Name="MarkdownReader" Markdown="{Binding RawMarkdown}" Files="{Binding ResourcePaths}" IsVisible="{Binding !EditingDocument}"/>
+            <StackPanel IsVisible="{Binding EditingDocument}" Spacing="10" Margin="16"><TextBox Text="{l:Translate {Binding EditorTitle}}" Watermark="{DynamicResource Loc.Title}"/><TextBox Text="{Binding EditorBody}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="400" Watermark="{DynamicResource Loc.MarkdownAutosavedLocally}"/></StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Padding="12,8" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource BorderBrush}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Text="{Binding Status}" Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Grid.Column="1" Text="{l:Translate {Binding LineCount, StringFormat='共 {0} 行'}}"
+                       Classes="muted"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

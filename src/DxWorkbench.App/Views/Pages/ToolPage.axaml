@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:DxWorkbench.App.ViewModels" xmlns:pages="using:DxWorkbench.App.Views.Pages"
+    x:Class="DxWorkbench.App.Views.Pages.ToolPage" x:DataType="vm:ToolPageViewModel">
+  <Grid>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="14">
+        <Border Classes="card">
+          <StackPanel Spacing="14">
+            <TextBlock Text="{Binding Card.Description}" TextWrapping="Wrap"/>
+            <StackPanel IsVisible="{Binding IsHelp}" Spacing="10">
+              <TextBlock Text="{DynamicResource Loc.RunThisCommandInATerminal}" Classes="label"/>
+              <Border Classes="panel"><SelectableTextBlock Text="DxCore --mode schema --module toolbox" Classes="mono"/></Border>
+            </StackPanel>
+            <StackPanel Spacing="12" IsVisible="{Binding IsCommunity}" IsEnabled="{Binding !Busy}">
+              <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding CanLookup}">
+                <Button Content="{DynamicResource Loc.SelectSku}" IsVisible="{Binding CanLookupProduct}" Command="{Binding LookupCommand}" CommandParameter="product"/>
+                <Button Content="{DynamicResource Loc.UseSkuCost}" IsVisible="{Binding CanLookupCost}" Command="{Binding LookupCommand}" CommandParameter="cost"/>
+                <Button Content="{DynamicResource Loc.NewProduct}" IsVisible="{Binding CanSaveProduct}" Command="{Binding SaveProductCommand}"/>
+              </WrapPanel>
+              <ItemsControl ItemsSource="{Binding Fields}" IsVisible="{Binding UsesForm}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel ItemSpacing="14" LineSpacing="12"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InputField">
+                    <StackPanel Width="226" Spacing="5">
+                      <TextBlock Classes="label" Text="{Binding DisplayLabel}" TextWrapping="Wrap"/>
+                      <TextBox IsVisible="{Binding !IsSelect}" Text="{Binding Value}" MaxLength="{Binding MaxLength}"
+                               Watermark="{Binding Hint}" AcceptsReturn="{Binding IsRows}" TextWrapping="Wrap"/>
+                      <ComboBox IsVisible="{Binding IsSelect}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Value, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBox MinHeight="130" MaxHeight="280" IsVisible="{Binding UsesText}" Text="{Binding Input}"
+                       Watermark="{Binding Hint}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="32000"/>
+              <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Button Content="{l:Translate {Binding RunText}}" Command="{Binding InvokeCommand}" Classes="primary"/>
+                <Button Content="{DynamicResource Loc.CalculateSave}" IsVisible="{Binding InstalledForm}" Command="{Binding RecordsCommand}" CommandParameter="save"/>
+                <Button Content="{DynamicResource Loc.LoadPreset}" IsVisible="{Binding InstalledForm}" Command="{Binding RecordsCommand}" CommandParameter="loadDefaults"/>
+                <Button Content="{DynamicResource Loc.SavePreset}" IsVisible="{Binding InstalledForm}" Command="{Binding RecordsCommand}" CommandParameter="defaults"/>
+                <Button Content="{DynamicResource Loc.Reset2}" Command="{Binding ClearCommand}"/>
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" IsVisible="{Binding IsCommunity}">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="h2" Text="{DynamicResource Loc.Result}"/>
+              <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Status}"/>
+            </Grid>
+            <SelectableTextBlock Text="{Binding Report}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" IsVisible="{Binding InstalledForm}">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="h2" Text="{DynamicResource Loc.LocalHistory}"/>
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding Query}" Watermark="{DynamicResource Loc.SearchInputsOrResults}"/>
+              <Button Grid.Column="1" Content="{DynamicResource Loc.LoadRecord}" Command="{Binding RecordsCommand}" CommandParameter="list"/>
+              <Button Grid.Column="2" Content="{DynamicResource Loc.ExportCsv}" Command="{Binding ExportRecordsCommand}"/>
+              <Button Grid.Column="3" Content="{DynamicResource Loc.ClearHistory}" Command="{Binding RecordsCommand}" CommandParameter="clear"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Filtered}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ToolPageViewModel+Entry">
+                  <Grid ColumnDefinitions="130,62,*,*" ColumnSpacing="10" Margin="0,5">
+                    <TextBlock Text="{Binding Time}" Classes="muted"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Version}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Values}" TextWrapping="Wrap"/>
+                    <SelectableTextBlock Grid.Column="3" Text="{Binding Results}" TextWrapping="Wrap"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

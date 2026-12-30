@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DxWorkbench.App.Views.Dialogs.MessageDialog"
+        Width="480" SizeToContent="Height" MaxHeight="680" CanResize="False"
+        CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource CardBrush}">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="28,24,28,24" RowSpacing="20">
+    <TextBlock Name="HeaderText" Classes="h2" FontSize="17" TextAlignment="Center"
+               HorizontalAlignment="Stretch" TextWrapping="Wrap" />
+    <ScrollViewer Grid.Row="1" MaxHeight="440" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+      <TextBlock Name="MessageText" FontSize="13" LineHeight="22" TextAlignment="Center"
+                 TextWrapping="Wrap" HorizontalAlignment="Stretch" />
+    </ScrollViewer>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+      <Button Name="CancelAction" Classes="ghost dialog-action" IsCancel="True" Click="OnCancel" />
+      <Button Name="ConfirmAction" Classes="primary dialog-action" IsDefault="True" Click="OnConfirm" />
+    </StackPanel>
+  </Grid>
+</Window>

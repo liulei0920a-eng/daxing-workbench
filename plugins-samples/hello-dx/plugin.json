@@ -1,0 +1,52 @@
+{
+  "name": "hello-dx",
+  "version": "1.0.0",
+  "assembly": "HelloPlugin.dll",
+  "description": "示例插件：验证插件加载与 RPC 注册",
+  "enabled": true,
+  "permissions": ["network", "business", "automation"],
+  "pages": [
+    {
+      "key": "echo",
+      "title": "文本回显",
+      "kind": "form",
+      "submitRpc": "hello.echo",
+      "fields": [
+        {
+          "name": "text",
+          "label": "文字",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "rows",
+      "title": "运行记录",
+      "kind": "table",
+      "rpc": "hello.rows",
+      "columns": [
+        {
+          "key": "name",
+          "title": "名称"
+        },
+        {
+          "key": "status",
+          "title": "状态"
+        }
+      ]
+    },
+    {
+      "key": "work",
+      "title": "工作流",
+      "kind": "steps",
+      "steps": [
+        {
+          "key": "demo",
+          "title": "执行示例任务",
+          "rpc": "hello.work"
+        }
+      ]
+    }
+  ]
+}

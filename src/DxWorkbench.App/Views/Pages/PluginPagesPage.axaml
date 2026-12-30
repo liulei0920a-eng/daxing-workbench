@@ -1,0 +1,233 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DxWorkbench.App.ViewModels"
+             x:Class="DxWorkbench.App.Views.Pages.PluginPagesPage"
+             x:DataType="vm:PluginPagesViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="14" Margin="0,0,6,0">
+
+      <!-- 插件声明错误集中提示：单条页面仍会保留在列表里并标红，不连累其它页面 -->
+      <Border Classes="card" IsVisible="{Binding HasDeclarationErrors}"
+              Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding DeclarationErrorTitle}" FontWeight="SemiBold"
+                     Foreground="{DynamicResource WarnBrush}" />
+          <SelectableTextBlock Text="{Binding DeclarationErrorText}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource DangerBrush}" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{DynamicResource Loc.NoPluginPagesYetRestartAfter}"
+                 Classes="muted" TextWrapping="Wrap" IsVisible="{Binding NoPages}" />
+
+      <Grid ColumnDefinitions="240,*" IsVisible="{Binding !NoPages}">
+        <!-- 左侧：本聚合页内部切换，不往 PageCatalog 静态表里加项 -->
+        <Border Grid.Column="0" Classes="card" Padding="0" Margin="0,0,10,0">
+          <Grid RowDefinitions="Auto,*">
+            <Border Padding="14,10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource LineBrush}">
+              <TextBlock Text="{DynamicResource Loc.Pages}" Classes="h2" />
+            </Border>
+            <ListBox Grid.Row="1" Classes="table" ItemsSource="{Binding Pages}"
+                     SelectedItem="{Binding SelectedPage}" Padding="4" MaxHeight="520">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PluginPageVm">
+                  <StackPanel Spacing="2" Margin="4,5">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Path Classes="nav-icon" Data="{Binding IconGeometry}" Width="15" Height="15"
+                            IsVisible="{Binding HasIcon}" VerticalAlignment="Center" />
+                      <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                              CornerRadius="4" Padding="3,0" VerticalAlignment="Center"
+                              IsVisible="{Binding HasIconText}">
+                        <TextBlock Text="{Binding IconText}" Classes="muted" FontSize="10" />
+                      </Border>
+                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Plugin}" Classes="muted" FontSize="11"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{DynamicResource Loc.InvalidDeclaration}" FontSize="11"
+                               Foreground="{DynamicResource DangerBrush}"
+                               IsVisible="{Binding HasError}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+
+        <!-- 右侧：当前页面 -->
+        <Border Grid.Column="1" Classes="card" Padding="14,12" MinHeight="300">
+          <Grid>
+            <StackPanel Spacing="10" IsVisible="{Binding HasSelection}">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Classes="nav-icon" Data="{Binding SelectedPage.IconGeometry}" Width="18" Height="18"
+                          IsVisible="{Binding SelectedPage.HasIcon}" VerticalAlignment="Center" />
+                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                            CornerRadius="4" Padding="3,0" VerticalAlignment="Center"
+                            IsVisible="{Binding SelectedPage.HasIconText}">
+                      <TextBlock Text="{Binding SelectedPage.IconText}" Classes="muted" FontSize="10" />
+                    </Border>
+                    <TextBlock Text="{Binding SelectedPage.Title}" Classes="h2" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding SelectedPage.Plugin}" Classes="muted" FontSize="11.5" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding SelectedPage.KindLabel}" Classes="muted"
+                           VerticalAlignment="Center" />
+              </Grid>
+
+              <!-- 插件声明里的 config：只读展示，避免用户以为这里能编辑 -->
+              <StackPanel Spacing="2" IsVisible="{Binding SelectedPage.HasConfig}">
+                <TextBlock Text="{DynamicResource Loc.PluginSettings}" Classes="muted" FontSize="11" />
+                <SelectableTextBlock Text="{Binding SelectedPage.ConfigSummary}" Classes="muted mono"
+                                     FontSize="11" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <SelectableTextBlock Text="{Binding SelectedPage.Error}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource DangerBrush}"
+                                   IsVisible="{Binding SelectedPage.HasError}" />
+
+              <!-- table：列定义 + rpc 返回的数组 -->
+              <StackPanel Spacing="6" IsVisible="{Binding IsTable}">
+                <Border Classes="tableHead" Padding="0,7">
+                  <ItemsControl ItemsSource="{Binding SelectedPage.Columns}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PluginColumnVm">
+                        <TextBlock Text="{Binding Header}" Width="{Binding Width}" Margin="10,0,0,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+
+                <Border Classes="table" MinHeight="100">
+                  <Grid>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                  MaxHeight="360">
+                      <ItemsControl ItemsSource="{Binding SelectedPage.Rows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PluginRowVm">
+                            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1"
+                                    Padding="0,4">
+                              <ItemsControl ItemsSource="{Binding Cells}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:PluginCellVm">
+                                    <TextBlock Text="{Binding Text}" Width="{Binding Width}" Margin="10,0,0,0"
+                                               TextTrimming="CharacterEllipsis" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Text="{Binding SelectedPage.EmptyTableText}" Classes="muted"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding SelectedPage.HasNoRows}" />
+                  </Grid>
+                </Border>
+
+                <Button Classes="ghost" Content="{DynamicResource Loc.ReloadData}" Command="{Binding ReloadDataCommand}"
+                        HorizontalAlignment="Left" />
+              </StackPanel>
+
+              <!-- form：字段可编辑，提交走 submitRpc（缺省 rpc）。
+                   同一字段只显示一种控件：避免 DataTemplate 里跨层找 DataContext，
+                   所有控件都直接绑定 PluginFieldVm，由 IsVisible 按 type 切换。 -->
+              <StackPanel Spacing="8" IsVisible="{Binding IsForm}">
+                <ItemsControl ItemsSource="{Binding SelectedPage.Fields}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PluginFieldVm">
+                      <StackPanel Spacing="3" Margin="0,0,0,4">
+                        <TextBlock Text="{Binding LabelDisplay}" Classes="muted"
+                                   IsVisible="{Binding !IsCheckBox}" />
+                        <!-- text -->
+                        <TextBox Text="{Binding Value, Mode=TwoWay}" Watermark="{Binding Placeholder}"
+                                 IsVisible="{Binding IsText}" />
+                        <!-- password：Avalonia 11 用 TextBox.PasswordChar 代替 WPF 的 PasswordBox -->
+                        <TextBox Text="{Binding Value, Mode=TwoWay}" Watermark="{Binding Placeholder}"
+                                 PasswordChar="*" RevealPassword="False" IsVisible="{Binding IsPassword}" />
+                        <!-- textarea -->
+                        <TextBox Classes="multiline" Text="{Binding Value, Mode=TwoWay}"
+                                 Watermark="{Binding Placeholder}" AcceptsReturn="True" TextWrapping="Wrap"
+                                 MinHeight="76" MaxHeight="200" IsVisible="{Binding IsTextArea}" />
+                        <!-- number：解析校验放在提交时 -->
+                        <TextBox Classes="num" Text="{Binding Value, Mode=TwoWay}"
+                                 Watermark="{Binding Placeholder}" IsVisible="{Binding IsNumber}" />
+                        <!-- checkbox -->
+                        <CheckBox IsChecked="{Binding BoolValue, Mode=TwoWay}"
+                                  Content="{Binding LabelDisplay}" IsVisible="{Binding IsCheckBox}" />
+                        <!-- select：options 来自字段声明，Label 显示、Value 提交 -->
+                        <ComboBox ItemsSource="{Binding Options}"
+                                  SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+                                  IsVisible="{Binding IsSelect}">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PluginOptionVm">
+                              <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="{Binding ErrorMessage}" FontSize="11.5"
+                                   Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+                                   IsVisible="{Binding HasError}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="primary" Content="{DynamicResource Loc.Submit2}" Command="{Binding SubmitCommand}"
+                        IsEnabled="{Binding !Busy}" HorizontalAlignment="Left" MinWidth="90" />
+              </StackPanel>
+
+              <!-- steps：状态来自声明/rpc，点执行调每步自己的 rpc -->
+              <StackPanel Spacing="8" IsVisible="{Binding IsSteps}">
+                <ListBox Classes="table" ItemsSource="{Binding SelectedPage.Steps}" MaxHeight="360">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PluginStepVm">
+                      <Grid ColumnDefinitions="74,*,66" ColumnSpacing="10" VerticalAlignment="Center">
+                        <TextBlock Grid.Column="0" Text="{Binding Status}" Classes="muted"
+                                   TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsFailed}" />
+                        <TextBlock Grid.Column="0" Text="{Binding Status}" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource DangerBrush}" IsVisible="{Binding IsFailed}" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                          <SelectableTextBlock Text="{Binding Text}" Classes="muted" FontSize="11"
+                                               TextWrapping="Wrap" IsVisible="{Binding HasText}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.Run}" Tag="{Binding}"
+                                Click="RunStep_Click" IsEnabled="{Binding CanRun}"
+                                MinWidth="60" HorizontalContentAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <Button Classes="ghost" Content="{DynamicResource Loc.RefreshStatus}" Command="{Binding ReloadDataCommand}"
+                        HorizontalAlignment="Left" />
+              </StackPanel>
+
+              <SelectableTextBlock Text="{Binding DataStatus}" Classes="muted" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding SelectedPage.Status}" Classes="muted" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding Status}" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <TextBlock Text="{DynamicResource Loc.ChooseAPluginPageOnThe}" Classes="muted" IsVisible="{Binding !HasSelection}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </Grid>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

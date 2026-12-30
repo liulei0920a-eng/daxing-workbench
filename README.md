@@ -1,0 +1,46 @@
+# 大星网络工作台 · Daxing Workbench
+
+**简体中文** · [English](README.en.md)　|　[插件市场](https://liulei0920a-eng.github.io/workbench-market/) · [开发插件](docs/plugins.md) · [贡献代码](CONTRIBUTING.md)
+
+一款面向 Windows 和 macOS 的本地优先桌面工作台。可以用它整理商品图片、处理图文、管理本地资料和定时任务，也可以把自己的业务流程做成插件。
+
+| 从哪里开始 | 可以做什么 |
+| --- | --- |
+| 工作区 | 选用工具、拖动卡片排序、固定常用入口、设置启动页 |
+| 插件市场 | 检查权限、安装社区工具、管理版本、下载开发 Skill |
+| 开发者中心 | 粘贴 JSON，选择毛利或库存模板，预览计算后在本地安装 |
+| 设置与更新 | 管理数据位置、备份配置，按需连接自己的 MySQL |
+
+基础功能可离线使用，无需 Docker 或远程数据库。在线服务、同步与部分插件需要网络及自己的账号。原生插件可能拥有与工作台相同的权限，请先检查来源。
+
+## 从源码运行
+
+安装 Git、.NET 10 SDK、Python 3.9 及以上版本（推荐 3.13）。在终端执行以下命令。Windows 可将 python3 换成 python。
+
+```sh
+git clone https://github.com/liulei0920a-eng/daxing-workbench.git
+cd daxing-workbench
+python3 tools/dev.py build
+python3 tools/dev.py run
+```
+
+首次构建需要联网还原依赖。开发配置和缓存在 `.work` 下，与正式版隔离。启动后在右下角版本号旁点 **English**，再次点 **简体中文** 切回。语言偏好保存在当前数据目录。部分运行日志、后端错误和第三方内容保留原文。
+
+本次开放的是源码。安装包单独在 [Releases](https://github.com/liulei0920a-eng/daxing-workbench/releases) 发布。公开快照不含 OCR 模型和字符集，依赖它们的识别功能不可用。完整打包前请阅读[快照与资产说明](docs/公开快照说明.md)。
+
+## 开发第一个插件
+
+在插件市场打开开发者中心，粘贴[毛利试算模板](market/templates/profit.json)，使用默认数据预览，预期利润为 25 元，利润率为 25%。自用插件可以直接导入。公开投稿到[插件社区](https://github.com/liulei0920a-eng/workbench-market)，需同时提供简体中文和英文界面、介绍、权限说明与使用指南。
+
+- [插件开发指南](docs/plugins.md) · [Agent 开发 Skill](skills/daxing-plugin-dev/SKILL.md) · [社区模板与校验](market/README.md)
+- [架构与开发工作流](docs/agent-workflow.md) · [RPC 接口](docs/api.md) · [历史使用手册](docs/legacy-guide.md) · [更新记录](docs/CHANGELOG.md)
+
+## 验证
+
+```sh
+python3 tools/dev.py test
+python3 tools/dev.py probe
+python3 tools/dev.py plugin-check
+```
+
+测试使用隔离数据。提交修改前请阅读[贡献指南](CONTRIBUTING.md)和[安全说明](SECURITY.md)。项目自有代码采用 [Apache-2.0](LICENSE)，保留 [NOTICE](NOTICE) 与[第三方声明](THIRD_PARTY_NOTICES.md)。

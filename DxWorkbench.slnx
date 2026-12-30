@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DxWorkbench.App/DxWorkbench.App.csproj" />
+    <Project Path="src/DxWorkbench.UiContracts/DxWorkbench.UiContracts.csproj" />
+    <Project Path="src/DxCore/DxCore.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DxCore.Tests/DxCore.Tests.csproj" />
+    <Project Path="tests/DxUi.Tests/DxUi.Tests.csproj" />
+  </Folder>
+</Solution>

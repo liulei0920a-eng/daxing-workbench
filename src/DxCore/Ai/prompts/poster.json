@@ -1,0 +1,14 @@
+{
+  "id": "poster",
+  "name": "主题海报",
+  "description": "按主题和风格生成一张海报图片，保存到 AI 输出目录。",
+  "kind": "image",
+  "model": "",
+  "prompt": "设计一张主题为「{{topic}}」的海报，{{style}}风格，构图精致，高清。",
+  "variables": [
+    { "name": "topic", "label": "海报主题", "default": "", "required": true },
+    { "name": "style", "label": "视觉风格", "default": "简约现代", "required": false },
+    { "name": "size", "label": "尺寸（如 1024x1024）", "default": "", "required": false }
+  ],
+  "output": "海报"
+}

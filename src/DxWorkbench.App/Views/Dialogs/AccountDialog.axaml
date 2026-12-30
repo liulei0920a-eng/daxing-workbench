@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DxWorkbench.App.Views.Dialogs.AccountDialog"
+        Title="{DynamicResource Loc.Account}"
+        Width="500" SizeToContent="Height" CanResize="False"
+        CanMinimize="False" CanMaximize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CardBrush}"
+        ShowInTaskbar="False">
+  <Border Padding="28,24">
+    <StackPanel Spacing="18">
+      <TextBlock Name="HeaderText" Text="{DynamicResource Loc.AddAccount}" Classes="h2" FontSize="17" TextAlignment="Center" HorizontalAlignment="Stretch" />
+
+      <Grid ColumnDefinitions="82,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc.Notes}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="0" Grid.Column="1" Name="LabelBox" Watermark="{DynamicResource Loc.EGPrimaryAccount}" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc.Account}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Name="UserBox" Watermark="{DynamicResource Loc.PhoneEmail}" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc.Password}" Classes="label" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" Name="PassBox" PasswordChar="●" Watermark="{DynamicResource Loc.LeaveBlankToKeepUnchanged}" />
+      </Grid>
+
+      <CheckBox Name="EnabledBox" Content="{DynamicResource Loc.EnableAccount}" IsChecked="True" />
+      <TextBlock Name="HintText" Classes="label" FontSize="11.5" TextWrapping="Wrap"
+                 TextAlignment="Center"
+                 Foreground="{DynamicResource TextTertiaryBrush}"
+                 Text="{DynamicResource Loc.PasswordsAreEncryptedOnThisDevice}" />
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,6,0,0">
+        <Button Classes="ghost dialog-action" Content="{DynamicResource Loc.Cancel}" IsCancel="True" Click="OnCancel" />
+        <Button Classes="primary dialog-action" Content="{DynamicResource Loc.Save}" IsDefault="True" Click="OnOk" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

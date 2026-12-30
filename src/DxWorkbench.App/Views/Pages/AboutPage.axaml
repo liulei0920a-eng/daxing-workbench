@@ -1,0 +1,608 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DxWorkbench.App.ViewModels" x:Class="DxWorkbench.App.Views.Pages.AboutPage"
+             x:DataType="vm:AboutPageViewModel">
+  <Grid RowDefinitions="*,Auto" RowSpacing="10">
+    <TabControl Name="SettingsTabs" SelectedIndex="{Binding SettingsIndex, Mode=TwoWay}">
+      <TabItem Header="{DynamicResource Loc.AboutUpdates}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16" Margin="0,16,6,6">
+            <Border Classes="card">
+              <StackPanel Spacing="16">
+                <Border Width="48" Height="48" CornerRadius="13" Background="{DynamicResource AccentSolidBrush}" HorizontalAlignment="Left">
+                  <Path Data="{StaticResource IconStar}" Width="25" Height="25" Stretch="Uniform" Fill="{DynamicResource TextOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="{DynamicResource Loc.DaxingWorkbench}" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock Text="{DynamicResource Loc.AutomateRepetitiveWorkAndFocusOn}" Classes="sub" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Describe}" Classes="label"/>
+                <TextBlock Text="{Binding InstallDir}" Classes="mono" TextWrapping="Wrap"/>
+                <Button Classes="ghost" Content="{DynamicResource Loc.OpenAppFolder}" Command="{Binding OpenInstallDirCommand}" HorizontalAlignment="Left"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{DynamicResource Loc.KeepWorkbenchUpToDate}" Classes="h2"/>
+                  <Border Grid.Column="1" Classes="chip" VerticalAlignment="Top"><TextBlock Text="{Binding Version}" FontSize="11.5"/></Border>
+                </Grid>
+                <TextBlock Text="{l:Translate {Binding UpdateStatus}}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{l:Translate {Binding LastCheck}}" Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="{DynamicResource Loc.UpdateNowChecksDownloadsVerifiesInstalls}" Classes="muted" TextWrapping="Wrap"/>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="primary" Content="{DynamicResource Loc.UpdateNow}" Command="{Binding OneClickUpdateCommand}" ToolTip.Tip="{DynamicResource Loc.CheckDownloadInstallAndRestart}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.CheckForUpdates}" Command="{Binding CheckCommand}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.Download}" Command="{Binding DownloadCommand}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.InstallRestart}" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.SkipVersion}" Command="{Binding SkipCommand}"/>
+                </WrapPanel>
+                <ProgressBar Classes="update-progress" Minimum="0" Maximum="100" Value="{Binding UpdateProgress}" IsIndeterminate="{Binding UpdateProgressIndeterminate}" Height="6" IsVisible="{Binding ShowUpdateProgress}"/>
+                <TextBlock Text="{Binding ProgressText}" Classes="label" TextWrapping="Wrap"/>
+                <TextBlock Text="{l:Translate {Binding StagedText}}" Classes="muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{DynamicResource Loc.LocalFiles}" Classes="h2"/>
+                <TextBlock Text="{Binding ConfigPath}" Classes="mono" TextWrapping="Wrap"/>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="ghost" Content="{DynamicResource Loc.ConfigFolder}" Command="{Binding OpenPathCommand}" CommandParameter="config"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.LogFolder}" Command="{Binding OpenPathCommand}" CommandParameter="log"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{DynamicResource Loc.UpdatePreferences}" Classes="h2"/>
+                <CheckBox Content="{DynamicResource Loc.CheckForUpdatesOnStartup}" IsChecked="{Binding AutoCheck}"/>
+                <Grid ColumnDefinitions="70,*" RowDefinitions="Auto,Auto" RowSpacing="10" ColumnSpacing="12">
+                  <TextBlock Text="{DynamicResource Loc.UpdateSource}" Classes="label" VerticalAlignment="Center"/>
+                  <TextBox Grid.Column="1" Text="{Binding Repo}" Watermark="{DynamicResource Loc.OwnerRepository}"/>
+                  <TextBlock Grid.Row="1" Text="{DynamicResource Loc.AccessToken}" Classes="label" VerticalAlignment="Center"/>
+                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Token}" PasswordChar="●" Watermark="{Binding TokenHint}"/>
+                </Grid>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="ghost" Content="{DynamicResource Loc.SavePreferences}" Command="{Binding SaveCommand}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.Releases}" Command="{Binding OpenReleaseCommand}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.GetAccessToken}" Command="{Binding OpenTokenPageCommand}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Expander Header="{DynamicResource Loc.RuntimeAdvanced}" HorizontalAlignment="Stretch" IsVisible="{Binding IsNotMac}">
+              <Border Classes="card">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="{Binding EnvStatus}" Classes="h2"/>
+                  <TextBlock Text="{Binding EnvHint}" Classes="label" TextWrapping="Wrap"/>
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="16">
+                    <TextBlock Text="{DynamicResource Loc.LocalRuntime}" Classes="label"/><TextBlock Grid.Column="1" Text="{Binding EnvLocal}"/>
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Loc.AvailableRuntime}" Classes="label"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EnvLatest}"/>
+                  </Grid>
+                  <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <Button Classes="ghost" Content="{DynamicResource Loc.CheckRuntime}" Command="{Binding EnvCheckCommand}"/>
+                    <Button Classes="ghost" Content="{DynamicResource Loc.InstallRuntime}" Command="{Binding EnvInstallCommand}" IsEnabled="{Binding EnvCanInstall}"/>
+                  </WrapPanel>
+                  <TextBlock Text="{Binding EnvProgress}" Classes="muted" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+            </Expander>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{DynamicResource Loc.Menus}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16" Margin="0,16,6,6">
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{DynamicResource Loc.NavigationAndGroups}" Classes="h2"/>
+                    <TextBlock Text="{Binding MenuSummaryText}" Classes="label"/>
+                  </StackPanel>
+                  <WrapPanel Grid.Column="1" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center">
+                    <Button Classes="primary" Content="{DynamicResource Loc.SaveMenu}" Command="{Binding SaveMenuSettingsCommand}"/>
+                    <Button Classes="ghost" Content="{DynamicResource Loc.NewGroup}" Command="{Binding AddMenuGroupCommand}"/>
+                    <Button Classes="ghost" Content="{DynamicResource Loc.ResetDefaults}" Command="{Binding ResetMenuDefaultsCommand}" ToolTip.Tip="{DynamicResource Loc.SaveToApplyDefaultMenus}"/>
+                    <Button Classes="ghost" Content="{DynamicResource Loc.UndoChanges}" Command="{Binding ReloadMenuSettingsCommand}" ToolTip.Tip="{DynamicResource Loc.ReloadSavedSettings}"/>
+                  </WrapPanel>
+                </Grid>
+                <TextBlock Classes="muted" FontSize="12.5" TextWrapping="Wrap"
+                           Text="{DynamicResource Loc.TheFourMainPagesStayIn}"/>
+
+                <Border Classes="table">
+                  <StackPanel>
+                    <Border Classes="tableHead">
+                      <Grid ColumnDefinitions="64,*,150,92,96" ColumnSpacing="10">
+                        <TextBlock Text="{DynamicResource Loc.Order}"/>
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.LabelBlankForDefault}"/>
+                        <TextBlock Grid.Column="2" Text="{DynamicResource Loc.Parent}"/>
+                        <TextBlock Grid.Column="3" Text="{DynamicResource Loc.VisibilityType}"/>
+                        <TextBlock Grid.Column="4" Text="{DynamicResource Loc.Actions}"/>
+                      </Grid>
+                    </Border>
+                    <ItemsControl Name="MenuSettingList" ItemsSource="{Binding MenuRows}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MenuSettingRow">
+                          <Border Classes="menuRow" Classes.group="{Binding IsGroup}" Margin="{Binding RowMargin}">
+                            <Grid ColumnDefinitions="64,*,150,92,96" ColumnSpacing="10">
+                              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Classes="ghost menuMove"
+                                        Command="{Binding $parent[ItemsControl].((vm:AboutPageViewModel)DataContext).MoveMenuRowUpCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Loc.Up}" AutomationProperties.Name="{DynamicResource Loc.Up}">
+                                  <Path Data="{StaticResource IconChevronUp}" Width="12" Height="12" Stretch="Uniform"
+                                        Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"/>
+                                </Button>
+                                <Button Classes="ghost menuMove"
+                                        Command="{Binding $parent[ItemsControl].((vm:AboutPageViewModel)DataContext).MoveMenuRowDownCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Loc.Down}" AutomationProperties.Name="{DynamicResource Loc.Down}">
+                                  <Path Data="{StaticResource IconChevronDown}" Width="12" Height="12" Stretch="Uniform"
+                                        Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"/>
+                                </Button>
+                              </StackPanel>
+                              <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                                <Path Data="{Binding RowIcon}" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"
+                                      Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"/>
+                                <TextBox Grid.Column="1" Text="{Binding Title}" Watermark="{Binding Watermark}" MaxLength="16"
+                                         ToolTip.Tip="{Binding KindText}"/>
+                              </Grid>
+                              <ComboBox Grid.Column="2" IsVisible="{Binding IsPage}" HorizontalAlignment="Stretch"
+                                        ItemsSource="{Binding ParentChoices}" SelectedValueBinding="{Binding Id}" SelectedValue="{Binding ParentId}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:MenuParentChoice">
+                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <TextBlock Grid.Column="2" IsVisible="{Binding IsGroup}" Text="{Binding ChildCountText}"
+                                         Classes="muted" FontSize="12" VerticalAlignment="Center"/>
+                              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <CheckBox Content="{DynamicResource Loc.Show}" IsChecked="{Binding Visible}" IsEnabled="{Binding CanHide}"
+                                          IsVisible="{Binding IsPage}" MinHeight="28" Padding="0"
+                                          ToolTip.Tip="{DynamicResource Loc.TheFourMainPagesStayVisible}"/>
+                                <TextBlock Text="{DynamicResource Loc.Group}" IsVisible="{Binding IsGroup}" Classes="label" FontSize="12" VerticalAlignment="Center"/>
+                              </StackPanel>
+                              <Grid Grid.Column="4">
+                                <Button Classes="ghost" Content="{DynamicResource Loc.Default}" IsVisible="{Binding IsPage}" Padding="8,3" MinHeight="28" FontSize="12"
+                                        Command="{Binding $parent[ItemsControl].((vm:AboutPageViewModel)DataContext).ResetMenuRowTitleCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Loc.RestoreDefaultLabel}"/>
+                                <Button Classes="ghost" Content="{DynamicResource Loc.DeleteGroup}" IsVisible="{Binding IsGroup}" Padding="8,3" MinHeight="28" FontSize="12"
+                                        Command="{Binding $parent[ItemsControl].((vm:AboutPageViewModel)DataContext).DeleteMenuGroupCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource Loc.MoveItsPagesBackToThe}"/>
+                              </Grid>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding MenuSettingsStatus}" Foreground="{DynamicResource WarnBrush}" FontSize="12.5"
+                           TextWrapping="Wrap" IsVisible="{Binding MenuSettingsError}"/>
+                <TextBlock Text="{Binding MenuSettingsStatus}" Classes="muted" FontSize="12.5"
+                           TextWrapping="Wrap" IsVisible="{Binding !MenuSettingsError}"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{DynamicResource Loc.UserGuide}" Classes="h2"/>
+                <TextBlock Classes="muted" FontSize="12.5" TextWrapping="Wrap"
+                           Text="{DynamicResource Loc.UpTo12GroupsAnd16}"/>
+                <TextBlock Classes="muted" FontSize="12.5" TextWrapping="Wrap"
+                           Text="{DynamicResource Loc.TheFourMainPagesStayVisible2}"/>
+                <TextBlock Classes="muted" FontSize="12.5" TextWrapping="Wrap"
+                           Text="{DynamicResource Loc.MenuPreferencesAreSavedLocallyIn}"/>
+                <TextBlock Classes="muted" FontSize="12.5" TextWrapping="Wrap"
+                           Text="{DynamicResource Loc.OpenAGroupToChooseA}"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{DynamicResource Loc.Backups}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16" Margin="0,16,6,6">
+            <Border Classes="card" IsVisible="{Binding HasBusinessPlugin}">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{DynamicResource Loc.DatabaseBackup}" Classes="h2"/>
+                <TextBlock Text="{DynamicResource Loc.UseTheMysqlConnectionInBusiness}" Classes="sub" TextWrapping="Wrap"/>
+                <TextBlock Text="{DynamicResource Loc.BackupPassword}" Classes="label"/>
+                <TextBlock Text="{DynamicResource Loc.ChooseOptionalDataWhenUploadingOr}"
+                           Classes="muted" TextWrapping="Wrap"/>
+                <WrapPanel ItemSpacing="14">
+                  <CheckBox Content="{DynamicResource Loc.PluginListAndMenuOrder}" IsChecked="{Binding BackupLayout}"/>
+                  <CheckBox Content="{DynamicResource Loc.InstallMissingPersonalPlugins}" IsChecked="{Binding BackupPlugins}"/>
+                  <CheckBox Content="{DynamicResource Loc.CalculationHistoryAndPresetsMayContain}" IsChecked="{Binding BackupRecords}"/>
+                </WrapPanel>
+                <TextBox Text="{Binding ConfigBackupPassword}" PasswordChar="●" Watermark="{DynamicResource Loc.AtLeast8CharactersUseThe}"/>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="primary" Content="{DynamicResource Loc.BackUpSettings}" Command="{Binding UploadDatabaseConfigCommand}"/>
+                  <Button Content="{DynamicResource Loc.RefreshBackups}" Command="{Binding RefreshDatabaseBackupsCommand}"/>
+                </WrapPanel>
+                <ComboBox ItemsSource="{Binding DatabaseBackups}" SelectedItem="{Binding SelectedDatabaseBackup}" PlaceholderText="{DynamicResource Loc.ChooseABackup}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AboutPageViewModel+DatabaseBackupChoice">
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Content="{DynamicResource Loc.Previous}" Command="{Binding PreviousDatabaseBackupsCommand}" IsVisible="{Binding HasPreviousBackups}"/>
+                  <Button Content="{DynamicResource Loc.Next2}" Command="{Binding NextDatabaseBackupsCommand}" IsVisible="{Binding HasNextBackups}"/>
+                </WrapPanel>
+                <CheckBox Content="{DynamicResource Loc.RepairMissingPaths}" IsChecked="{Binding FixBackupPaths}"/>
+                <Button Content="{DynamicResource Loc.RestoreBackup}" Command="{Binding RestoreDatabaseConfigCommand}" HorizontalAlignment="Left"/>
+                <TextBlock Text="{Binding ConfigBackupStatus}" Classes="muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{DynamicResource Loc.BringYourSettingsToThisComputer}" Classes="h2"/>
+                  <TextBlock Text="{DynamicResource Loc.ImportAccountsDownloadRulesAiModels}" Classes="sub" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Border Classes="panel">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding ImportFileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding ImportSummary}" Classes="label" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding ImportWarnings}" IsVisible="{Binding HasImportWarnings}" Classes="label" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+                <CheckBox Content="{DynamicResource Loc.RepairMissingOutputPaths}" IsChecked="{Binding FixImportPaths}"/>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="ghost" Content="{DynamicResource Loc.ChooseConfigFile}" Command="{Binding ChooseImportCommand}"/>
+                  <Button Classes="primary" Content="{DynamicResource Loc.ImportSettings}" Command="{Binding ImportConfigCommand}" IsEnabled="{Binding HasImportFile}"/>
+                </WrapPanel>
+                <TextBlock Text="{DynamicResource Loc.YourCurrentSettingsAreBackedUp}" Classes="muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="14">
+                <TextBlock Text="{DynamicResource Loc.ExportBackup}" Classes="h2"/>
+                <TextBlock Text="{DynamicResource Loc.TransferAccountsKeywordsModelsAndPreferences}" Classes="sub" TextWrapping="Wrap"/>
+                <CheckBox Content="{DynamicResource Loc.IncludePasswordsAndApiKeysIn}" IsChecked="{Binding IncludeSecrets}"/>
+                <TextBlock Text="{DynamicResource Loc.KeepTheExportedJsonPrivateCredentials}" Classes="muted" TextWrapping="Wrap"/>
+                <Button Classes="ghost" Content="{DynamicResource Loc.ExportSettings}" Command="{Binding ExportConfigCommand}" HorizontalAlignment="Left"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{DynamicResource Loc.Storage}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16" Margin="0,16,6,6">
+            <Border Classes="card">
+              <StackPanel Spacing="16">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{DynamicResource Loc.StorageLocations}" Classes="h2"/>
+                  <TextBlock Text="{DynamicResource Loc.ChooseALocalDiskMigrationCopies}" Classes="sub" TextWrapping="Wrap"/>
+                </StackPanel>
+                <StackPanel Spacing="7">
+                  <TextBlock Text="{DynamicResource Loc.DataFolder}" FontWeight="SemiBold"/>
+                  <TextBlock Text="{DynamicResource Loc.AccountsEncryptedCredentialsSessionsLogsAnd}" Classes="muted" TextWrapping="Wrap"/>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding EditableDataDir}" Watermark="{DynamicResource Loc.FullDataFolderPath}"/>
+                    <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.Browse}" Command="{Binding ChooseDataDirCommand}"/>
+                  </Grid>
+                </StackPanel>
+                <StackPanel Spacing="7">
+                  <TextBlock Text="{DynamicResource Loc.CacheFolder}" FontWeight="SemiBold"/>
+                  <TextBlock Text="{DynamicResource Loc.UpdatesAndTemporaryFilesClearingThe}" Classes="muted" TextWrapping="Wrap"/>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding CacheDir}" Watermark="{DynamicResource Loc.FullCacheFolderPath}"/>
+                    <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.Browse}" Command="{Binding ChooseCacheDirCommand}"/>
+                  </Grid>
+                </StackPanel>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="primary" Content="{DynamicResource Loc.MoveSave}" Command="{Binding MoveStorageCommand}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.LocalLibrary}" IsVisible="{Binding HasLibraryPlugin}" Command="{Binding OpenLocalLibraryCommand}"/><Button Classes="ghost" Content="{DynamicResource Loc.OpenDataFolder}" Command="{Binding OpenPathCommand}" CommandParameter="data"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding StorageSizeText}" Classes="muted"/>
+                <TextBlock Text="{Binding StorageStatus}" IsVisible="{Binding HasStorageStatus}" Classes="label" TextWrapping="Wrap"/>
+                <TextBlock Text="{DynamicResource Loc.ChooseAnEmptyFolderKeepThe}" Classes="muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{DynamicResource Loc.ClearAppCache}" Classes="h2"/>
+                  <TextBlock Text="{Binding CacheText}" Classes="sub"/>
+                </StackPanel>
+                <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.ClearCache}" Command="{Binding ClearManagedCacheCommand}" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{DynamicResource Loc.BusinessData}" IsVisible="{Binding HasBusinessPlugin}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16" Margin="0,16,6,6">
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="{DynamicResource Loc.LocalBusinessData}"/>
+                <TextBlock Text="{Binding BusinessCounts}" Classes="sub"/>
+                <TextBlock Text="{Binding BusinessLocalPath}" Classes="mono muted" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding BusinessLastSync}" Classes="muted"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="h2" Text="{DynamicResource Loc.LocalDatasets}"/>
+                    <TextBlock Text="{Binding BusinessLocalDataSummary}" Classes="sub" TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="primary" Content="{DynamicResource Loc.SaveAllToDatabase}"
+                          Command="{Binding SaveAllLocalDataCommand}" VerticalAlignment="Center"/>
+                </Grid>
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="{DynamicResource Loc.BulkSaveSkipsSensitiveDataSelect}"/>
+                <Border Classes="table">
+                  <StackPanel>
+                    <Border Classes="tableHead">
+                      <Grid ColumnDefinitions="*,Auto,88" ColumnSpacing="10">
+                        <TextBlock Text="{DynamicResource Loc.Dataset}"/>
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.Status}"/>
+                        <TextBlock Grid.Column="2" Text="{DynamicResource Loc.Actions}"/>
+                      </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding BusinessLocalDataRows}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AboutPageViewModel+BusinessLocalDataRow">
+                          <Border Classes="menuRow">
+                            <Grid ColumnDefinitions="*,Auto,88" ColumnSpacing="10">
+                              <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" TextWrapping="Wrap"/>
+                              </StackPanel>
+                              <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="label" VerticalAlignment="Center"/>
+                              <Button Grid.Column="2" Classes="ghost" Content="{l:Translate {Binding SaveLabel}}" Padding="8,3" MinHeight="28" FontSize="12"
+                                      IsEnabled="{Binding CanSave}"
+                                      Command="{Binding $parent[ItemsControl].((vm:AboutPageViewModel)DataContext).SaveLocalDataCommand}"
+                                      CommandParameter="{Binding}"/>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding BusinessLocalDataStatus}" IsVisible="{Binding HasBusinessLocalDataStatus}"
+                           Classes="muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="h2" Text="{DynamicResource Loc.RemoteMysqlOptional}"/>
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Loc.ProductsSkusSuppliersCostsAndDatasets}"/>
+                <TextBlock Text="{DynamicResource Loc.ConnectionSecurity}" Classes="label"/>
+                <ComboBox ItemsSource="{Binding BusinessTlsModes}" SelectedItem="{Binding BusinessTls}" HorizontalAlignment="Stretch"/>
+                <Grid ColumnDefinitions="*,130" ColumnSpacing="12">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Loc.Server}" Classes="label"/>
+                    <TextBox Text="{Binding BusinessHost}" Watermark="{DynamicResource Loc.IpAddressOrHostname}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="{DynamicResource Loc.Port}" Classes="label"/>
+                    <TextBox Text="{Binding BusinessPort}"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="{DynamicResource Loc.Database}" Classes="label"/>
+                <TextBox Text="{Binding BusinessDatabase}" Watermark="{DynamicResource Loc.ExistingDatabaseName}"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Loc.DatabaseAccount}" Classes="label"/>
+                    <TextBox Text="{Binding BusinessUsername}" Watermark="{DynamicResource Loc.Username}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="{DynamicResource Loc.DatabasePassword}" Classes="label"/>
+                    <TextBox Text="{Binding BusinessPassword}" PasswordChar="●" Watermark="{Binding BusinessPasswordHint}"/>
+                  </StackPanel>
+                </Grid>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Content="{DynamicResource Loc.SaveConnection}" Command="{Binding SaveBusinessCommand}"/>
+                  <Button Content="{DynamicResource Loc.TestConnection}" Command="{Binding TestBusinessCommand}"/>
+                  <Button Classes="primary" Content="{DynamicResource Loc.SyncNow}" Command="{Binding SyncBusinessCommand}"/>
+                  <Button Content="{DynamicResource Loc.Disconnect}" Command="{Binding DisconnectBusinessCommand}"/>
+                  <Button Content="{DynamicResource Loc.UnlinkSync}" Command="{Binding DetachBusinessCommand}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding BusinessStatus}" Classes="muted" TextWrapping="Wrap"/>
+                <WrapPanel IsVisible="{Binding HasBusinessConflict}" ItemSpacing="8" LineSpacing="8">
+                  <Button Content="{DynamicResource Loc.KeepLocal}" Command="{Binding KeepLocalBusinessCommand}"/>
+                  <Button Content="{DynamicResource Loc.UseServer}" Command="{Binding KeepRemoteBusinessCommand}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{DynamicResource Loc.Publishing}" IsVisible="{Binding HasReleasePlugin}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16" Margin="0,16,6,6">
+
+            <!-- 平台 / 源码目录 -->
+            <Border Classes="card">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{DynamicResource Loc.SourceDistribution}" Classes="h2"/>
+                  <TextBlock Text="{DynamicResource Loc.SelectTheSourceFolderOnceChoose}"
+                             Classes="sub" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                    <Border Grid.Column="0" VerticalAlignment="Center"
+                            Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="9,3">
+                      <TextBlock Text="{Binding Release.PlatformText}" FontSize="11.5" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Release.ChannelText}" Classes="label"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Button Grid.Column="2" Classes="primary" Content="{DynamicResource Loc.DocumentLibrary}"
+                            Command="{Binding OpenDocsCommand}"
+                            ToolTip.Tip="{DynamicResource Loc.ReadAndSearchLocalDeveloperDocumentation}"/>
+                    <Button Grid.Column="3" Classes="ghost" Content="{DynamicResource Loc.Update}"
+                            Command="{Binding Release.PullCommand}" IsEnabled="{Binding Release.CanEdit}"
+                            ToolTip.Tip="{DynamicResource Loc.PullTheLatestSourceWithGit}"/>
+                    <Button Grid.Column="4" Classes="ghost" Content="{DynamicResource Loc.SkillDocs}"
+                            Command="{Binding Release.DownloadSkillsCommand}" IsEnabled="{Binding Release.CanEdit}"
+                            ToolTip.Tip="{DynamicResource Loc.CombineTheRepositorySSkillGuides}"/>
+                  </Grid>
+                  <TextBlock Text="{l:Translate {Binding Release.QuickStatus}}" IsVisible="{Binding Release.HasQuickStatus}"
+                             FontSize="12" TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBlock Text="{l:Translate {Binding Release.QuickStatus}}" IsVisible="{Binding Release.QuickFailed}"
+                             FontSize="12" TextWrapping="Wrap"
+                             Foreground="{DynamicResource WarnBrush}"/>
+                </StackPanel>
+
+                <StackPanel Spacing="7">
+                  <TextBlock Text="{DynamicResource Loc.SourceFolder}" FontWeight="SemiBold"/>
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding Release.SourceDir}" Watermark="{DynamicResource Loc.EGDDxbuildWinSrc}"
+                             IsEnabled="{Binding Release.CanEdit}"/>
+                    <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.Browse}"
+                            Command="{Binding Release.PickSourceCommand}" IsEnabled="{Binding Release.CanEdit}"/>
+                    <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.Detect}"
+                            Command="{Binding Release.AutoDetectCommand}" IsEnabled="{Binding Release.CanEdit}"/>
+                  </Grid>
+                  <TextBlock Text="{Binding Release.SourceError}" Classes="label" TextWrapping="Wrap"
+                             Foreground="{DynamicResource WarnBrush}"
+                             IsVisible="{Binding !Release.SourceOk}"/>
+                  <TextBlock Text="{Binding Release.SourceHint}" Classes="muted" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <StackPanel Spacing="7">
+                  <TextBlock Text="{DynamicResource Loc.DocsFolder}" FontWeight="SemiBold"/>
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding Release.SkillDir}" Watermark="{DynamicResource Loc.DefaultDesktopDailycheckinSkills}"
+                             IsEnabled="{Binding Release.CanEdit}"/>
+                    <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.Browse}"
+                            Command="{Binding Release.PickSkillDirCommand}" IsEnabled="{Binding Release.CanEdit}"/>
+                    <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.ResetDefaults}"
+                            Command="{Binding Release.ResetSkillDirCommand}" IsEnabled="{Binding Release.CanEdit}"/>
+                  </Grid>
+                  <TextBlock Classes="muted" TextWrapping="Wrap"
+                             Text="{DynamicResource Loc.ExportTheSkillGuidesAsA}"/>
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="muted" TextWrapping="Wrap"
+                             Text="{Binding Release.Python, StringFormat='Python：{0}'}"/>
+                  <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Release.IsWindows}"
+                             Text="{Binding Release.Nsis, StringFormat='NSIS：{0}'}"/>
+                  <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Release.IsWindows}"
+                             Text="{l:Translate {Binding Release.Archives, StringFormat='环境分卷：{0}'}}"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Release.IsMac}">
+                    <TextBlock Text="{DynamicResource Loc.Architecture}" Classes="label" VerticalAlignment="Center"/>
+                    <ComboBox ItemsSource="{Binding Release.ArchOptions}"
+                              SelectedItem="{Binding Release.Arch}" Width="120"/>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- 版本 -->
+            <Border Classes="card">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{DynamicResource Loc.VersionReleaseNotes}" Classes="h2"/>
+                  <TextBlock Text="{DynamicResource Loc.ThePatchNumberIncrementsAutomaticallyYou}"
+                             Classes="sub" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Loc.SourceVersion}" Classes="label"/>
+                    <TextBlock Text="{Binding Release.CurrentVersion}" FontSize="18" FontWeight="SemiBold"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="{DynamicResource Loc.ReleaseVersion}" Classes="label"/>
+                    <TextBox Text="{Binding Release.NextVersion}" Watermark="{DynamicResource Loc.ChooseAValidSourceFolder}"
+                             IsEnabled="{Binding Release.CanEditVersion}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="6">
+                    <TextBlock Text="{DynamicResource Loc.BuildDate}" Classes="label"/>
+                    <TextBox Text="{Binding Release.BuildDate}" Watermark="2026-12-06"
+                             IsEnabled="{Binding Release.CanEdit}"/>
+                  </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{DynamicResource Loc.ReleaseNotesForTheChangelogAnd}" Classes="label"/>
+                  <TextBox Text="{Binding Release.Note}" AcceptsReturn="True" TextWrapping="Wrap" Height="90"
+                           Watermark="{DynamicResource Loc.EGImprovedImageAnnotationsAnd}"
+                           IsEnabled="{Binding Release.CanEdit}"/>
+                </StackPanel>
+
+                <Button Classes="ghost" Content="{DynamicResource Loc.SaveVersionOnly}"
+                        Command="{Binding Release.SaveVersionCommand}" HorizontalAlignment="Left"
+                        IsEnabled="{Binding Release.CanEdit}"/>
+              </StackPanel>
+            </Border>
+
+            <!-- 令牌 -->
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{DynamicResource Loc.UploadToken}" Classes="h2"/>
+                <TextBlock Classes="sub" TextWrapping="Wrap"
+                           Text="{l:Translate {Binding Release.ChannelText, StringFormat='发布到 {0}。令牌用本机密钥加密保存，重新打包不会带上它。'}}"/>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox Text="{Binding Release.Token}" PasswordChar="●"
+                           Watermark="{Binding Release.TokenLabel}" IsEnabled="{Binding Release.CanEdit}"/>
+                  <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.SaveToken}"
+                          Command="{Binding Release.SaveTokenCommand}" IsEnabled="{Binding Release.CanEdit}"/>
+                </Grid>
+                <TextBlock Text="{DynamicResource Loc.TokenSavedSavingAnEmptyField}" Classes="muted"
+                           IsVisible="{Binding Release.TokenSet}"/>
+              </StackPanel>
+            </Border>
+
+            <!-- 动作 -->
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{DynamicResource Loc.BuildUpload}" Classes="h2"/>
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Release.Progress}" Height="6"/>
+                <TextBlock Text="{Binding Release.ProgressText}" Classes="label" TextWrapping="Wrap"/>
+                <CheckBox Content="{DynamicResource Loc.IncludeRuntimeArchives}"
+                          IsChecked="{Binding Release.WithEnv}" IsVisible="{Binding Release.IsWindows}"/>
+                <TextBlock Text="{DynamicResource Loc.SkipThisIfTheRuntimeIs}"
+                           Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Release.IsWindows}"/>
+                <WrapPanel>
+                  <Button Classes="primary" Content="{DynamicResource Loc.Build}" Margin="0,0,8,8"
+                          Command="{Binding Release.BuildCommand}" IsEnabled="{Binding Release.CanEdit}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.Upload}" Margin="0,0,8,8"
+                          Command="{Binding Release.UploadCommand}" IsEnabled="{Binding Release.CanEdit}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.Cancel}" Margin="0,0,8,8"
+                          Command="{Binding Release.CancelCommand}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.ShowFiles}" Margin="0,0,8,8"
+                          Command="{Binding Release.OpenOutputCommand}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding Release.Status}" Classes="label" TextWrapping="Wrap"/>
+
+                <StackPanel Spacing="4" IsVisible="{Binding Release.HasArtifacts}">
+                  <ItemsControl ItemsSource="{Binding Release.Artifacts}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                          <TextBlock Text="{Binding Name}" Classes="mono" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Grid.Column="1" Text="{Binding SizeText}" Classes="label"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <TextBlock Text="{Binding Release.ArtifactsHint}" Classes="muted"
+                           IsVisible="{Binding !Release.HasArtifacts}"/>
+
+                <StackPanel Spacing="4" IsVisible="{Binding Release.HasUploadUrl}">
+                  <TextBlock Text="{DynamicResource Loc.DownloadLink}" Classes="label"/>
+                  <TextBox Text="{Binding Release.UploadUrl}" IsReadOnly="True" Classes="mono"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+    <TextBlock Grid.Row="1" Text="{Binding Status}" Classes="label" TextWrapping="Wrap"/>
+  </Grid>
+</UserControl>

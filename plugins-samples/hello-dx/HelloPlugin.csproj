@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    示例插件工程。编译：
+        dotnet build -c Debug
+    产物：bin/Debug/net10.0/HelloPlugin.dll
+    把它和 plugin.json 一起拷到 %APPDATA%\DailyCheckin\plugins\hello-dx\ 即可。
+
+    关键一行是 <Private>false</Private>：绝不能把 DxRuntime.dll 复制到插件目录。
+    否则插件的 AssemblyLoadContext 会从自己目录加载一份新的 DxCore，
+    IDxPlugin 就变成「两个不同的类型」，加载器会找不到实现。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>HelloPlugin</AssemblyName>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <DxCorePath Condition="'$(DxCorePath)' == ''">../../src/DxCore/bin/$(Configuration)/net10.0/DxRuntime.dll</DxCorePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="DxRuntime">
+      <HintPath>$(DxCorePath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

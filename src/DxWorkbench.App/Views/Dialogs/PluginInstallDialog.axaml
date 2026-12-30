@@ -1,0 +1,184 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DxWorkbench.App.Views.Dialogs.PluginInstallDialog"
+        Title="{DynamicResource Loc.InstallPlugin}" Width="560" SizeToContent="Height" MaxHeight="660"
+        CanResize="False" CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource CardBrush}">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="26,22,26,22" RowSpacing="16">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+      <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSolidBrush}" VerticalAlignment="Center">
+        <Path Data="{StaticResource IconDownload}" Width="20" Height="20" Stretch="Uniform"
+              Stroke="{DynamicResource TextOnAccentBrush}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
+              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+        <TextBlock Name="HeaderText" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock Name="SubtitleText" Classes="muted" TextWrapping="Wrap"/>
+      </StackPanel>
+      <Border Grid.Column="2" Classes="panel" Padding="10,5" VerticalAlignment="Center">
+        <TextBlock Name="StepBadgeText" Classes="label" FontSize="11.5"/>
+      </Border>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+      <Border Name="StepBar1" Height="3" CornerRadius="2" Background="{DynamicResource AccentSolidBrush}"/>
+      <Border Name="StepBar2" Grid.Column="1" Height="3" CornerRadius="2" Background="{DynamicResource AccentSolidBrush}" Opacity="0.25"/>
+      <Border Name="StepBar3" Grid.Column="2" Height="3" CornerRadius="2" Background="{DynamicResource AccentSolidBrush}" Opacity="0.25"/>
+    </Grid>
+
+    <ScrollViewer Grid.Row="2" MaxHeight="390" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Grid>
+        <StackPanel Name="IntroPanel" Spacing="14">
+          <Border Classes="panel" Padding="16,14">
+            <StackPanel Spacing="6">
+              <TextBlock Name="IntroName" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Name="IntroMeta" Classes="muted" TextWrapping="Wrap"/>
+              <TextBlock Name="IntroDescription" TextWrapping="Wrap" LineHeight="21" Margin="0,4,0,0"/>
+            </StackPanel>
+          </Border>
+          <StackPanel Spacing="5">
+            <TextBlock Classes="h3" Text="{DynamicResource Loc.WhatYouGet}"/>
+            <TextBlock Name="IntroBenefit" TextWrapping="Wrap" LineHeight="21"/>
+          </StackPanel>
+          <Border Classes="panel" Padding="14,11">
+            <TextBlock Name="IntroNote" Classes="muted" TextWrapping="Wrap" LineHeight="20"/>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Name="ApiKeyPanel" Spacing="14" IsVisible="False">
+          <Border Classes="panel" Padding="16,14">
+            <StackPanel Spacing="6">
+              <TextBlock Name="ApiKeyName" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Name="ApiKeyMeta" Classes="muted" TextWrapping="Wrap"/>
+              <TextBlock Name="ApiKeyDescription" TextWrapping="Wrap" LineHeight="21" Margin="0,4,0,0"/>
+            </StackPanel>
+          </Border>
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h3" Text="{DynamicResource Loc.1CreateAnAiProviderAccount}"/>
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="20"
+                       Text="{DynamicResource Loc.RegisterBelowOrOpenTheApi}"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Name="RegisterButton" Classes="primary" Content="{DynamicResource Loc.RegisterWithAiProvider}" Click="OnRegister"/>
+              <Button Name="KeyPageButton" Classes="ghost" Content="{DynamicResource Loc.GetApiKey}" Click="OnOpenKeyPage"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h3" Text="{DynamicResource Loc.2EnterYourApiKey}"/>
+            <TextBox Name="ApiKeyInput" PasswordChar="●" Watermark="{DynamicResource Loc.PasteApiKey}" TextChanged="OnApiKeyChanged"/>
+            <TextBlock Name="ApiKeyHint" Classes="muted" TextWrapping="Wrap" LineHeight="20"/>
+            <TextBlock Name="ApiKeyError" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+                       IsVisible="False" Text="{DynamicResource Loc.EnterYourApiKeyToContinue}"/>
+          </StackPanel>
+          <Border Classes="panel" Padding="14,11">
+            <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="20"
+                       Text="{DynamicResource Loc.NextChooseDefaultModelsTheKey}"/>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Name="ModelsPanel" Spacing="14" IsVisible="False">
+          <Border Classes="panel" Padding="16,14">
+            <StackPanel Spacing="6">
+              <TextBlock Name="ModelsName" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Name="ModelsMeta" Classes="muted" TextWrapping="Wrap"/>
+              <TextBlock Name="ModelsHint" TextWrapping="Wrap" LineHeight="21" Margin="0,4,0,0"
+                         Text="{DynamicResource Loc.ChooseDefaultsForTextImagesAnd}"/>
+            </StackPanel>
+          </Border>
+
+          <Border Name="ModelsLoadingBox" Classes="panel" Padding="14,12" IsVisible="False">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="muted" Text="{DynamicResource Loc.LoadingAvailableModels}"/>
+              <ProgressBar IsIndeterminate="True" Height="5"/>
+            </StackPanel>
+          </Border>
+
+          <Border Name="ModelsErrorBox" Classes="panel" Padding="14,12" IsVisible="False"
+                  Background="{DynamicResource DangerSoftBrush}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{DynamicResource Loc.CouldNotLoadModels}" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
+              <TextBlock Name="ModelsErrorText" TextWrapping="Wrap" LineHeight="20"
+                         Foreground="{DynamicResource DangerBrush}"/>
+              <Button Name="ReloadModelsButton" Classes="ghost" Content="{DynamicResource Loc.Retry}" HorizontalAlignment="Left"
+                      Click="OnReloadModels"/>
+            </StackPanel>
+          </Border>
+
+          <Border Name="ModelsWarningBox" Classes="panel" Padding="12,10" IsVisible="False"
+                  Background="{DynamicResource WarnSoftBrush}">
+            <TextBlock Name="ModelsWarningText" TextWrapping="Wrap" LineHeight="20"
+                       Foreground="{DynamicResource WarnBrush}"/>
+          </Border>
+
+          <Grid Name="ModelsGrid" ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Text="{DynamicResource Loc.TextModel}" Classes="label" VerticalAlignment="Center"/>
+            <ComboBox Name="TextModelBox" Grid.Column="1" HorizontalAlignment="Stretch" MaxDropDownHeight="260"
+                      PlaceholderText="{DynamicResource Loc.ChooseATextModel}" SelectionChanged="OnModelSelectionChanged"/>
+            <TextBlock Grid.Row="1" Text="{DynamicResource Loc.ImageModel}" Classes="label" VerticalAlignment="Center"/>
+            <ComboBox Name="ImageModelBox" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" MaxDropDownHeight="260"
+                      PlaceholderText="{DynamicResource Loc.ChooseAnImageModel}" SelectionChanged="OnModelSelectionChanged"/>
+            <TextBlock Grid.Row="2" Text="{DynamicResource Loc.VideoModel}" Classes="label" VerticalAlignment="Center"/>
+            <ComboBox Name="VideoModelBox" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" MaxDropDownHeight="260"
+                      PlaceholderText="{DynamicResource Loc.ChooseAVideoModel}" SelectionChanged="OnModelSelectionChanged"/>
+          </Grid>
+
+          <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="20"
+                     Text="{DynamicResource Loc.InstallationSavesYourEncryptedKeyAnd}"/>
+        </StackPanel>
+
+        <StackPanel Name="ConfirmPanel" Spacing="14" IsVisible="False">
+          <TextBlock Name="ConfirmHeading" Classes="h3" Text="{DynamicResource Loc.ReviewInstallation}"/>
+          <Border Classes="panel" Padding="16,14">
+            <Grid ColumnDefinitions="68,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="9">
+              <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="{DynamicResource Loc.Plugin}"/>
+              <TextBlock Grid.Row="0" Grid.Column="1" Name="ConfirmName" TextWrapping="Wrap" FontWeight="SemiBold"/>
+              <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="{DynamicResource Loc.Version}"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" Name="ConfirmVersion"/>
+              <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="{DynamicResource Loc.Source}"/>
+              <TextBlock Grid.Row="2" Grid.Column="1" Name="ConfirmSource" TextWrapping="Wrap"/>
+              <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="{DynamicResource Loc.Permissions}"/>
+              <TextBlock Grid.Row="3" Grid.Column="1" Name="ConfirmPermission" TextWrapping="Wrap"/>
+            </Grid>
+          </Border>
+          <StackPanel Spacing="5">
+            <TextBlock Classes="h3" Text="{DynamicResource Loc.InstallationNotes}"/>
+            <Border Classes="panel" Padding="14,11">
+              <ScrollViewer MaxHeight="110" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <TextBlock Name="ConfirmSummary" TextWrapping="Wrap" LineHeight="20"/>
+              </ScrollViewer>
+            </Border>
+          </StackPanel>
+          <TextBlock Name="ConfirmNote" Classes="muted" TextWrapping="Wrap" LineHeight="20"/>
+        </StackPanel>
+
+        <StackPanel Name="ProgressPanel" Spacing="16" IsVisible="False">
+          <TextBlock Name="ProgressText" TextWrapping="Wrap" TextAlignment="Center" LineHeight="22" Margin="0,8,0,0"/>
+          <ProgressBar Name="InstallProgress" IsIndeterminate="True" Height="6"/>
+          <Border Name="ErrorBox" Classes="panel" Padding="14,12" IsVisible="False" Background="{DynamicResource DangerSoftBrush}">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{DynamicResource Loc.InstallationFailed}" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
+              <TextBlock Name="ErrorText" TextWrapping="Wrap" LineHeight="21" Foreground="{DynamicResource DangerBrush}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Name="DonePanel" Spacing="14" IsVisible="False">
+          <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource SuccessSoftBrush}" HorizontalAlignment="Center">
+            <Path Data="{StaticResource IconCheck}" Width="24" Height="24" Stretch="Uniform"
+                  Stroke="{DynamicResource SuccessBrush}" StrokeThickness="2.4" StrokeLineCap="Round" StrokeJoin="Round"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Name="DoneTitle" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock Name="DoneText" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" LineHeight="21"/>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <Button Name="CancelButton" Classes="ghost dialog-action" Content="{DynamicResource Loc.Cancel}" HorizontalAlignment="Left" Click="OnCancel"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Name="BackButton" Classes="ghost dialog-action" Content="{DynamicResource Loc.Back}" IsVisible="False" Click="OnBack"/>
+        <Button Name="NextButton" Classes="primary dialog-action" Content="{DynamicResource Loc.Next}" IsDefault="True" Click="OnNext"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

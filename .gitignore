@@ -1,0 +1,103 @@
+# ---- 打包产物（每个 400MB+，绝对不进仓库）----
+dist/
+dist_*/
+build/
+build_*/
+build_v*/
+*.spec.bak
+
+# ---- 浏览器 profile / 登录态 / 调试抓包 ----
+_probe_qqkami_profile/
+probe/
+shop_profile/
+shop_debug/
+
+# ---- 截图与探测报告（含账号等个人信息）----
+*.png
+*.jpg
+*.jpeg
+*.webp
+probe_*.txt
+*_report*.txt
+preview_ready.txt
+
+# ---- 本地测试产物 ----
+test_output/
+test_output_*/
+*_logic.txt
+test_ui_build.txt
+test_shop_*.txt
+test_*.txt
+
+# ---- 发布打包（临时目录，产物上传 Gitee 发行版）----
+release_pkg/
+release_pkg_*/
+release_pkg*/
+release_out/
+release_tmp/
+
+# ---- 本地探测 / 测试脚本（含真实账号与页面抓取结果，不入库）----
+probe_*.py
+probe_*.html
+test_*.py
+_real_edit_check.py
+verify_profiles.py
+extract_route.py
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+build_*.log
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- .NET / Avalonia ----
+bin/
+obj/
+*.user
+*.suo
+
+# ---- 产物根目录兜底（正常在 D 盘，见 tools/workdir.py）----
+.work/
+
+# ---- 开发自测截图与临时浏览器 profile（个人环境产物）----
+screenshots/
+tools/_dbg_*.py
+
+# ---- OCR 模型（13.6MB，由环境包/安装目录提供，不进仓库）----
+src/DxCore/models/*.onnx
+
+# Framework regression fixtures are source, not personal probe scripts.
+!tests/python/test_*.py
+/dist-mac/
+
+# 私钥与本地签名输出
+*.pem
+*.key
+*.p12
+*.pfx
+# 发布验签公钥是公开信息，需要随仓库发布
+!release/release-manifest-public-key.pem
+/market/dist/
+
+# Local settings, browser sessions, isolated data and separately licensed assets
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.onnx
+src/DxCore/models/charset_old.json
+profiles/
+*.p8

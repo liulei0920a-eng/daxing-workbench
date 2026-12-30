@@ -1,0 +1,150 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:DxWorkbench.App.Views" xmlns:vm="using:DxWorkbench.App.ViewModels"
+        x:Class="DxWorkbench.App.Views.MainWindow" x:DataType="vm:MainWindowViewModel"
+        Title="{l:Translate {Binding WindowTitle}}" Width="1280" Height="880" MinWidth="1080" MinHeight="720"
+        WindowStartupLocation="CenterScreen" Icon="/Assets/app.ico">
+  <Grid RowDefinitions="Auto,*,Auto,Auto">
+    <!-- 贴顶扁平菜单条：参考 WorkBuddy 的轻量顶栏，白底、细分隔线、紧凑导航 -->
+    <Border x:Name="WindowNavigation" Margin="0" Padding="10,4,4,4" Background="{DynamicResource NavBrush}"
+            BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1"
+            PointerPressed="OnTitleBarPointerPressed">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource AccentSolidBrush}"
+                  VerticalAlignment="Center" ToolTip.Tip="{DynamicResource Loc.DaxingWorkbench}">
+            <Path Data="{StaticResource IconStar}" Width="12" Height="12" Stretch="Uniform"
+                  Fill="{DynamicResource TextOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <Border Width="1" Height="16" Background="{DynamicResource LineBrush}" Margin="8,0,4,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <ListBox Grid.Column="1" x:Name="PageMenu" Classes="nav" Classes.compact="{Binding CompactMenu}" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}"
+                 AutoScrollToSelectedItem="True" AutomationProperties.Name="{DynamicResource Loc.Navigation}"
+                 VerticalAlignment="Center" PointerReleased="OnPageMenuPointerReleased" KeyDown="OnPageMenuKeyDown"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel Orientation="Horizontal"/>
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem" x:DataType="vm:NavItem">
+              <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavItem">
+              <Grid RowDefinitions="Auto,2" RowSpacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                  <Path Classes="nav-icon" Data="{Binding Icon}" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:Translate {Binding Title}}" FontSize="13" VerticalAlignment="Center"/>
+                  <Path Classes="nav-chevron" Data="{StaticResource IconChevronDown}" Width="9" Height="9" Stretch="Uniform"
+                        IsVisible="{Binding IsGroup}" VerticalAlignment="Center" Margin="1,1,0,0"/>
+                </StackPanel>
+                <Border Grid.Row="1" Classes="nav-indicator" Width="14" Height="2" CornerRadius="1"
+                        Background="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Border Grid.Column="2" Width="1" Height="18" Background="{DynamicResource LineBrush}" VerticalAlignment="Center" Margin="0,0,2,0"/>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+          <Button Classes="icon" Command="{Binding CycleThemeCommand}" ToolTip.Tip="{l:Translate {Binding ThemeLabel}}" AutomationProperties.Name="{l:Translate {Binding ThemeLabel}}">
+            <Path Data="{Binding ThemeIcon}" Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"/>
+          </Button>
+          <Button Classes="icon" Command="{Binding ToggleLogCommand}" ToolTip.Tip="{l:Translate {Binding LogToggleText}}" AutomationProperties.Name="{l:Translate {Binding LogToggleText}}">
+            <Path Data="{StaticResource IconLog}" Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.6" StrokeLineCap="Round"/>
+          </Button>
+          <Button Classes="icon" Command="{Binding OpenDataDirCommand}" ToolTip.Tip="{DynamicResource Loc.OpenDataFolder}" AutomationProperties.Name="{DynamicResource Loc.OpenDataFolder}">
+            <Path Data="{StaticResource IconFolder}" Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.6" StrokeJoin="Round"/>
+          </Button>
+        </StackPanel>
+        <!-- Windows 扩展客户区后，系统最小化/最大化/关闭按钮浮在右上角；预留热区，避免遮挡右侧操作按钮。 -->
+        <Border Grid.Column="4" x:Name="CaptionButtonSpacer" Width="138" Height="32" Background="Transparent" IsVisible="False"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" x:Name="Workspace" RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">
+      <views:ToolShelf x:Name="PluginShelf" Grid.RowSpan="2" IsVisible="{Binding ShowShelf}"/>
+      <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Margin="24,16,24,10">
+        <StackPanel Spacing="5" MaxWidth="320">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="4" Height="22" CornerRadius="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+            <TextBlock Text="{l:Translate {Binding PageTitle}}" Classes="h1"/>
+          </StackPanel>
+          <TextBlock Text="{l:Translate {Binding PageSubtitle}}" Classes="sub" TextWrapping="Wrap" Margin="14,0,0,0"/>
+        </StackPanel>
+        <!-- 产品图管理：把「管理文件夹」压缩进页头空白区，给下方工作区多留高度 -->
+        <ContentControl Grid.Column="1" x:Name="PageHeaderActions" Content="{Binding CurrentPage}"
+                        IsVisible="{Binding IsGalleryPage}" VerticalAlignment="Center" Margin="8,0,0,0">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:GalleryPageViewModel">
+              <Grid RowDefinitions="Auto,Auto" RowSpacing="6" IsVisible="{Binding HasWorkspace}" IsEnabled="{Binding !Busy}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <TextBlock Text="{DynamicResource Loc.Folders}" Classes="label" FontSize="11.5" VerticalAlignment="Center"
+                             ToolTip.Tip="{DynamicResource Loc.ManageMultipleIndependentFolders}" />
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding Roots}" SelectedItem="{Binding SelectedRoot}"
+                            HorizontalAlignment="Stretch" MinHeight="30" Padding="8,3" FontSize="12">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:GalleryFolderNode">
+                        <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </Grid>
+                <WrapPanel Grid.Row="1" ItemSpacing="6" LineSpacing="4">
+                  <Button Classes="ghost page-action" Content="{DynamicResource Loc.AddFolder}" Command="{Binding AddRootCommand}" ToolTip.Tip="{DynamicResource Loc.AddFolder2}" />
+                  <Button Classes="ghost page-action" Content="{DynamicResource Loc.Move}" Command="{Binding MigrateCommand}" ToolTip.Tip="{DynamicResource Loc.MoveFilesFromASourceFolder}" />
+                  <Button Classes="primary page-action" Content="{DynamicResource Loc.BatchImages}" IsVisible="{Binding HasBatchPlugin}" Command="{Binding OpenBatchCommand}" ToolTip.Tip="{DynamicResource Loc.BatchImages2}" />
+                  <Button Classes="ghost page-action" Content="{DynamicResource Loc.Remove}" Command="{Binding RemoveRootCommand}" ToolTip.Tip="{DynamicResource Loc.RemoveFolder}" />
+                  <Button Classes="ghost page-action" Content="{DynamicResource Loc.Open}" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{DynamicResource Loc.ShowFolderInFileManager}" />
+                  <Button Classes="ghost page-action" Content="{DynamicResource Loc.RefreshList}" Command="{Binding RefreshTreeCommand}" ToolTip.Tip="{DynamicResource Loc.ReloadFolders}" />
+                  <Button Classes="ghost page-action" Content="{DynamicResource Loc.LocalAssets}" IsVisible="{Binding HasLibraryPlugin}" Command="{Binding OpenLocalLibraryCommand}" ToolTip.Tip="{DynamicResource Loc.OpenImagesFromTheLibrary}" />
+                  <Button Classes="ghost page-action" Content="{DynamicResource Loc.AddToLibrary}" IsVisible="{Binding HasLibraryPlugin}" Command="{Binding AddSelectedToLibraryCommand}" ToolTip.Tip="{DynamicResource Loc.CopySelectedImagesToTheLocal}" />
+                </WrapPanel>
+              </Grid>
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding ReloadPageCommand}" IsEnabled="{Binding !CurrentPage.Busy}" VerticalAlignment="Center" ToolTip.Tip="{DynamicResource Loc.ReloadThisPageAndDiscardUnsaved}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Path Data="{StaticResource IconRefresh}" Width="14" Height="14" Stretch="Uniform" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"/>
+            <TextBlock Text="{DynamicResource Loc.Refresh}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+      <ContentControl Grid.Column="1" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding CurrentPage}" Margin="24,0,24,16"/>
+    </Grid>
+    <Border Grid.Row="2" IsVisible="{Binding LogVisible}" Height="184" ClipToBounds="True" Background="{DynamicResource CanvasBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="20,10,14,6">
+          <TextBlock Text="{DynamicResource Loc.ActivityLog}" Classes="label" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Text="{l:Translate {Binding LogCountText}}" Classes="muted" VerticalAlignment="Center"/>
+          <Button Grid.Column="2" Classes="icon" Padding="5" MinHeight="24" Command="{Binding ToggleLogCommand}"
+                  ToolTip.Tip="{DynamicResource Loc.HideLog}" AutomationProperties.Name="{DynamicResource Loc.HideLog}">
+            <Path Data="{StaticResource IconChevronDown}" Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.7"/>
+          </Button>
+        </Grid>
+        <ScrollViewer Grid.Row="1" Name="LogScroll" Margin="20,0,10,8" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <ItemsControl Name="LogList" ItemsSource="{Binding LogLines}" HorizontalAlignment="Stretch">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LogEntry">
+                <TextBlock Text="{Binding Text}" Classes="mono log" Classes.log-error="{Binding IsError}" Classes.log-warn="{Binding IsWarn}" Classes.log-head="{Binding IsHead}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,10,3"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+    <Border Grid.Row="3" Background="{DynamicResource NavBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,5">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="7">
+        <Ellipse Width="7" Height="7" Fill="{Binding StatusBrush}" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{l:Translate {Binding StatusText}}" Classes="muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:Translate {Binding StatusText}}" VerticalAlignment="Center"/>
+        <Button Grid.Column="2" x:Name="LanguageSwitch" Classes="ghost" MinHeight="22" Padding="8,1" FontSize="12"
+                Content="{DynamicResource Loc.Switch}" ToolTip.Tip="简体中文 / English" Click="OnLanguageSwitch"/>
+        <Border Grid.Column="3" Background="{DynamicResource ChipBrush}" CornerRadius="999" Padding="8,1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding VersionText}" Classes="muted" FontSize="10.5" VerticalAlignment="Center" ToolTip.Tip="{Binding BackendVersionText}"/>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

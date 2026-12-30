@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <RootNamespace>DxCore</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <DefineConstants Condition="'$(DxMinimal)' == 'true'">$(DefineConstants);DX_MINIMAL</DefineConstants>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Boot.cs" />
+    <ProjectReference Include="../DxRuntime/DxRuntime.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(DxMinimal)' != 'true'">
+    <None Update="models/common_old.onnx" CopyToOutputDirectory="PreserveNewest" Condition="Exists('models/common_old.onnx')" />
+    <ProjectReference Include="../Native/ai/DxTool.ai.csproj" />
+    <ProjectReference Include="../Native/business/DxTool.business.csproj" />
+    <ProjectReference Include="../Native/checkin/DxTool.checkin.csproj" />
+    <ProjectReference Include="../Native/docs/DxTool.docs.csproj" />
+    <ProjectReference Include="../Native/gallery/DxTool.gallery.csproj" />
+    <ProjectReference Include="../Native/imagebatch/DxTool.imagebatch.csproj" />
+    <ProjectReference Include="../Native/release/DxTool.release.csproj" />
+    <ProjectReference Include="../Native/shop/DxTool.shop.csproj" />
+    <ProjectReference Include="../Native/xiumi/DxTool.xiumi.csproj" />
+    <ProjectReference Include="../Native/toolbox/DxTool.toolbox.csproj" />
+  </ItemGroup>
+</Project>

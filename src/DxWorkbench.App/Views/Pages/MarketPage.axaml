@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pages="using:DxWorkbench.App.Views.Pages"
+    xmlns:vm="using:DxWorkbench.App.ViewModels" x:Class="DxWorkbench.App.Views.Pages.MarketPage"
+    x:DataType="vm:MarketPageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="14" Margin="0,0,8,8">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Classes="h2" TextWrapping="Wrap" Text="{l:Translate {Binding Summary}}"/>
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Translate {Binding Notice}}" IsVisible="{Binding HasNotice}"/>
+        </StackPanel>
+        <WrapPanel Grid.Column="1" VerticalAlignment="Center" MaxWidth="560" LineSpacing="6" ItemSpacing="8">
+          <Button Content="{DynamicResource Loc.AddTools}" IsVisible="{Binding Home}" Classes="primary" Command="{Binding BrowseCommand}"/>
+          <Button x:Name="SkillDownload" AutomationProperties.Name="{DynamicResource Loc.DeveloperSkill}"
+                  ToolTip.Tip="{DynamicResource Loc.GetTheGuideValidationScriptsTemplates}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Data="{StaticResource IconDownload}" Width="14" Height="14" Stretch="Uniform"
+                    Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"/>
+              <TextBlock Text="{DynamicResource Loc.DeveloperSkill}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Spacing="10" Width="330">
+                  <TextBlock Classes="h2" Text="{DynamicResource Loc.PluginDevelopmentSkill}"/>
+                  <TextBlock TextWrapping="Wrap" Text="{DynamicResource Loc.AskAnAgentToCreateA}"/>
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Loc.TheZipIncludesSkillMdScripts}"/>
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Loc.NoSkillSupportShareSkillMd}"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="{DynamicResource Loc.DownloadZip}" Classes="primary" Tag="zip" Click="DownloadSkillClick"/>
+                    <Button Content="{DynamicResource Loc.GetSkillMd}" Tag="md" Click="DownloadSkillClick"/>
+                  </StackPanel>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button Content="{DynamicResource Loc.ImportPlugin}" Command="{Binding ImportLocalCommand}"/>
+          <Button Content="{DynamicResource Loc.ImportNative}" IsVisible="{Binding Home}" Command="{Binding ImportLocalNativeCommand}"/>
+          <Button Content="{DynamicResource Loc.NativePlugins}" IsVisible="{Binding ShowNativePages}" Command="{Binding OpenNativePagesCommand}"/>
+          <Button x:Name="DeveloperToggle" Content="{l:Translate {Binding DeveloperButtonText}}" Command="{Binding DeveloperCommand}" IsVisible="{Binding Market}"/>
+          <Button Content="{DynamicResource Loc.RecoverRecords}" IsVisible="{Binding Recovery}" Command="{Binding RecoverCommand}"/>
+          <Button Content="{DynamicResource Loc.RestoreBackup2}" IsVisible="{Binding Home}" Command="{Binding RestoreCommand}"/>
+        </WrapPanel>
+      </Grid>
+      <Border Classes="card" IsVisible="{Binding EditorOpen}">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="h2" Text="{DynamicResource Loc.PersonalPluginsDeveloperCenter}" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Content="{DynamicResource Loc.Collapse}" Command="{Binding CloseEditorCommand}" AutomationProperties.Name="{DynamicResource Loc.CloseDeveloperCenter}"/>
+          </Grid>
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Loc.PasteAPluginManifestOrImport}"/>
+          <WrapPanel ItemSpacing="8">
+            <Button Content="{DynamicResource Loc.TitleCheck}" Command="{Binding TemplateCommand}" CommandParameter="title"/>
+            <Button Content="{DynamicResource Loc.Margin}" Command="{Binding TemplateCommand}" CommandParameter="profit"/>
+            <Button Content="{DynamicResource Loc.StockAlerts}" Command="{Binding TemplateCommand}" CommandParameter="stock"/>
+          </WrapPanel>
+          <TextBox Text="{Binding Draft}" Watermark="{DynamicResource Loc.PastePluginJsonHere}" AcceptsReturn="True" Height="184" TextWrapping="Wrap" MaxLength="65536"/>
+          <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <Button Content="{DynamicResource Loc.ValidatePreview}" Command="{Binding ValidateDraftCommand}"/>
+            <Button Content="{DynamicResource Loc.CopyDiagnostics}" Command="{Binding CopyDiagnosticCommand}"/>
+            <Button Content="{DynamicResource Loc.ExportJson}" Command="{Binding SaveDraftCommand}" IsEnabled="{Binding Checked}"/>
+            <Button Content="{DynamicResource Loc.InstallUpdate}" Classes="primary" Command="{Binding InstallDraftCommand}" IsEnabled="{Binding Checked}"/>
+          </WrapPanel>
+          <SelectableTextBlock Text="{Binding Diagnostic}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding SummaryText}" IsVisible="{Binding Checked}" TextWrapping="Wrap"/>
+          <ContentControl Content="{Binding Preview}" IsVisible="{Binding Checked}" HorizontalContentAlignment="Stretch">
+            <ContentControl.ContentTemplate>
+              <DataTemplate x:DataType="vm:ToolPageViewModel"><pages:ToolPage/></DataTemplate>
+            </ContentControl.ContentTemplate>
+          </ContentControl>
+        </StackPanel>
+      </Border>
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding Market}">
+        <TextBox Text="{Binding Search}" Watermark="{DynamicResource Loc.SearchPluginsAuthorsOrFeatures}"/>
+        <ComboBox Grid.Column="1" MinWidth="100" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{l:Translate {Binding .}}"/></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox Grid.Column="2" MinWidth="120" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{l:Translate {Binding .}}"/></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox Grid.Column="3" MinWidth="110" ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{l:Translate {Binding .}}"/></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Translate {Binding Status}}" IsVisible="{Binding HasStatus}"/>
+      <Border Classes="card" IsVisible="{Binding Empty}" Padding="32">
+        <TextBlock HorizontalAlignment="Center" Text="{l:Translate {Binding EmptyText}}" TextWrapping="Wrap"/>
+      </Border>
+      <ItemsControl IsVisible="{Binding !EditorOpen}" x:Name="ToolCards" SizeChanged="OnCardsResize" ItemsSource="{Binding Cards}" IsEnabled="{Binding !Busy}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel ItemSpacing="12" LineSpacing="12"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ToolCard">
+            <Border Classes="card" Width="{Binding CardWidth}" Padding="17">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="grip" IsVisible="{Binding Home}" Cursor="SizeAll" Background="Transparent" Padding="0,6,9,6" ToolTip.Tip="{DynamicResource Loc.DragToReorderTools}">
+                    <Path Classes="tool-grip"/>
+                  </Border>
+                  <TextBlock Grid.Column="1" Classes="h2" Text="{l:Translate {Binding Name}}" ToolTip.Tip="{l:Translate {Binding Name}}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                  <Button Grid.Column="2" Content="{DynamicResource Loc.Details}" Classes="ghost" Tag="details" Click="ActionClick"/>
+                </Grid>
+                <TextBlock Classes="muted" Text="{l:Translate {Binding Source}}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{l:Translate {Binding Description}}" TextWrapping="Wrap" Height="52" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Classes="muted" Text="{l:Translate {Binding Info}}" TextTrimming="CharacterEllipsis"/>
+                <WrapPanel ItemSpacing="6" IsVisible="{Binding HasOrigin}">
+                  <Button Classes="ghost" Content="{DynamicResource Loc.Source2}" Tag="source" Click="ActionClick"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.History}" Tag="review" Click="ActionClick"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.Feedback2}" Tag="feedback" Click="ActionClick"/>
+                </WrapPanel>
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                  <Button Content="{DynamicResource Loc.Install}" Classes="primary" Tag="install" Click="ActionClick" IsVisible="{Binding CanInstall}"/>
+                  <Button Content="{l:Translate {Binding OpenText}}" Classes="primary" Tag="open" Click="ActionClick" IsVisible="{Binding Enabled}"/>
+                  <Button Tag="pin" Click="ActionClick" IsVisible="{Binding Enabled}" Classes.pinned="{Binding Pinned}"
+                          Padding="11,8" AutomationProperties.Name="{l:Translate {Binding PinText}}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Path Classes="tool-pin"/>
+                      <TextBlock Text="{l:Translate {Binding PinText}}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Content="{l:Translate {Binding DefaultOpenText}}" Tag="default" Click="ActionClick" IsVisible="{Binding Home}"
+                          Classes.primary="{Binding IsDefaultOpen}" Padding="11,8" AutomationProperties.Name="{l:Translate {Binding DefaultOpenText}}"/>
+                  <Button Content="{l:Translate {Binding ToggleText}}" Tag="toggle" Click="ActionClick" IsVisible="{Binding CanToggle}"/>
+                  <Button Content="{DynamicResource Loc.Edit}" IsVisible="{Binding CanExport}" Tag="edit" Click="ActionClick"/>
+                  <Button Content="{DynamicResource Loc.Export}" IsVisible="{Binding CanExport}" Tag="export" Click="ActionClick"/>
+                  <Button Content="{DynamicResource Loc.Submit}" IsVisible="{Binding CanExport}" Tag="submit" Click="ActionClick"/>
+                  <Button Content="{DynamicResource Loc.Uninstall}" Tag="remove" Click="ActionClick" IsVisible="{Binding Manage}"/>
+                  <Button Content="{l:Translate {Binding UpdateText}}" Tag="update" Click="ActionClick" IsVisible="{Binding Update}"/>
+                  <Button Content="{DynamicResource Loc.RollBack}" Tag="rollback" Click="ActionClick" IsVisible="{Binding Rollback}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Expander Header="{DynamicResource Loc.CommunityCatalogDevelopers}" IsVisible="{Binding Market}" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="10">
+          <Button Content="{DynamicResource Loc.InstallOfficialUpdate}" Command="{Binding ImportNativeCommand}"/>
+          <TextBlock Text="{DynamicResource Loc.OpeningTheMarketplaceVerifiesTheCatalog}" TextWrapping="Wrap"/>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBox Text="{Binding FeedUrl}" Watermark="https://…/catalog.json"/>
+            <Button Grid.Column="1" Content="{DynamicResource Loc.RefreshCatalog}" Command="{Binding RefreshFeedCommand}"/>
+            <Button Grid.Column="2" Content="{DynamicResource Loc.ImportCatalog}" Command="{Binding ImportCommand}"/>
+          </Grid>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

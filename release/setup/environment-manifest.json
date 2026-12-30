@@ -1,0 +1,11 @@
+{
+  "env": "v2",
+  "files": [
+    {
+      "name": "DailyCheckin-env-v2-part1of1.zip",
+      "size": 84867087,
+      "sha256": "e412e9caf5df0476ea5412c03a0cb8440fd34afe6a0862f973ce19a6b6089aac",
+      "url": "https://gitee.com/ldaxing/huanjing/releases/download/env-v2/DailyCheckin-env-v2-part1of1.zip"
+    }
+  ]
+}

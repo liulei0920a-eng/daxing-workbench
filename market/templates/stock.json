@@ -1,0 +1,68 @@
+{
+  "id": "mytools.stock",
+  "name": "库存 / Stock alert",
+  "version": "1.0.0",
+  "author": "我的工作台",
+  "category": "商品",
+  "description": "库存低于安全线时，按所选策略给出补货数量。 Calculate how much stock to reorder when inventory runs low.",
+  "api": 2,
+  "action": "form.calculate",
+  "permission": "form.input",
+  "limit": 0,
+  "form": {
+    "fields": [
+      {
+        "key": "stock",
+        "label": "库存 / Stock",
+        "type": "number",
+        "value": "8"
+      },
+      {
+        "key": "min",
+        "label": "安全库存 / Min",
+        "type": "number",
+        "value": "12"
+      },
+      {
+        "key": "policy",
+        "label": "策略 / Policy",
+        "type": "select",
+        "value": "安全线 / Min",
+        "choices": [
+          "安全线 / Min",
+          "双倍 / Double"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "key": "low",
+        "op": "lt",
+        "left": "stock",
+        "right": "min",
+        "label": "低库存 / Low (1=是)"
+      },
+      {
+        "key": "target",
+        "op": "mul",
+        "left": "policy",
+        "right": "min"
+      },
+      {
+        "key": "gap",
+        "op": "sub",
+        "left": "target",
+        "right": "stock"
+      },
+      {
+        "key": "order",
+        "op": "if",
+        "left": "gap",
+        "right": "0",
+        "label": "建议补货 / Reorder",
+        "unit": " 件",
+        "when": "low"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "hello-worker",
+  "version": "1.0.0",
+  "assembly": "HelloWorker.dll",
+  "execution": "worker",
+  "description": "示例 worker 进程插件：RPC、权限校验、长任务与崩溃隔离",
+  "permissions": ["network", "business.read"],
+  "pages": []
+}

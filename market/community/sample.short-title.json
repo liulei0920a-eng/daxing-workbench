@@ -1,0 +1,12 @@
+{
+  "id": "sample.short-title",
+  "name": "短标题 / Short titles",
+  "version": "1.0.0",
+  "author": "示例作者",
+  "category": "商品",
+  "description": "检查每行是否超出 20 字符，并标记重复词。 Flags titles over 20 characters and repeated words.",
+  "api": 1,
+  "action": "text.check",
+  "permission": "text.input",
+  "limit": 20
+}

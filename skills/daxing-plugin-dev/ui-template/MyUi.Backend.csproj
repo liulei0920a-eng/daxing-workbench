@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>MyUi.Backend</AssemblyName>
+    <RootNamespace>MyUiTool</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- Skill ZIP unpack layout: ../lib/DxRuntime.dll. If you copy this project out,
+         pass -p:DxRuntimePath=/absolute/path/to/lib/DxRuntime.dll when building. -->
+    <DxRuntimePath Condition="'$(DxRuntimePath)' == ''">../lib/DxRuntime.dll</DxRuntimePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="UiPlugin.cs" />
+    <Reference Include="DxRuntime">
+      <HintPath>$(DxRuntimePath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

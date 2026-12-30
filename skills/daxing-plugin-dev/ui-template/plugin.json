@@ -1,0 +1,9 @@
+{
+  "name": "my-ui-tool",
+  "version": "1.0.0",
+  "assembly": "MyUi.Backend.dll",
+  "uiAssembly": "MyUi.Ui.dll",
+  "description": "示例原生 UI 插件：自定义 Avalonia 页面与宿主 RPC。请按实际用途修改名称、说明和权限。",
+  "permissions": ["ui"],
+  "enabled": true
+}

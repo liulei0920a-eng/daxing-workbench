@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DxWorkbench.App.ViewModels"
+             xmlns:pages="using:DxWorkbench.App.Views.Pages"
+             x:Class="DxWorkbench.App.Views.Pages.ImageBatchPage"
+             x:DataType="vm:ImageBatchPageViewModel">
+  <pages:ImageBatchPanel DataContext="{Binding Batch}" />
+</UserControl>

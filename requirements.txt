@@ -1,0 +1,4 @@
+# 构建 / 打包 / 截图脚本所需依赖。
+# 1.9.18 起内核是 .NET（DxCore），Python 只用来跑 tools/ 下的脚本，
+# 不再需要 playwright / ddddocr / onnxruntime / opencv / numpy / pyinstaller。
+pillow>=10.3.0

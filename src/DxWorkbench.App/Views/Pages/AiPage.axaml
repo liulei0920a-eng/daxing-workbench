@@ -1,0 +1,465 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DxWorkbench.App.ViewModels"
+             x:Class="DxWorkbench.App.Views.Pages.AiPage"
+             x:DataType="vm:AiPageViewModel">
+
+  <Grid RowDefinitions="Auto,*" RowSpacing="12">
+
+    <!-- 设置 -->
+    <Expander Header="{DynamicResource Loc.ConnectionOutput}" HorizontalAlignment="Stretch" IsExpanded="False">
+    <Border Classes="card" Margin="0,8,0,0">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Text="{DynamicResource Loc.Endpoint}" Classes="label" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Text="{Binding BaseUrl}" />
+
+          <TextBlock Grid.Row="1" Text="API Key" Classes="label" VerticalAlignment="Center" />
+          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Key}" PasswordChar="●"
+                   Watermark="{Binding KeyHint}" />
+
+          <TextBlock Grid.Row="2" Text="{DynamicResource Loc.OutputFolder}" Classes="label" VerticalAlignment="Center" />
+          <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <TextBox Text="{Binding OutputDir}" />
+            <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.Browse2}"
+                    Command="{Binding BrowseOutputCommand}" />
+            <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.Open}"
+                    Command="{Binding OpenOutputCommand}" />
+          </Grid>
+        </Grid>
+
+        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="primary" Content="{DynamicResource Loc.SaveSettings}" Command="{Binding SaveCommand}" />
+          <Button Classes="ghost" Content="{DynamicResource Loc.SaveTest}" Command="{Binding TestCommand}" />
+          <Button Classes="ghost" Content="{DynamicResource Loc.Balance}" Command="{Binding BalanceCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    </Expander>
+
+    <TabControl Grid.Row="1">
+
+      <!-- 对话 -->
+      <TabItem Header="{DynamicResource Loc.Chat}">
+        <Grid RowDefinitions="*,Auto,Auto" RowSpacing="8" Margin="0,10,0,0">
+          <Border Classes="panel" Padding="0">
+            <Grid>
+              <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          IsVisible="{Binding !HasMessages}" MaxWidth="460">
+                <TextBlock Text="{DynamicResource Loc.WhatWouldYouLikeToDo}" FontSize="26" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="{DynamicResource Loc.OrganizeIdeasDraftTextOrSolve}" Classes="sub" TextWrapping="Wrap" TextAlignment="Center"/>
+              </StackPanel>
+              <ListBox Name="ChatList" Classes="plain" ItemsSource="{Binding Messages}"
+                       Margin="8" Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ChatMessage">
+                    <StackPanel Spacing="2" Margin="0,6">
+                      <TextBlock Text="{Binding Who}" FontSize="10.5"
+                                 Foreground="{DynamicResource TextTertiaryBrush}" />
+                      <Border CornerRadius="8" Padding="10,7" MaxWidth="640"
+                              HorizontalAlignment="Left" Background="{DynamicResource BubbleAiBrush}"
+                              IsVisible="{Binding IsAssistant}">
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" />
+                      </Border>
+                      <Border CornerRadius="8" Padding="10,7" MaxWidth="640"
+                              HorizontalAlignment="Right" Background="{DynamicResource BubbleUserBrush}"
+                              IsVisible="{Binding IsUser}">
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" />
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+
+          <Border Grid.Row="1" Classes="card" Padding="12" CornerRadius="16">
+          <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
+            <TextBox Name="ChatInputBox" Text="{Binding ChatInput}" AcceptsReturn="True" MinHeight="78" MaxHeight="160"
+                     BorderThickness="0" Background="Transparent" TextWrapping="Wrap" Classes="multiline"
+                     VerticalContentAlignment="Top" Watermark="{DynamicResource Loc.AskAQuestionOrDescribeA}"/>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <ComboBox ItemsSource="{Binding ChatModels}" SelectedItem="{Binding ChatModel}"
+                        MaxWidth="300" MinWidth="150" HorizontalAlignment="Left"
+                        ToolTip.Tip="{DynamicResource Loc.ChooseChatModel}"/>
+              <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.ClearChat}" IsEnabled="{Binding !Busy}" Command="{Binding ClearChatCommand}"/>
+              <Button Grid.Column="2" Classes="primary" Content="{DynamicResource Loc.Send}" Command="{Binding SendCommand}"/>
+            </Grid>
+          </Grid>
+          </Border>
+          <TextBlock Grid.Row="2" Text="{Binding ChatStatus}" Classes="label" FontSize="11"
+                     Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+        </Grid>
+      </TabItem>
+
+      <!-- 出图 -->
+      <TabItem Header="{DynamicResource Loc.Images}">
+        <Grid ColumnDefinitions="*,240" ColumnSpacing="14" Margin="0,10,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{DynamicResource Loc.Prompt}" Classes="label" />
+            <TextBox Text="{Binding ImagePrompt}" AcceptsReturn="True" Height="110" TextWrapping="Wrap"
+                     VerticalContentAlignment="Top" Classes="multiline"
+                     Watermark="{DynamicResource Loc.EGAProductOnWhite}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{DynamicResource Loc.Size}" Classes="label" VerticalAlignment="Center" />
+              <TextBox Text="{Binding ImageSize}" Width="110" Watermark="1024x1024" />
+              <TextBlock Text="{DynamicResource Loc.Count}" Classes="label" VerticalAlignment="Center" Margin="10,0,0,0" />
+              <TextBox Text="{Binding ImageCountText}" Width="48" Classes="num" MaxLength="1" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{DynamicResource Loc.Reference}" Classes="label" VerticalAlignment="Center" />
+              <TextBox Text="{Binding ImageRef}" Watermark="{DynamicResource Loc.LocalImageOptional}" MaxWidth="420"/>
+              <Button Classes="ghost" Content="{DynamicResource Loc.ChooseFile}" Command="{Binding PickImageRefCommand}"
+                      ToolTip.Tip="{DynamicResource Loc.UseALocalImageUpTo}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="{DynamicResource Loc.Generate}" Command="{Binding GenerateImageCommand}" />
+              <TextBlock Text="{Binding ImageStatus}" Classes="label" VerticalAlignment="Center"
+                         TextWrapping="Wrap" MaxWidth="420" />
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBlock Text="{DynamicResource Loc.Recent}" Classes="label" />
+            <Border Classes="panel" Padding="4" Height="240">
+              <ListBox Classes="plain" ItemsSource="{Binding Results}" Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MediaFile">
+                    <TextBlock Text="{Binding Name}" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Path}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- 视频 -->
+      <TabItem Header="{DynamicResource Loc.Video}">
+        <StackPanel Spacing="8" Margin="0,10,0,0">
+          <TextBlock Text="{DynamicResource Loc.Prompt}" Classes="label" />
+          <TextBox Text="{Binding VideoPrompt}" AcceptsReturn="True" Height="110" TextWrapping="Wrap"
+                   VerticalContentAlignment="Top" Classes="multiline" Watermark="{DynamicResource Loc.EGSlowZoomOnA}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{DynamicResource Loc.Seconds}" Classes="label" VerticalAlignment="Center" />
+            <TextBox Text="{Binding VideoDurationText}" Width="56" Classes="num" MaxLength="2" />
+            <TextBlock Text="{DynamicResource Loc.Resolution}" Classes="label" VerticalAlignment="Center" Margin="10,0,0,0" />
+            <TextBox Text="{Binding VideoResolution}" Width="110" Watermark="720p" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{DynamicResource Loc.Reference2}" Classes="label" VerticalAlignment="Center" />
+            <TextBox Text="{Binding VideoRef}" Watermark="{DynamicResource Loc.LocalImageOrVideoOptional}" MaxWidth="420"/>
+            <Button Classes="ghost" Content="{DynamicResource Loc.ChooseFile}" Command="{Binding PickVideoRefCommand}"
+                    ToolTip.Tip="{DynamicResource Loc.ChooseALocalImageOrVideo}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="primary" Content="{DynamicResource Loc.GenerateVideo}" Command="{Binding GenerateVideoCommand}" />
+            <TextBlock Text="{Binding VideoStatus}" Classes="label" VerticalAlignment="Center"
+                       TextWrapping="Wrap" MaxWidth="460" />
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+
+      <!-- 语音 -->
+      <TabItem Header="{DynamicResource Loc.Audio}">
+        <StackPanel Spacing="8" Margin="0,10,0,0">
+          <TextBlock Text="{DynamicResource Loc.TextOrMusicDescription}" Classes="label" />
+          <TextBox Text="{Binding AudioText}" AcceptsReturn="True" Height="120" TextWrapping="Wrap"
+                   VerticalContentAlignment="Top" Classes="multiline" Watermark="{DynamicResource Loc.EnterTextToReadOrDescribe}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{DynamicResource Loc.Voice}" Classes="label" VerticalAlignment="Center" />
+            <TextBox Text="{Binding AudioVoice}" Width="150" Watermark="alloy / nova …" />
+            <TextBlock Text="{DynamicResource Loc.Format}" Classes="label" VerticalAlignment="Center" Margin="10,0,0,0" />
+            <TextBox Text="{Binding AudioFormat}" Width="90" Watermark="mp3" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{DynamicResource Loc.ReferenceAudio}" Classes="label" VerticalAlignment="Center" />
+            <TextBox Text="{Binding AudioRef}" Watermark="{DynamicResource Loc.LocalAudioForVoiceProcessingOptional}" MaxWidth="420"/>
+            <Button Classes="ghost" Content="{DynamicResource Loc.ChooseFile}" Command="{Binding PickAudioRefCommand}"
+                    ToolTip.Tip="{DynamicResource Loc.ChooseUpTo10MbOf}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="primary" Content="{DynamicResource Loc.GenerateAudio}" Command="{Binding GenerateAudioCommand}" />
+            <TextBlock Text="{Binding AudioStatus}" Classes="label" VerticalAlignment="Center"
+                       TextWrapping="Wrap" MaxWidth="460" />
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+
+      <!-- AI 工具 -->
+      <TabItem Header="{DynamicResource Loc.AiTools}">
+        <Grid ColumnDefinitions="260,*" ColumnSpacing="14" Margin="0,10,0,0">
+          <Border Classes="panel" Padding="8">
+            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Text="{DynamicResource Loc.PromptTemplates}" Classes="label" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.Refresh}"
+                        Command="{Binding RefreshTemplatesCommand}" />
+              </Grid>
+              <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
+                <Button Classes="ghost" Content="{DynamicResource Loc.New}" Command="{Binding NewTemplateCommand}"
+                        ToolTip.Tip="{DynamicResource Loc.NewPromptTemplate}" />
+                <Button Classes="ghost" Content="{DynamicResource Loc.Load}" Command="{Binding LoadTemplateCommand}"
+                        ToolTip.Tip="{DynamicResource Loc.OpenTheSelectedTemplateInThe}" />
+              </StackPanel>
+              <Grid Grid.Row="2">
+                <TextBlock Text="{DynamicResource Loc.NoTemplatesYetAddTemplatesTo}"
+                           Classes="muted" FontSize="11.5" TextWrapping="Wrap"
+                           IsVisible="{Binding NoTemplates}" />
+                <ListBox Classes="plain" ItemsSource="{Binding Templates}"
+                         SelectedItem="{Binding SelectedTemplate}" Background="Transparent"
+                         IsVisible="{Binding !NoTemplates}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PromptTemplateVm">
+                      <StackPanel Spacing="2" Margin="0,4">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Text="{Binding KindLabel}" Classes="label"
+                                     FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </Grid>
+                        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="10.5"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding HasDescription}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Grid>
+          </Border>
+
+          <Border Grid.Column="1" Classes="panel" Padding="14">
+            <Grid>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                          IsVisible="{Binding ShowTemplateEmpty}" MaxWidth="420">
+                <TextBlock Text="{DynamicResource Loc.ChooseATemplate}" Classes="h2" TextAlignment="Center" />
+                <TextBlock Text="{DynamicResource Loc.TemplatesCombinePromptsWithVariablesFor}"
+                           Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock Text="{Binding TemplateStatus}" Classes="label" TextWrapping="Wrap"
+                           TextAlignment="Center" />
+              </StackPanel>
+
+              <ScrollViewer IsVisible="{Binding ShowTemplateDetails}"
+                            VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="{Binding SelectedTemplate.Name}" Classes="h2" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="{Binding SelectedTemplate.KindLabel}" Classes="label"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                  <TextBlock Text="{Binding SelectedTemplate.Description}" Classes="muted"
+                             TextWrapping="Wrap" IsVisible="{Binding HasSelectedTemplateDescription}" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{DynamicResource Loc.Model}" Classes="label" />
+                    <TextBlock Text="{Binding SelectedTemplate.ModelLabel}" Classes="muted" TextWrapping="Wrap" />
+                  </StackPanel>
+
+                  <ItemsControl ItemsSource="{Binding SelectedTemplate.Variables}"
+                                IsVisible="{Binding HasSelectedTemplateVariables}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PromptVariableVm">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="{Binding LabelDisplay}" Classes="label" />
+                          <TextBox Text="{Binding Value}" Watermark="{Binding Watermark}"
+                                   TextWrapping="Wrap" AcceptsReturn="True" MinHeight="34" MaxHeight="96" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{DynamicResource Loc.NoInputRequiredRunThisTemplate}" Classes="muted" FontSize="11.5"
+                             IsVisible="{Binding NoSelectedTemplateVariables}" />
+
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Content="{DynamicResource Loc.RunTemplate}" Command="{Binding RunTemplateCommand}"
+                            IsEnabled="{Binding !Busy}" />
+                    <Button Classes="ghost" Content="{DynamicResource Loc.EditTemplate}" Command="{Binding LoadTemplateCommand}"
+                            ToolTip.Tip="{DynamicResource Loc.LoadFieldsAndSaveChangesLocally}" />
+                    <TextBlock Text="{Binding TemplateStatus}" Classes="label" VerticalAlignment="Center"
+                               TextWrapping="Wrap" MaxWidth="360" />
+                  </StackPanel>
+
+                  <Border Classes="panel" Padding="10" IsVisible="{Binding HasTemplateResult}">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="{Binding TemplateResultMeta}" Classes="label" />
+                      <SelectableTextBlock Text="{Binding TemplateResultText}" TextWrapping="Wrap"
+                                           FontSize="12.5" IsVisible="{Binding HasTemplateResultText}" />
+                      <ItemsControl ItemsSource="{Binding TemplateFiles}"
+                                    IsVisible="{Binding HasTemplateFiles}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:MediaFile">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2">
+                              <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                              <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.Open}"
+                                      Tag="{Binding}" Click="OpenTemplateFile_Click" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+
+              <ScrollViewer IsVisible="{Binding ShowTemplateEditor}"
+                            VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="{l:Translate {Binding TemplateEditorTitle}}" Classes="h2" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource Loc.SaveLocally}" Classes="label"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                  <TextBlock Text="{DynamicResource Loc.ChangesGoToYourUserFolder}"
+                             Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+
+                  <Grid ColumnDefinitions="76,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                    <TextBlock Text="{DynamicResource Loc.TemplateId}" Classes="label" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding TemplateEditId}" Watermark="{DynamicResource Loc.EGTranslate}" />
+
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Loc.Name}" Classes="label" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TemplateEditName}" Watermark="{DynamicResource Loc.DisplayName}" />
+
+                    <TextBlock Grid.Row="2" Text="{DynamicResource Loc.Description}" Classes="label" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding TemplateEditDescription}" Watermark="{DynamicResource Loc.OptionalShortDescription}" />
+
+                    <TextBlock Grid.Row="3" Text="{DynamicResource Loc.Type}" Classes="label" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding TemplateKinds}"
+                              SelectedItem="{Binding TemplateEditKind}" HorizontalAlignment="Left" Width="160" />
+
+                    <TextBlock Grid.Row="4" Text="{DynamicResource Loc.Model}" Classes="label" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding TemplateEditModel}" Watermark="{DynamicResource Loc.LeaveBlankForDefault}" />
+
+                    <TextBlock Grid.Row="5" Text="{DynamicResource Loc.Temperature}" Classes="label" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding TemplateEditTemperature}"
+                             Width="140" HorizontalAlignment="Left" Watermark="{DynamicResource Loc.DefaultIfBlank}" />
+                  </Grid>
+
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{DynamicResource Loc.SystemPromptOptional}" Classes="label" />
+                    <TextBox Text="{Binding TemplateEditSystem}" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalContentAlignment="Top" Classes="multiline" MinHeight="56" MaxHeight="100" />
+                  </StackPanel>
+
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{DynamicResource Loc.PromptRequiredUseVariable}" Classes="label" />
+                    <TextBox Text="{Binding TemplateEditPrompt}" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalContentAlignment="Top" Classes="multiline" MinHeight="96" MaxHeight="150" />
+                  </StackPanel>
+
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock Text="{DynamicResource Loc.InputVariables}" Classes="label" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.AddVariable}"
+                              Command="{Binding AddTemplateVariableCommand}" />
+                    </Grid>
+                    <TextBlock Text="{DynamicResource Loc.NoVariablesYetAddOneIf}" Classes="muted" FontSize="11.5"
+                               IsVisible="{Binding NoTemplateEditVariables}" />
+                    <ItemsControl ItemsSource="{Binding TemplateEditVariables}"
+                                  IsVisible="{Binding HasTemplateEditVariables}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="6" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PromptTemplateVariableEditVm">
+                          <Border Classes="panel" Padding="8">
+                            <StackPanel Spacing="6">
+                              <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="6">
+                                <TextBox Text="{Binding Name}" Watermark="{DynamicResource Loc.VariableEGText}" />
+                                <TextBox Grid.Column="1" Text="{Binding Label}" Watermark="{DynamicResource Loc.DisplayName2}" />
+                                <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.Delete}"
+                                        Command="{Binding $parent[ItemsControl].((vm:AiPageViewModel)DataContext).RemoveTemplateVariableCommand}"
+                                        CommandParameter="{Binding}" />
+                              </Grid>
+                              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBox Text="{Binding Default}" Watermark="{DynamicResource Loc.DefaultOptional}" />
+                                <CheckBox Grid.Column="1" Content="{DynamicResource Loc.Required}" IsChecked="{Binding Required, Mode=TwoWay}"
+                                          VerticalAlignment="Center" />
+                              </Grid>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <Grid ColumnDefinitions="76,*">
+                    <TextBlock Text="{DynamicResource Loc.OutputSubfolder}" Classes="label" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding TemplateEditOutput}"
+                             Watermark="{DynamicResource Loc.RelativeNameOnlyEGPosters}" />
+                  </Grid>
+
+                  <TextBlock Text="{Binding TemplateEditError}" Foreground="{DynamicResource DangerBrush}"
+                             FontSize="11.5" TextWrapping="Wrap" IsVisible="{Binding HasTemplateEditError}" />
+
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Content="{DynamicResource Loc.SaveTemplate}" Command="{Binding SaveTemplateCommand}" />
+                    <Button Classes="ghost" Content="{DynamicResource Loc.Cancel}" Command="{Binding CancelTemplateEditCommand}" />
+                    <TextBlock Text="{Binding Status}" Classes="label" VerticalAlignment="Center"
+                               TextWrapping="Wrap" MaxWidth="400" />
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <!-- 每日打卡 -->
+      <TabItem Header="{DynamicResource Loc.CheckIn}">
+        <ContentControl Content="{Binding Checkin}" Margin="0,10,0,0"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+      </TabItem>
+
+      <!-- 模型与余额 -->
+      <TabItem Header="{DynamicResource Loc.ModelsBalance}">
+        <Grid ColumnDefinitions="*,1" Margin="0,10,0,0">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+              <TextBlock Text="{DynamicResource Loc.ChatModel}" Classes="label" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding ChatModels}"
+                        SelectedItem="{Binding ChatModel}" HorizontalAlignment="Stretch" />
+
+              <TextBlock Grid.Row="1" Text="{DynamicResource Loc.ImageModel2}" Classes="label" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ImageModels}"
+                        SelectedItem="{Binding ImageModel}" HorizontalAlignment="Stretch" />
+
+              <TextBlock Grid.Row="2" Text="{DynamicResource Loc.VideoModel}" Classes="label" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding VideoModels}"
+                        SelectedItem="{Binding VideoModel}" HorizontalAlignment="Stretch" />
+
+              <TextBlock Grid.Row="3" Text="{DynamicResource Loc.VoiceModel}" Classes="label" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding AudioModels}"
+                        SelectedItem="{Binding AudioModel}" HorizontalAlignment="Stretch" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{DynamicResource Loc.Temperature}" Classes="label" VerticalAlignment="Center" />
+              <TextBox Text="{Binding TemperatureText}" Width="56" Classes="num" MaxLength="4" />
+              <Button Classes="ghost" Content="{DynamicResource Loc.RefreshModels}" Margin="10,0,0,0"
+                      Command="{Binding RefreshModelsCommand}" ToolTip.Tip="{DynamicResource Loc.UseTheSavedConnectionWithoutSaving}" />
+              <Button Classes="ghost" Content="{DynamicResource Loc.ProviderCapabilities}" Command="{Binding CapabilitiesCommand}" />
+              <Button Classes="ghost" Content="{DynamicResource Loc.Feedback}" Command="{Binding FeedbackCommand}" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding ModelSummary}" Classes="label" FontSize="11.5" />
+            <Border Classes="panel">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{DynamicResource Loc.AccountBalance}" Classes="h2" />
+                <TextBlock Text="{Binding BalanceText}" Classes="value" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

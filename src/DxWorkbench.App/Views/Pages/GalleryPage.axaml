@@ -1,0 +1,376 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DxWorkbench.App.ViewModels"
+             xmlns:controls="using:DxWorkbench.App.Controls"
+             xmlns:pages="using:DxWorkbench.App.Views.Pages"
+             x:Class="DxWorkbench.App.Views.Pages.GalleryPage"
+             x:DataType="vm:GalleryPageViewModel">
+
+  <UserControl.Styles>
+    <!-- 标记工具条：参考微信图片标注，一排图标 + 颜色圆点 + 撤销/清空 -->
+    <Style Selector="Button.tool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="MinWidth" Value="30" />
+      <Setter Property="CornerRadius" Value="7" />
+    </Style>
+    <Style Selector="Button.tool /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="7" />
+    </Style>
+    <Style Selector="Button.tool:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+    </Style>
+    <Style Selector="Button.tool.sel /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.tool Path">
+      <Setter Property="Width" Value="17" />
+      <Setter Property="Height" Value="17" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="StrokeThickness" Value="1.7" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <Style Selector="Button.tool.sel Path">
+      <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="StrokeThickness" Value="1.9" />
+    </Style>
+    <Style Selector="Button.tool Ellipse">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="StrokeThickness" Value="1.7" />
+    </Style>
+    <Style Selector="Button.tool.sel Ellipse">
+      <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="StrokeThickness" Value="1.9" />
+    </Style>
+
+    <!-- 颜色圆点 -->
+    <Style Selector="Button.dot">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="MinWidth" Value="28" />
+      <Setter Property="CornerRadius" Value="14" />
+    </Style>
+    <Style Selector="Button.dot /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="14" />
+    </Style>
+    <Style Selector="Button.dot:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+    </Style>
+    <Style Selector="Button.dot.sel /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- 画布右下角的「编辑」小圆钮：压在图片上，所以自己带深色底＋白图标，跟主题无关 -->
+    <Style Selector="Button.canvas-edit">
+      <Setter Property="Background" Value="{DynamicResource ImageOverlayBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="MinWidth" Value="32" />
+    </Style>
+    <Style Selector="Button.canvas-edit /template/ ContentPresenter">
+      <!-- 这里不能用 Transparent：模板里按钮底色是画在 ContentPresenter 上的 -->
+      <Setter Property="Background" Value="{DynamicResource ImageOverlayBrush}" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Button.canvas-edit:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ImageOverlayHoverBrush}" />
+    </Style>
+    <Style Selector="Button.canvas-edit Path">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="Stroke" Value="{DynamicResource TextOnImageBrush}" />
+      <Setter Property="StrokeThickness" Value="1.7" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+  </UserControl.Styles>
+
+  <!-- 左：浏览（文件夹树 + 缩略图）／右：AI 设计侧栏（可加宽、可收起、可全屏） -->
+  <Grid RowDefinitions="Auto,*" RowSpacing="10">
+  <pages:GalleryWorkspaceBoard Grid.RowSpan="2" IsVisible="{Binding IsWorkspaceBoard}" />
+  <Border Classes="card" Padding="12,9" IsVisible="{Binding HasWorkspace}">
+    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12" IsEnabled="{Binding !Busy}">
+      <Button Classes="ghost" Content="{DynamicResource Loc.AllWorkspaces}" Command="{Binding ReturnToWorkspacesCommand}" />
+      <TextBlock Grid.Column="1" Text="{DynamicResource Loc.CurrentWorkspace}" Classes="label" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="2" ItemsSource="{Binding Workspaces}" SelectedItem="{Binding ActiveWorkspace}"
+                HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:GalleryWorkspaceCard">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+  </Border>
+  <Grid Grid.Row="1" x:Name="RootGrid" ClipToBounds="True" IsVisible="{Binding HasWorkspace}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="6" />
+      <ColumnDefinition Width="480" />
+    </Grid.ColumnDefinitions>
+
+    <!-- ================= 左侧浏览区 ================= -->
+    <Grid Grid.Column="0" Margin="0,0,4,0"
+          IsVisible="{Binding IsBrowseVisible}">
+
+      <!-- 浏览区：文件夹树 + 缩略图（管理文件夹工具条在页面顶栏） -->
+      <Grid Name="BrowseGrid" ColumnDefinitions="190,*" RowDefinitions="*,0" ColumnSpacing="8" MinHeight="160">
+
+        <Border Name="FolderPane" Classes="card" Padding="0">
+          <Grid RowDefinitions="Auto,*">
+            <TextBlock Text="{DynamicResource Loc.Folders2}" Classes="h2" Margin="14,10,14,6" />
+            <ListBox Grid.Row="1" Classes="plain" ItemsSource="{Binding Folders}"
+                     SelectedItem="{Binding SelectedFolder}" Margin="6,0,6,10">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:GalleryFolderNode">
+                  <StackPanel Orientation="Horizontal" Spacing="6" Margin="{Binding Indent}">
+                    <TextBlock Text="{Binding Display}" FontSize="12.5" FontWeight="{Binding Weight}"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+
+        <Border Name="ThumbnailPane" Grid.Column="1" Classes="card" Padding="0">
+          <Grid RowDefinitions="Auto,Auto,*">
+            <!-- 搜索 + 缩放（两行，窄窗口下不会挤出卡片） -->
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="6" Margin="12,10,12,6">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                <TextBlock Text="{DynamicResource Loc.Search}" Classes="label" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" Text="{Binding SearchText}" Watermark="{DynamicResource Loc.FilenameOrNote}" />
+                <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.Clear}" Command="{Binding ClearSearchCommand}" />
+              </Grid>
+              <WrapPanel Grid.Row="1" LineSpacing="8">
+                <CheckBox Content="{DynamicResource Loc.IncludeSubfolders}" IsChecked="{Binding Recursive}"
+                          VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock Text="{DynamicResource Loc.Zoom}" Classes="label" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <Button Classes="ghost" Content="－" Padding="9,7" Command="{Binding ZoomOutCommand}" />
+                <TextBlock Text="{Binding ThumbSizeText}" Classes="label" FontSize="11.5"
+                           Width="30" TextAlignment="Center" VerticalAlignment="Center" />
+                <Button Classes="ghost" Content="＋" Padding="9,7" Command="{Binding ZoomInCommand}" />
+              </WrapPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="14,0,14,6">
+              <TextBlock Text="{Binding FolderPath}" Classes="label" FontSize="11.5"
+                         TextTrimming="CharacterEllipsis"
+                         Foreground="{DynamicResource TextTertiaryBrush}" />
+              <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="label" FontSize="11.5" />
+            </Grid>
+
+            <TextBlock Grid.Row="2" Text="{DynamicResource Loc.NoImagesYetRightClickAnd}"
+                       Classes="label" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" MaxWidth="320"
+                       TextAlignment="Center" />
+
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" Grid.Row="2" Name="ThumbScroll" Margin="10,0,6,10"
+                          VerticalScrollBarVisibility="Auto"
+                          PointerWheelChanged="OnThumbWheel"
+                          ContextMenu="{StaticResource BlankMenu}">
+              <ItemsRepeater Name="ThumbRepeater" ItemsSource="{Binding Items}">
+                <ItemsRepeater.Layout>
+                  <!-- 缩略图大小由 code-behind 按 ThumbSize 设置（Layout 不是视觉元素，拿不到 DataContext） -->
+                  <UniformGridLayout MinItemWidth="128" MinItemHeight="161"
+                                     MinColumnSpacing="8" MinRowSpacing="8" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                  <DataTemplate x:DataType="vm:GalleryItem">
+                    <Border Name="Cell" Classes="thumb" Classes.selected="{Binding IsSelected}"
+                            PointerPressed="OnItemPressed" ToolTip.Tip="{Binding Path}"
+                            ContextMenu="{StaticResource ItemMenu}">
+                      <Grid RowDefinitions="*,Auto">
+                        <Border Background="{DynamicResource CanvasBrush}" CornerRadius="10,10,0,0" ClipToBounds="True">
+                          <Image Source="{Binding Thumb}" Stretch="Uniform" Margin="4" />
+                        </Border>
+                        <StackPanel Grid.Row="1" Margin="7,4,7,6" Spacing="1">
+                          <TextBlock Text="{Binding Caption}" FontSize="11.5" MaxLines="1"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding SizeText}" FontSize="10.5"
+                                     Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <Border Grid.Row="1" IsVisible="{Binding HasNote}" Background="{DynamicResource NoteChipBrush}"
+                                CornerRadius="6" Padding="5,1" HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom" Margin="0,0,6,6">
+                          <TextBlock Text="{DynamicResource Loc.Notes}" FontSize="9.5" Foreground="{DynamicResource NoteChipTextBrush}" />
+                        </Border>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+              </ItemsRepeater>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ================= 中缝：拖拽调宽 ================= -->
+    <GridSplitter Grid.Column="1" x:Name="ColSplitter" ResizeDirection="Columns"
+                  ResizeBehavior="PreviousAndNext"
+                  Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+
+    <!-- ================= 右侧：AI 设计 ================= -->
+    <Border Grid.Column="2" x:Name="AiPanel" Classes="card" Padding="14,12"
+            IsVisible="{Binding IsPanelOpen}">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+
+        <!-- 标题栏：左边标题，右边「打开原图 / 保存设置 / 关闭」 -->
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="{DynamicResource Loc.AiEditing}" Classes="h2" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding AiStatus}" Classes="label" FontSize="11"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150"
+                       Foreground="{DynamicResource TextTertiaryBrush}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <Button Classes="icon" Padding="7" Command="{Binding OpenImageCommand}" ToolTip.Tip="{DynamicResource Loc.OpenOriginal}">
+              <Path Width="16" Height="16" Stretch="Uniform" StrokeThickness="1.6"
+                    StrokeLineCap="Round" StrokeJoin="Round"
+                    Data="M4 6 H10 L12 8 H20 V18 H4 Z" />
+            </Button>
+            <Button Classes="icon" Padding="7" Command="{Binding SaveAiSettingsCommand}" ToolTip.Tip="{DynamicResource Loc.SaveEdits}">
+              <Path Width="16" Height="16" Stretch="Uniform" StrokeThickness="1.6"
+                    StrokeLineCap="Round" StrokeJoin="Round"
+                    Data="M5 5 H16 L19 8 V19 H5 Z M8 5 V10 H15 V5 M8 19 V14 H16 V19" />
+            </Button>
+            <Button Classes="icon" Padding="7" Command="{Binding ClosePanelCommand}" ToolTip.Tip="{DynamicResource Loc.CloseEditor}">
+              <Path Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.8"
+                    StrokeLineCap="Round" StrokeJoin="Round"
+                    Data="M6 6 L18 18 M18 6 L6 18" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- 标记画布：编辑工具条浮在画布底部，右下角是「编辑」入口 -->
+        <Border Grid.Row="1" MinHeight="200" Background="{DynamicResource CanvasBrush}"
+                CornerRadius="10" ClipToBounds="True"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+          <Panel>
+            <TextBlock Text="{DynamicResource Loc.SelectAnImageToAnnotate}" Classes="label" FontSize="11.5"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextTertiaryBrush}"
+                       IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNull}}" />
+            <Border x:Name="CanvasHost" Background="Transparent"
+                    PointerPressed="OnCanvasPressed" PointerMoved="OnCanvasMoved"
+                    PointerReleased="OnCanvasReleased">
+              <controls:MarkCanvas x:Name="AiCanvas" Source="{Binding Preview}" Marks="{Binding Marks}"
+                                   EditMode="{Binding Editing}"
+                                   AccentBrush="{DynamicResource MarkAccentBrush}"
+                                   BadgeBrush="{DynamicResource MarkBadgeBrush}" />
+            </Border>
+
+            <!-- 尺寸信息压在画布左下角（编辑时让位给工具条） -->
+            <Border IsVisible="{Binding ShowCanvasChrome}"
+                    Background="{DynamicResource ImageCaptionBrush}" CornerRadius="6" Padding="6,2"
+                    HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8"
+                    IsHitTestVisible="False">
+              <TextBlock Text="{Binding PreviewInfo}" FontSize="10.5" Foreground="{DynamicResource TextOnImageBrush}" />
+            </Border>
+
+            <!-- 右下角：打开编辑区 -->
+            <Button Classes="canvas-edit" IsVisible="{Binding ShowCanvasChrome}"
+                    Command="{Binding EnterEditCommand}" ToolTip.Tip="{DynamicResource Loc.Annotations}"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8">
+              <Path Data="M4 16.5 L4 20 L7.5 20 L17 10.5 L13.5 7 Z M12.5 8 L16 11.5" />
+            </Button>
+
+            <!-- 编辑工具条：默认不显示，点右下角铅笔才出来，末尾的叉号收起 -->
+            <Border IsVisible="{Binding Editing}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                    Margin="6" Padding="5,3" CornerRadius="11"
+                    Background="{DynamicResource CardBrush}"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                    BoxShadow="{DynamicResource FloatingToolbarShadow}">
+              <WrapPanel VerticalAlignment="Center">
+                <Button Classes="tool" Classes.sel="{Binding IsToolRect}"
+                        Command="{Binding SelectToolCommand}" CommandParameter="rect" ToolTip.Tip="{DynamicResource Loc.Box}">
+                  <Path Data="M4 6 H20 V18 H4 Z" />
+                </Button>
+                <Button Classes="tool" Classes.sel="{Binding IsToolCircle}"
+                        Command="{Binding SelectToolCommand}" CommandParameter="circle" ToolTip.Tip="{DynamicResource Loc.Circle}">
+                  <Ellipse />
+                </Button>
+                <Button Classes="tool" Classes.sel="{Binding IsToolArrow}"
+                        Command="{Binding SelectToolCommand}" CommandParameter="arrow" ToolTip.Tip="{DynamicResource Loc.Arrow}">
+                  <Path Data="M5 19 L18 6 M18 6 H10 M18 6 V14" />
+                </Button>
+                <Button Classes="tool" Classes.sel="{Binding IsToolBrush}"
+                        Command="{Binding SelectToolCommand}" CommandParameter="brush" ToolTip.Tip="{DynamicResource Loc.Brush}">
+                  <Path Data="M5 19 L6.5 14 L15 5.5 L18.5 9 L10 17.5 Z" />
+                </Button>
+
+                <Border Width="1" Height="16" Margin="5,0" Background="{DynamicResource LineBrush}" />
+
+                <Button Classes="dot" Classes.sel="{Binding IsColor0}"
+                        Command="{Binding SelectColorCommand}" CommandParameter="0" ToolTip.Tip="{DynamicResource Loc.Red}">
+                  <Border Width="15" Height="15" CornerRadius="7.5" Background="{DynamicResource MarkRedBrush}" />
+                </Button>
+                <Button Classes="dot" Classes.sel="{Binding IsColor1}"
+                        Command="{Binding SelectColorCommand}" CommandParameter="1" ToolTip.Tip="{DynamicResource Loc.Yellow}">
+                  <Border Width="15" Height="15" CornerRadius="7.5" Background="{DynamicResource MarkYellowBrush}" />
+                </Button>
+                <Button Classes="dot" Classes.sel="{Binding IsColor2}"
+                        Command="{Binding SelectColorCommand}" CommandParameter="2" ToolTip.Tip="{DynamicResource Loc.Blue}">
+                  <Border Width="15" Height="15" CornerRadius="7.5" Background="{DynamicResource MarkBlueBrush}" />
+                </Button>
+                <Button Classes="dot" Classes.sel="{Binding IsColor3}"
+                        Command="{Binding SelectColorCommand}" CommandParameter="3" ToolTip.Tip="{DynamicResource Loc.Green}">
+                  <Border Width="15" Height="15" CornerRadius="7.5" Background="{DynamicResource MarkGreenBrush}" />
+                </Button>
+
+                <Border Width="1" Height="16" Margin="5,0" Background="{DynamicResource LineBrush}" />
+
+                <Button Classes="tool" Command="{Binding UndoMarkCommand}" ToolTip.Tip="{DynamicResource Loc.UndoStroke}">
+                  <Path Data="M4 10 H13 A5 5 0 0 1 13 20 H8 M8 6 L4 10 L8 14" />
+                </Button>
+                <Button Classes="tool" Click="OnDeleteSelected" ToolTip.Tip="{DynamicResource Loc.DeleteSelectedAnnotationOrClearAll}">
+                  <Path Data="M5 7 H19 M9 7 V4 H15 V7 M7 7 L8 20 H16 L17 7" />
+                </Button>
+                <Button Classes="tool" Command="{Binding ExitEditCommand}" ToolTip.Tip="{DynamicResource Loc.CloseEditor2}">
+                  <Path Data="M6 6 L18 18 M18 6 L6 18" />
+                </Button>
+              </WrapPanel>
+            </Border>
+          </Panel>
+        </Border>
+
+        <!-- 提示词在上，模型 / 尺寸在下，最后是开始修图 -->
+        <StackPanel Grid.Row="2" Spacing="8">
+          <TextBox Text="{Binding PromptText}" AcceptsReturn="True" TextWrapping="Wrap" Height="80"
+                   Classes="multiline"
+                   Watermark="{DynamicResource Loc.DescribeYourChangesEGReplace}" />
+          <Grid ColumnDefinitions="*,108" ColumnSpacing="8">
+            <ComboBox IsEditable="True" ItemsSource="{Binding AiModels}" Text="{Binding AiModel}" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding SizeOptions}"
+                      SelectedItem="{Binding AiSize}" />
+          </Grid>
+          <WrapPanel ItemSpacing="6" LineSpacing="8">
+            <Button Classes="primary" Content="{DynamicResource Loc.EditWithAi}" Command="{Binding GenerateCommand}" />
+            <Button Classes="ghost" Content="{DynamicResource Loc.Stop}" Command="{Binding StopGenerateCommand}"
+                    IsEnabled="{Binding AiRunning}" />
+            <Button Classes="ghost" Content="{DynamicResource Loc.ClearPrompt}" Command="{Binding ClearPromptCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+  </Grid>
+</UserControl>

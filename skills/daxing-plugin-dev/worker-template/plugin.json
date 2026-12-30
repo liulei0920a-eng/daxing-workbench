@@ -1,0 +1,9 @@
+{
+  "name": "my-worker-tool",
+  "version": "1.0.0",
+  "assembly": "MyWorker.dll",
+  "execution": "worker",
+  "description": "我的独立进程原生插件",
+  "permissions": ["network"],
+  "pages": []
+}
