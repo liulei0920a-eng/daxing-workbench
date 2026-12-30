@@ -82,16 +82,16 @@ GT=<token> python tools/publish_release.py --keep [--dry-run] [--keep-releases 3
 
 ```bash
 # 附件体积
-curl -s "https://gitee.com/api/v5/repos/ldaxing/win/releases/tags/v<ver>?access_token=$GT"
+curl -s "https://gitee.com/api/v5/repos/ldaxing/daxing-workbench/releases/tags/v<ver>"
 # 真实可下载
-curl -s -r 0-3 -o head.bin "https://gitee.com/ldaxing/win/releases/download/v<ver>/<file>"
+curl -s -r 0-3 -o head.bin "https://gitee.com/ldaxing/daxing-workbench/releases/download/v<ver>/<file>"
 xxd head.bin   # PK\x03\x04
 # 客户端视角（1.9.18 起 updater.py 已删，用内核的只读方法）
 python tools\\update_smoke.py            # 默认当前构建/dist 内核，可加 --exe 指定
 ```
 
 已知 API 行为：`releases/latest` 不返回附件 size（界面会显示 0 B）；`PATCH /releases/{id}` 必须带 `tag_name`；
-私有仓库匿名访问附件返回 401/404，更新需令牌。
+公开发行版支持匿名检查和下载。
 
 ## 6. 分层
 

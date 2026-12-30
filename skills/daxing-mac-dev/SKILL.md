@@ -4,6 +4,7 @@ description: 大星网络工作台（DailyCheckin）macOS 版的打包、签名�
 agent_created: true
 ---
 
+> 工作台开源仓库（main） · [GitHub](https://github.com/liulei0920a-eng/daxing-workbench) · [Gitee](https://gitee.com/ldaxing/daxing-workbench)
 > 当前开发约定：先读仓库 AGENTS.md 与 docs/agent-workflow.md。
 > 版本唯一维护源是 version.json；AppInfo 读取 MSBuild 生成元数据，version.py 仅兼容读取。
 > 统一入口 tools/dev.py build/test/probe/plugin-check；插件修改后重启，不支持热加载。
@@ -18,7 +19,7 @@ agent_created: true
 
 - **没有 Python 内核**（Windows 侧 1.9.18 也已删除）：两端都只 `dotnet publish` 前端和 DxCore 两个项目。Windows 的 `update.*` 走 `src/DxCore/Update/`（Gitee API），mac 走 `src/DxCore/MacUpdate/MacUpdateModule.cs`（GitHub releases API）。
 - **`MacUpdateModule.Register()` 首行是 `if (!OperatingSystem.IsMacOS()) return;`**，不影响 Windows 分支。
-- 发布通道：Windows → Gitee `ldaxing/win`；macOS → GitHub `liulei0920a-eng/daxing-workbench`。
+- 发布通道：Windows → Gitee `ldaxing/daxing-workbench`；macOS → GitHub `liulei0920a-eng/daxing-workbench`。
 
 注意：`docs/Mac版说明.md` 与 README 里「mac 自动更新 ✗」已过时，代码已支持在线更新，以 `MacUpdateDomain.cs` 为准。
 
@@ -114,7 +115,7 @@ python tools/publish_github.py --dry-run          # 只列清单
 - 资产：`DailyCheckin-<ver>-code.zip`（`git archive HEAD`）+ `DailyCheckin-<ver>-<arch>.dmg`。
 - 同名附件先 `DELETE /releases/assets/{id}` 再传，否则 GitHub 留两份。
 - 上传必须把文件读成 bytes 再 POST：`urllib` 对 file 对象无法确定 `Content-Length`，GitHub 返回 `HTTP 400 Bad Content-Length`。165MB 一次性读入内存可接受。
-- tag 统一 `v<version>`；`target_commitish=master`；说明里写清 Gatekeeper 三种放行方式。
+- tag 统一 `v<version>`；`target_commitish=main`；说明里写清 Gatekeeper 三种放行方式。
 
 ### GitHub Actions
 

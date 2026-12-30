@@ -200,7 +200,7 @@ Pages/            每个页面一个 axaml
 
 ```
 DxWorkbench.exe          ┐
-DxCore.exe               ├ 代码层：每次发版都变，走 Gitee ldaxing/win
+DxCore.exe               ├ 代码层：每次发版都变，走 Gitee ldaxing/daxing-workbench
 前端 dll / build_info.json ┘
 _internal/               ┐
   playwright/driver/node.exe  ├ 环境层：只在升 ENV_VERSION 时变，走 Gitee ldaxing/huanjing

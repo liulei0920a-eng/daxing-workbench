@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把本机大星网络工作台内嵌的最新插件开发 Skill 同步到当前目录。
+"""更新大星工作台插件开发 Skill。--latest --read 下载正式签名包并输出更新后的文档。
 
 用法（Python 3.9+，只用标准库）：
   python update_skill.py
@@ -14,6 +14,9 @@
 才覆盖写入当前 Skill 目录。只管理清单列出的文件，不删除用户自己放进目录的其他文件。
 """
 import argparse
+import base64
+import http.client
+import urllib.request
 import hashlib
 import json
 import os
@@ -77,7 +80,12 @@ def normalize_name(name):
 
 
 def resolve_inside(folder, name):
-    path = (folder / Path(*normalize_name(name).split("/"))).resolve()
+    path = folder
+    for part in normalize_name(name).split("/"):
+        path = path / part
+        if path.is_symlink():
+            raise UpdateError("不覆盖符号链接：%s" % name)
+    path = path.resolve()
     root = folder.resolve()
     try:
         path.relative_to(root)
@@ -118,7 +126,7 @@ def validate_manifest_bytes(data):
 
 
 def read_local_state(folder):
-    manifest_path = folder / MANIFEST
+    manifest_path = resolve_inside(folder, MANIFEST)
     if not manifest_path.is_file():
         return {"manifest": None, "mismatches": ["skill-version.json"]}
     try:
@@ -198,9 +206,10 @@ def read_entry(archive, info):
 
 def write_atomic(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + ".tmp-%d" % os.getpid())
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    temp = Path(name)
     try:
-        with open(temp, "wb") as handle:
+        with os.fdopen(fd, "wb") as handle:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
@@ -232,18 +241,37 @@ def apply_package(folder, manifest, manifest_bytes, payloads, current_manifest):
     folder.mkdir(parents=True, exist_ok=True)
     old_names = set(current_manifest["files"]) if current_manifest else set()
     new_names = set(manifest["files"])
-    for name in sorted(new_names):
-        write_atomic(resolve_inside(folder, name), payloads[name])
-    removed = 0
-    for name in sorted(old_names - new_names):
-        path = resolve_inside(folder, name)
+    paths = {name: resolve_inside(folder, name) for name in old_names | new_names | {MANIFEST}}
+    for name, path in paths.items():
+        if path.exists() and not path.is_file():
+            raise UpdateError("目标路径不是文件：%s" % name)
+        if (name in new_names - old_names and name not in (SKILL_FILE, UPDATE_SCRIPT)
+                and path.exists() and path.read_bytes() != payloads[name]):
+            raise UpdateError("目标目录已有同名自定义文件，已停止更新：%s" % name)
+    with tempfile.TemporaryDirectory(prefix="dx-skill-backup-") as tmp:
+        backup = {}
+        for index, (name, path) in enumerate(paths.items()):
+            if path.exists():
+                backup[name] = shutil.copy2(path, Path(tmp) / str(index))
+        changed = []
         try:
-            path.unlink()
-            removed += 1
-            prune_empty_dirs(folder, path)
-        except FileNotFoundError:
-            pass
-    write_atomic(folder / MANIFEST, manifest_bytes)
+            for name in sorted(new_names) + [MANIFEST]:
+                write_atomic(paths[name], manifest_bytes if name == MANIFEST else payloads[name])
+                changed.append(name)
+            removed = 0
+            for name in sorted(old_names - new_names):
+                if name in backup and sha256_file(paths[name]) == current_manifest["files"][name]:
+                    paths[name].unlink()
+                    changed.append(name)
+                    prune_empty_dirs(folder, paths[name])
+                    removed += 1
+        except OSError:
+            for name in reversed(changed):
+                if name in backup:
+                    write_atomic(paths[name], backup[name].read_bytes())
+                else:
+                    paths[name].unlink(missing_ok=True)
+            raise
     return len(new_names), removed
 
 
@@ -354,22 +382,176 @@ def export_from_app(app, destination, include_local_paths=False):
     return version
 
 
+# The channel is separate from application releases. Only a signed manifest can
+# select the bytes to install. Never send local paths or repository credentials.
+CHANNELS = (
+    "https://raw.githubusercontent.com/liulei0920a-eng/daxing-workbench/plugin-skill/",
+    "https://gitee.com/ldaxing/daxing-workbench/raw/plugin-skill/",
+)
+ARCHIVE = SKILL_NAME + ".zip"
+LOCAL = "workbench.local.json"
+PUBLIC_KEY = b"""-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAs3ELsypf3k1QJLksejpQ
+JthBtKvlF8cW2wf4+8ts0v0PjMaPRl7mtIMEQcNeFumQCrgxGgKFwy4XO33EsTm7
++oMvvbxSaj4qs7ctIDOiEGkZcoP0/GMWb3rUxs0i0wNABMJmidqRSNR7L0k9kphD
+LZ2ICuvEewO4ebBG+FepHUeGHMixD4mtPeJqUf/ezgjvxjTfl2wtFzTcJ9MZjINS
+J8KpVsuDWmVuNvVf+BDeejjvxbOIB1cowzfeF4us2sLyqWn2Wl44rWZU0fkp1geH
+w26cq1qHA71/eZH05oeG1fCysCxoaudhQ/wx9lR2JT7P2APF+sL2hM+f/giIwIhp
+Spd2tB2KvhSNkojDoxX/KIIRKGI37Nilee5mPwnXVIdA5It2/dh9tCVp3PFSzJiH
+bt4przZTjTJQmryeh0JTs8NOMJuF1fdTs+qDOP3sAppV6Kn0UCPxRZsuuhF8NzNq
+Xi+dvY8/GxQ7m3k3ooO9kshFxvKVHQ7JjNl9C6h0mC0fAgMBAAE=
+-----END PUBLIC KEY-----
+"""
+
+
+def verify_signature(body, signature):
+    with tempfile.TemporaryDirectory(prefix="dx-skill-verify-") as tmp:
+        root = Path(tmp)
+        (root / "key.pem").write_bytes(PUBLIC_KEY)
+        (root / "sig").write_bytes(signature)
+        if os.name == "nt":
+            # Windows PowerShell 5.1 lacks ImportFromPem. Use CNG and the same
+            # release public key's modulus and exponent.
+            command = [str(Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"),
+                       "-NoProfile", "-NonInteractive", "-Command", """
+                $ErrorActionPreference = 'Stop'
+                $p = New-Object System.Security.Cryptography.RSAParameters
+                $p.Modulus = [Convert]::FromBase64String('s3ELsypf3k1QJLksejpQJthBtKvlF8cW2wf4+8ts0v0PjMaPRl7mtIMEQcNeFumQCrgxGgKFwy4XO33EsTm7+oMvvbxSaj4qs7ctIDOiEGkZcoP0/GMWb3rUxs0i0wNABMJmidqRSNR7L0k9kphDLZ2ICuvEewO4ebBG+FepHUeGHMixD4mtPeJqUf/ezgjvxjTfl2wtFzTcJ9MZjINSJ8KpVsuDWmVuNvVf+BDeejjvxbOIB1cowzfeF4us2sLyqWn2Wl44rWZU0fkp1geHw26cq1qHA71/eZH05oeG1fCysCxoaudhQ/wx9lR2JT7P2APF+sL2hM+f/giIwIhpSpd2tB2KvhSNkojDoxX/KIIRKGI37Nilee5mPwnXVIdA5It2/dh9tCVp3PFSzJiHbt4przZTjTJQmryeh0JTs8NOMJuF1fdTs+qDOP3sAppV6Kn0UCPxRZsuuhF8NzNqXi+dvY8/GxQ7m3k3ooO9kshFxvKVHQ7JjNl9C6h0mC0f')
+                $p.Exponent = [Convert]::FromBase64String('AQAB')
+                $rsa = [System.Security.Cryptography.RSACng]::new()
+                $rsa.ImportParameters($p)
+                $ok = $rsa.VerifyData([IO.File]::ReadAllBytes((Join-Path $PWD 'body')),
+                    [IO.File]::ReadAllBytes((Join-Path $PWD 'sig')),
+                    [Security.Cryptography.HashAlgorithmName]::SHA256,
+                    [Security.Cryptography.RSASignaturePadding]::Pss)
+                if (!$ok) { exit 1 }
+            """]
+        else:
+            command = ["openssl", "dgst", "-sha256", "-verify", "key.pem", "-signature", "sig",
+                       "-sigopt", "rsa_padding_mode:pss", "-sigopt", "rsa_pss_saltlen:32", "body"]
+        (root / "body").write_bytes(body)
+        if subprocess.run(command, cwd=root, capture_output=True, timeout=15).returncode:
+            raise UpdateError("官方 Skill 签名验证失败。")
+
+
+def signed_release(raw):
+    envelope = json.loads(raw)
+    if not isinstance(envelope, dict) or envelope.get("schema") != 1:
+        raise UpdateError("不支持的 Skill 发布清单。")
+    sig = envelope.get("signature")
+    if not isinstance(sig, dict) or sig.get("alg") != "rsa-pss-sha256" or sig.get("key_id") != "dx-release-2026-12-open":
+        raise UpdateError("未知的 Skill 发布密钥。")
+    body = base64.b64decode(envelope["payload"], validate=True)
+    verify_signature(body, base64.b64decode(sig["value"], validate=True))
+    item = json.loads(body)
+    if (not isinstance(item, dict) or item.get("name") != SKILL_NAME
+            or not parse_version(item.get("version")) or type(item.get("size")) is not int
+            or not 0 < item["size"] <= MAX_UNCOMPRESSED_BYTES
+            or not isinstance(item.get("sha256"), str) or len(item["sha256"]) != 64):
+        raise UpdateError("签名清单与插件开发 Skill 不匹配。")
+    return item
+
+
+def fetch(url, limit):
+    req = urllib.request.Request(url, headers={"User-Agent": "Daxing-Plugin-Skill", "Cache-Control": "no-cache"})
+    with urllib.request.urlopen(req, timeout=20) as response:
+        if not response.geturl().startswith("https://"):
+            raise UpdateError("下载连接不安全。")
+        data = response.read(limit + 1)
+    if len(data) > limit:
+        raise UpdateError("下载文件超出限制。")
+    return data
+
+
+def download_latest(destination):
+    errors = []
+    for base in CHANNELS:
+        try:
+            release = signed_release(fetch(base + "skill-release.json", 16384))
+            data = fetch(base + ARCHIVE, release["size"])
+            if len(data) != release["size"] or sha256_bytes(data) != release["sha256"]:
+                raise UpdateError("下载包与签名清单不一致。")
+            destination.write_bytes(data)
+            manifest, raw, files = inspect_package(destination)
+            if manifest["version"] != release["version"] or LOCAL in files or "## 本机工作台 / Local Workbench".encode() in files[SKILL_FILE]:
+                raise UpdateError("线上包不是对应版本的通用 Skill。")
+            return (manifest, raw, files), base.split("/")[2]
+        except (OSError, ValueError, KeyError, TypeError, UpdateError, zipfile.BadZipFile,
+                http.client.HTTPException, subprocess.TimeoutExpired) as error:
+            errors.append("%s: %s" % (base.split("/")[2], error))
+    raise UpdateError("无法核实线上最新版，已保留原目录。%s" % " / ".join(errors))
+
+
+def preserve_paths(folder, current, package):
+    """Personalization is entirely local. Never use a downloaded executable path."""
+    manifest, raw, files = package
+    md = resolve_inside(folder, SKILL_FILE)
+    local = resolve_inside(folder, LOCAL)
+    if current and LOCAL in current["files"] and local.is_file() and sha256_file(local) == current["files"][LOCAL]:
+        hint = local.read_bytes().strip()
+    else:
+        old = md.read_bytes().replace(b"\r\n", b"\n") if md.is_file() else b""
+        marker = "## 本机工作台 / Local Workbench".encode()
+        if marker not in old:
+            if current and LOCAL in current["files"]:
+                raise UpdateError("无法恢复本机路径，请重新从工作台导出。")
+            return package
+        section = old.split(marker, 1)[1].split(b"\n## ", 1)[0]
+        hint = section.split(b"```json\n", 1)[-1].split(b"\n```", 1)[0].strip()
+    paths = json.loads(hint)
+    if not isinstance(paths, dict) or not paths.get("installDir") or b"```" in hint:
+        raise UpdateError("本机路径格式错误。")
+    section = ("## 本机工作台 / Local Workbench\n\n```json\n" + hint.decode() +
+               "\n```\n\n本机路径仅供定位，执行前确认安装可信。换机后重新导出。"
+               " Verify the local installation before use. Keep paths private.\n").encode()
+    files[LOCAL] = hint + b"\n"
+    doc = files[SKILL_FILE]
+    index = doc.index(b"\n## ") + 1
+    files[SKILL_FILE] = doc[:index] + section + b"\n" + doc[index:]
+    for name in (SKILL_FILE, LOCAL):
+        manifest["files"][name] = sha256_bytes(files[name])
+    raw = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
+    return manifest, raw, files
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="从本机大星网络工作台或离线 ZIP 更新插件开发 Skill。")
+    parser = argparse.ArgumentParser(description="从公开频道、本机大星网络工作台或离线 ZIP 更新插件开发 Skill。")
     parser.add_argument("--dir", default=str(Path(__file__).resolve().parent), help="要更新的 Skill 目录（默认当前脚本所在目录）")
-    parser.add_argument("--app", help="DxWorkbench 可执行文件路径，或设置环境变量 DXB_APP")
-    parser.add_argument("--zip", help="离线 Skill ZIP 路径（校验清单与 SHA256 后更新）")
+    source_group = parser.add_mutually_exclusive_group()
+    source_group.add_argument("--latest", action="store_true", help="从 GitHub 或 Gitee 下载签名的最新版")
+    parser.add_argument("--read", action="store_true", help="成功后读取并输出本地 SKILL.md")
+    source_group.add_argument("--app", help="DxWorkbench 可执行文件路径，或设置环境变量 DXB_APP")
+    source_group.add_argument("--zip", help="离线 Skill ZIP 路径（校验清单与 SHA256 后更新）")
     parser.add_argument("--allow-downgrade", action="store_true", help="允许用旧版本离线包覆盖当前目录")
     parser.add_argument("--check", action="store_true", help="只检查：已最新返回 0，可更新/需修复返回 10")
     args = parser.parse_args(argv)
+    if args.allow_downgrade and not args.zip:
+        parser.error("只有 --zip 离线包允许显式降级")
     folder = Path(args.dir).expanduser().resolve()
+    if args.read and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    def finish():
+        if args.read and not args.check:
+            print((folder / SKILL_FILE).read_text(encoding="utf-8"))
+        return 0
+
     try:
+        if (folder.parent.parent / "src/DxWorkbench.App/DxWorkbench.App.csproj").is_file() and folder.parent.name == "skills":
+            raise UpdateError("请更新 Agent 安装的 Skill 副本，勿覆盖工作台源码目录。")
+        if (folder / "SKILL.md").is_file() and not (folder / MANIFEST).is_file():
+            if "name: daxing-plugin-dev" not in (folder / SKILL_FILE).read_text(encoding="utf-8")[:500]:
+                raise UpdateError("目标目录包含其他 Skill。")
         local = read_local_state(folder)
         current_manifest = local["manifest"]
         current_version = current_manifest["version"] if current_manifest else None
         temp_dir = None
         try:
-            if args.zip:
+            if args.latest:
+                with tempfile.TemporaryDirectory(prefix="dx-skill-download-") as tmp:
+                    package, source = download_latest(Path(tmp) / ARCHIVE)
+                manifest, manifest_bytes, payloads = preserve_paths(folder, current_manifest, package)
+            elif args.zip:
                 package_path = Path(args.zip).expanduser().resolve()
                 source = "离线包"
             else:
@@ -380,7 +562,8 @@ def main(argv=None):
                 localized = bool(current_manifest and "workbench.local.json" in current_manifest["files"])
                 host_version = export_from_app(app, package_path, localized)
                 source = "本机工作台 v%s" % host_version
-            manifest, manifest_bytes, payloads = inspect_package(package_path)
+            if not args.latest:
+                manifest, manifest_bytes, payloads = inspect_package(package_path)
         finally:
             if temp_dir is not None:
                 temp_dir.cleanup()
@@ -389,13 +572,13 @@ def main(argv=None):
         new_parsed = parse_version(new_version)
         if old_parsed is not None and old_parsed > new_parsed and not args.allow_downgrade:
             print("Skill 当前版本 %s 高于%s %s，保留现有版本（不自动降级）。" % (current_version, source, new_version))
-            return 0
+            return finish()
         intact = bool(current_manifest) and not local["mismatches"]
         paths_key = "workbench.local.json"
         paths_changed = intact and current_manifest["files"].get(paths_key) != manifest["files"].get(paths_key)
-        if current_version == new_version and intact and not paths_changed:
+        if current_version == new_version and intact and not paths_changed and (not args.latest or current_manifest["files"] == manifest["files"]):
             print("Skill 已是最新版本 %s（与%s一致）。" % (new_version, source))
-            return 0
+            return finish()
         if args.check:
             if paths_changed and current_version == new_version:
                 print("工作台路径已变化，可更新本机路径。")
@@ -417,8 +600,8 @@ def main(argv=None):
         else:
             print("Skill 已安装：%s（%s，写入 %d 项）。" % (new_version, source, written))
         print("请重新读取 SKILL.md 和需要的脚本后再继续使用。")
-        return 0
-    except UpdateError as error:
+        return finish()
+    except (UpdateError, ValueError, zipfile.BadZipFile) as error:
         print("Skill 更新失败：%s" % error, file=sys.stderr)
         return 1
     except OSError as error:

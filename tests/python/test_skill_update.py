@@ -211,5 +211,77 @@ class SkillUpdateTests(unittest.TestCase):
             self.assertIn("已是最新版本 2.4.1", up_to_date.stdout)
 
 
+class OnlineSkillTests(unittest.TestCase):
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("skill_updater", UPDATE)
+        self.updater = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.updater)
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.folder = self.root / "installed"
+        self.package = self.root / "signed.zip"
+        self.doc = b"---\nname: daxing-plugin-dev\n---\n# Skill\n\n## Updated instructions\n"
+        write_zip(self.package, "2.4.19", {"SKILL.md": self.doc})
+        self.release = {"version": "2.4.19", "name": "daxing-plugin-dev",
+                        "size": self.package.stat().st_size, "sha256": sha256(self.package.read_bytes())}
+
+    def test_mirror_and_reload_keep_local_paths_without_sending_them(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        u = self.updater
+        personalized = self.doc.replace(b"## Updated instructions", (
+            '## 本机工作台 / Local Workbench\n\n```json\n{"installDir":"private"}\n```\n\n## Old').encode())
+        self.folder.mkdir()
+        (self.folder / "SKILL.md").write_bytes(personalized)
+        (self.folder / "notes").write_text("keep")
+        def get(url, limit):
+            self.assertNotIn("private", url)
+            if url.startswith(u.CHANNELS[0]):
+                raise OSError("offline")
+            return b"envelope" if url.endswith(".json") else self.package.read_bytes()
+        output = StringIO()
+        with patch.object(u, "fetch", get), patch.object(u, "signed_release", return_value=self.release), redirect_stdout(output):
+            self.assertEqual(u.main(["--dir", str(self.folder), "--latest", "--check"]), 10)
+            self.assertEqual((self.folder / "SKILL.md").read_bytes(), personalized)
+            self.assertEqual(u.main(["--dir", str(self.folder), "--latest", "--read"]), 0)
+            self.assertEqual(u.main(["--dir", str(self.folder), "--latest", "--check"]), 0)
+        self.assertIn("## Updated instructions", output.getvalue())
+        self.assertIn("gitee.com", output.getvalue())
+        self.assertEqual((self.folder / "notes").read_text(), "keep")
+        self.assertEqual(json.loads((self.folder / u.LOCAL).read_bytes())["installDir"], "private")
+        self.assertFalse(u.read_local_state(self.folder)["mismatches"])
+
+    def test_invalid_signature_or_archive_fails_before_writes(self):
+        from unittest.mock import patch
+        u = self.updater
+        write_skill_dir(self.folder, "2.4.17", default_files("2.4.17"))
+        with patch.object(u, "fetch", return_value=b'{}'):
+            with self.assertRaises(u.UpdateError):
+                u.download_latest(self.root / "untrusted.zip")
+        with patch.object(u, "fetch", return_value=b'unexpected'), patch.object(u, "signed_release", return_value=self.release):
+            with self.assertRaises(u.UpdateError):
+                u.download_latest(self.root / "untrusted.zip")
+        self.assertFalse((self.root / "untrusted.zip").exists())
+
+    def test_rollback_after_partial_write(self):
+        from unittest.mock import patch
+        u = self.updater
+        old = write_skill_dir(self.folder, "2.4.16", default_files("2.4.16"))
+        write = u.write_atomic
+        def fail(path, data):
+            if path.name == "update_skill.py":
+                raise OSError("simulated write failure")
+            return write(path, data)
+        with patch.object(u, "write_atomic", fail), self.assertRaises(OSError):
+            u.apply_package(self.folder, *u.inspect_package(self.package), old)
+        self.assertEqual(u.read_local_state(self.folder), {"manifest": old, "mismatches": []})
+
+    def test_bootstrap_pin_matches_updater(self):
+        self.assertIn("bootstrap/" + sha256(UPDATE.read_bytes()) + ".py", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

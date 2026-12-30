@@ -1,24 +1,30 @@
 ---
 name: daxing-plugin-dev
-description: 为大星网络工作台生成可离线导入的个人插件 JSON（API 1/2/3，支持表单、文本拼接、日期、查表、可选字段、批量多行、条件隐藏结果）或受控本地原生插件 C# DLL（进程内或独立 worker 进程，联网、业务库、流程自动化），以及自定义 Avalonia 页面的原生 UI 插件（uiAssembly，完全信任白名单）。按宿主 UI 设计规范配置字段、文案与页面；附带离线校验器、本机安装脚本、自动更新脚本 update_skill.py、DxRuntime.dll、DxWorkbench.UiContracts.dll、原生插件模板、UI 插件模板和 worker 插件模板，有本机命令行权限的 agent 可直接开发并安装到本机。
+description: 为大星网络工作台开发、验证和安装个人 JSON 插件、C# 原生插件、worker 与 Avalonia UI 插件。用户要求“帮我更新这个 Skill 到最新版并读取”或“更新大星插件开发 Skill”时，更新并重新读取本技能。Build plugins for Daxing Workbench or update and reload this Skill.
 ---
 
 # 大星工作台插件开发
 
-## 使用前先更新（必须优先执行）
+工作台源码（main） · [GitHub](https://github.com/liulei0920a-eng/daxing-workbench) · [Gitee](https://gitee.com/ldaxing/daxing-workbench)
+[插件社区](https://github.com/liulei0920a-eng/workbench-market) · [通用 Skill ZIP](https://raw.githubusercontent.com/liulei0920a-eng/daxing-workbench/plugin-skill/daxing-plugin-dev.zip) · [Gitee 镜像](https://gitee.com/ldaxing/daxing-workbench/raw/plugin-skill/daxing-plugin-dev.zip)
 
-本 Skill 目录带有 `update_skill.py` 时，**每次加载使用本 Skill，或收到「更新大星插件开发 Skill / 更新 Skill」指令时，先在本 Skill 目录执行**：
+## 使用前先更新 / Update and reload
+
+用户说「帮我更新这个 Skill 到最新版」「更新大星插件开发 Skill」或 “update this Skill” 时，在当前 Agent 已安装的 `daxing-plugin-dev` 独立目录中执行一次以下命令。Windows 可用 `py -3` 代替 `python3`。
 
 ```sh
-python update_skill.py
+python3 update_skill.py --latest --read
 ```
 
-- 脚本会调用本机已安装的 `DxWorkbench`（需要 v2.4.1 或更高），无头导出与当前工作台同版本的最新 Skill ZIP，校验 `skill-version.json` 的版本、文件清单和每个文件的 SHA256 后，再覆盖更新当前目录；已是最新时直接返回，缺文件或文件被改动时会自动修复。
-- 输出「Skill 已更新」或「已修复」后，**必须重新读取本目录的 `SKILL.md` 和后续要用的脚本再继续**，不要沿用更新前的旧说明。
-- 输出「Skill 已是最新版本」时，直接用当前目录继续。
-- 如果提示找不到工作台、导出失败或工作台版本太低：不要假装更新成功。可先把工作台升级到最新版，或用 `python update_skill.py --zip <官方最新 daxing-plugin-dev.zip>` 离线更新；两者都不可用时继续用当前 Skill 完成任务，但交付时要说明实际使用的 Skill 版本和未更新原因。
-- 用户只要求「更新 Skill」时，更新成功后直接汇报版本变化即可，不需要开发插件。
-- 只下载了单文件 `SKILL.md` 时没有 `update_skill.py`，无法自动更新；需要自动更新请使用完整 Skill ZIP。
+1. 命令从 GitHub 下载，连接失败时自动尝试 Gitee。先验证发布签名、压缩包和文件哈希，再更新并输出本地 `SKILL.md`。保留个人路径及额外文件。不要把本机路径上传到仓库。
+2. 从本次输出读取新版指令，输出截断时重新打开当前目录的 `SKILL.md`，按需重读脚本。只执行一次，不因重读本节再次更新。向用户报告版本、实际来源和读取结果。仅请求更新时到此结束，不安装工作台或插件。
+3. 无法写入、网络或校验失败时说明原因，不宣称已更新。可用 `--latest --check` 只检查（退出码 10 表示可更新），用 `--zip <可信离线包> --read` 离线更新，或用 `python3 update_skill.py --read` 从本机工作台导出。不要为在线更新自动降级。日常开发可离线使用已装版本。
+4. 只有单文件时，将这份文档放在可写的独立目录中，命名为 `SKILL.md`。从下列地址之一下载引导脚本到临时文件，用 Python hashlib.sha256 核对文件字节与文件名中的 64 位摘要一致后执行 `python3 <临时文件> --dir "<独立目录>" --latest --read`。无法执行命令时可直接打开[最新文档](https://raw.githubusercontent.com/liulei0920a-eng/daxing-workbench/plugin-skill/SKILL.md)在本轮阅读，说明未更新本地文件。不要在工作台源码目录或合并开发手册所在目录直接覆盖文件。
+
+- https://raw.githubusercontent.com/liulei0920a-eng/daxing-workbench/plugin-skill/bootstrap/bea8e5aac878ce0b3084f401463f9b180c11404a590e3a164f120d1deb3380a0.py
+- https://gitee.com/ldaxing/daxing-workbench/raw/plugin-skill/bootstrap/bea8e5aac878ce0b3084f401463f9b180c11404a590e3a164f120d1deb3380a0.py
+
+On an explicit update request, run the command once in the installed Skill directory. Read the returned document, reopening SKILL.md if truncated. Report the version and source. If only the document is available, verify the bootstrap script against the SHA-256 in its filename before running it with `--dir`. Report failures honestly. Updating this Skill leaves the desktop app and installed plugins unchanged.
 
 ## 中英文双语交付要求 / Bilingual plugin requirements
 
@@ -51,7 +57,7 @@ Skill ZIP 自带完整离线工具，下载解压即可交给 agent：
 
 - `SKILL.md`、`validate_plugin.py`：规则说明与离线校验/试算脚本。
 - `install_plugin.py`：调用本机 `DxCore` 的公开 RPC 安装插件，不直接改写数据目录。
-- `update_skill.py`：优先通过本机已安装的 `DxWorkbench --export-plugin-dev-skill` 导出同版本最新 Skill 并校验更新当前目录，也支持 `--zip` 离线包；入口说明见上一节。
+- `update_skill.py`：用 `--latest --read` 在线更新并读取，默认无参数从本机工作台导出，也支持 `--zip` 离线包；入口说明见上一节。
 - `skill-version.json`：Skill ZIP 自动生成的版本与文件 SHA256 清单（版本号与工作台 `version.json` 一致），供 `update_skill.py` 判断是否最新、修复缺失文件，不手工修改。
 - `lib/DxRuntime.dll`、`lib/DxWorkbench.UiContracts.dll`：编译本地原生插件 / 原生 UI 插件引用的契约程序集，**不要**复制进插件包。
 - `templates/title.json`、`templates/profit.json`、`templates/stock.json`：声明式模板。
@@ -61,7 +67,7 @@ Skill ZIP 自带完整离线工具，下载解压即可交给 agent：
 
 环境要求：
 
-- 校验与安装脚本：Python 3.9+，只用标准库。声明式插件不需要 .NET SDK、数据库、签名或发布令牌。
+- 校验与安装脚本：Python 3.9+，只用标准库。在线更新验签使用系统 OpenSSL 或 Windows PowerShell。声明式插件不需要 .NET SDK、数据库、签名或发布令牌。
 - 本地原生插件：需要 .NET 10 SDK（`dotnet --list-sdks` 能看到 `10.x`）。工作台安装目录也带同一份 `DxRuntime.dll` 与 `DxWorkbench.UiContracts.dll`（Windows 与 `DxCore.exe`/`DxWorkbench.exe` 同级；macOS 在 `.app/Contents/MacOS/backend/DxRuntime.dll` 等），优先用 ZIP 里的 `lib/DxRuntime.dll`（UI 插件另用 `lib/DxWorkbench.UiContracts.dll`）即可离线编译。UI 插件工程还需要 NuGet 包 `Avalonia`（版本 11.3.23，模板已声明），首次编译可能联网还原。
 
 ## 让 agent 直接安装到本机（本地命令行）

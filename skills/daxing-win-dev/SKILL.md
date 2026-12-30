@@ -4,6 +4,7 @@ description: 大星网络工作台（DailyCheckin）Windows 版的开发、构�
 agent_created: true
 ---
 
+> 工作台开源仓库（main） · [GitHub](https://github.com/liulei0920a-eng/daxing-workbench) · [Gitee](https://gitee.com/ldaxing/daxing-workbench)
 > 当前开发约定：先读仓库 AGENTS.md 与 docs/agent-workflow.md。
 > 版本唯一维护源是 version.json；AppInfo 读取 MSBuild 生成元数据，version.py 仅兼容读取。
 > 统一入口 tools/dev.py build/test/probe/plugin-check；插件修改后重启，不支持热加载。
@@ -14,15 +15,14 @@ agent_created: true
 
 ## 仓库定位
 
-默认源码根：`C:\Users\大星网络\WorkBuddy\spaces\2026_12_03_19-45-10\win_src`（同一个仓库同时含 macOS 分支代码）。
-备选路径按 `ProjectSource.SourceDir()`（`src/DxCore/Release/ProjectSource.cs`）的候选顺序查找，含 `D:\DxBuild\win_src`、`D:\大星网络工作台`、`~/Desktop/大星网络工作台/gitee-latest`。
+从以上任一仓库克隆 main 分支，选择包含 version.json 和 tools/build.py 的 daxing-workbench 目录。
 
 进仓库先确认三件事：
 
 ```bash
 git -C <repo> status --short       # 是否有未提交的版本号改动
 git -C <repo> log --oneline -5     # 最新提交
-grep -n APP_VERSION version.py src/DxCore/AppInfo.cs   # 两处版本号必须一致
+cat version.json                    # 版本唯一来源
 ```
 
 构建产物不在仓库：`D:\DxBuild\{build,dist,release_out}`（由 `tools/workdir.py` 决定，非 C 盘优先）。仓库里的 `build/`、`dist/` 是历史残留，不要当产物用。
@@ -104,7 +104,7 @@ robocopy D:\DxBuild\dist\DxWorkbench D:\Apps\DailyCheckin /E /NFL /NDL /NJH /NJS
 GT=<token> env -u PYTHONPATH python tools/publish_release.py --keep
 GT=<token> env -u PYTHONPATH python tools/publish_release.py --keep --dry-run   # 只打印将删/将传
 GT=<token> env -u PYTHONPATH python tools/publish_release.py --keep --force     # 同版本重发：替换附件
-git push origin master
+git push origin main
 ```
 
 - 上传前自动清理旧发行版，只留最近 3 个（`KEEP_RELEASES = 3`，当前 tag + 时间最新两个）。顺序必须是先 `delete attach_files` 再 `delete release`，否则配额不回收。
@@ -113,13 +113,13 @@ git push origin master
 - Gitee 单仓库发行版附件配额 1GB。超额时的症状是「发行版创建成功、传附件 400 文件大小已超出仓库附件配额」，会留下空壳发行版。
 - `PATCH /releases/{id}` 改说明必须带 `tag_name`，否则 400；`releases/latest` 不带附件体积，需另调 `attach_files` 补。
 - 上传后三步校验：`attach_files` 的 `size` 与本地一致 → `Range: bytes=0-3` 返回 200 且 magic 按扩展名判断（`.zip` 是 `PK\x03\x04`，`.exe` 是 `MZ\x90\x00`）→ 内核 `update.check` 拿到新版本并选中 code.zip。
-- 私有仓库的 `browser_download_url` 直接请求会 403，Range 校验必须走 API 的 `attach_files/<id>/download?access_token=` 端点。
+- 公开发行版使用 browser_download_url 匿名下载，校验 SHA-256。
 
 ## 分层与在线更新
 
 | 层 | 内容 | 位置 | 何时变 |
 |---|---|---|---|
-| 代码层 | 两个 exe + 前端 dll + `build_info.json` + 安装/卸载.bat | Gitee `ldaxing/win` | 每次发版 |
+| 代码层 | 两个 exe + 前端 dll + `build_info.json` + 安装/卸载.bat | Gitee `ldaxing/daxing-workbench` | 每次发版 |
 | 环境层 | `_internal/` + 顶层运行时 dll | Gitee `ldaxing/huanjing`（公开） | 只在升 `ENV_VERSION` 时 |
 
 替换脚本六条铁律（改 `src/DxCore/Update/ApplyService.cs` 里的 `ApplyPs1` 前必读）：等文件解锁不用 `tasklist|find`；code 模式用 `robocopy /E` 绝不用 `/MIR`（只有 env 模式才 `/MIR`）；脚本纯 ASCII；系统命令绝对路径加引号；子进程必须接管 stdin/stdout 且只关 stdin，否则要么污染 JSONL 流、要么 robocopy 被管道写满卡死；只删 `update` 目录内的版本目录。改完跑一次全量 `build.py`，它会用 PowerShell 真解析脚本。

@@ -60,7 +60,7 @@
 | 验证码一直刷新、识别不出 | `common_old.onnx` 没进包 | 检查 `.app/Contents/MacOS/backend/models/`；CI 第 5 步就是查这个 |
 | 定时没触发 | plist 未加载 / 格式错 / 路径失效 | `launchctl list \| grep daxing`；`plutil -lint`；重新保存设置 |
 | 首次打开被 Gatekeeper 拦 | 未公证 + 隔离属性 | 右键打开 / `xattr -dr com.apple.quarantine` / 隐私与安全性「仍要打开」 |
-| 在线更新报 404 | 仓库默认值写错或私有仓库没填 Token | 默认 `liulei0920a-eng/daxing-workbench`；设置里填 GitHub Token（repo 权限） |
+| 在线更新报 404 | 发行版或架构附件缺失 | 检查 GitHub liulei0920a-eng/daxing-workbench 的正式版及对应签名清单，无需用户令牌 |
 | 更新提示「没有 arm64 架构安装包」 | release 资产名不符合 `DailyCheckin-<ver>-arm64.dmg` | 按命名规则重传，或检查 `--arch` |
 | `publish_github.py` HTTP 400 `Bad Content-Length` | 用 file 对象上传 | 已修为 `path.read_bytes()`，别改回去 |
 | 更新后 App 打不开 | `ditto` 复制中断 / 签名被破坏 | 重新下 dmg 手动拖入 `/Applications` |

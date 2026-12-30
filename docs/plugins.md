@@ -22,7 +22,7 @@ Every new or updated plugin must ship in **Simplified Chinese (zh-CN) and Englis
 
 在「工作区」或「插件市场」右上方选择「下载开发 Skill」。可离线导出 ZIP 或单文件 [SKILL.md](../skills/daxing-plugin-dev/SKILL.md)。ZIP 包含 `SKILL.md`、离线校验脚本 `validate_plugin.py`、本机安装脚本 `install_plugin.py`、自动更新脚本 `update_skill.py`、版本与文件哈希清单 `skill-version.json`、`lib/DxRuntime.dll`、`lib/DxWorkbench.UiContracts.dll`、标题/毛利/库存三个模板、`native-template/` 原生插件最小工程、`ui-template/` 原生 UI 插件模板与 `worker-template/` 独立 worker 插件模板；单文件只含同一份 SKILL.md。无需配置源码目录、数据库或发布令牌；同目录的 `DxRuntime.dll` 和 `DxWorkbench.UiContracts.dll` 也会随程序安装，方便本地编译原生插件。
 
-- Skill 自带自动更新入口：每次 agent 加载使用该 Skill，或用户发送「更新 Skill」指令时，先运行 `python update_skill.py`。脚本调用本机 `DxWorkbench --export-plugin-dev-skill <临时.zip>` 无头导出与当前工作台同版本的最新 Skill 包，按 `skill-version.json` 校验版本、文件清单和 SHA256 后覆盖更新当前目录，保留用户自己放进去的文件；已是最新会直接返回，文件缺失或被改动会自动修复。也可以用 `python update_skill.py --zip <daxing-plugin-dev.zip>` 离线更新（默认拒绝降级，必要时加 `--allow-downgrade`）。自动导出需要工作台 v2.4.1 或更高；单文件 `SKILL.md` 不含更新脚本。
+- 源码 [GitHub](https://github.com/liulei0920a-eng/daxing-workbench) · [Gitee](https://gitee.com/ldaxing/daxing-workbench)。下载[通用 ZIP](https://gitee.com/ldaxing/daxing-workbench/raw/plugin-skill/daxing-plugin-dev.zip)。向可联网和写文件的 Agent 发送「帮我更新这个 Skill 到最新版并读取」。在已解压的独立 Skill 目录执行 `python3 update_skill.py --latest --read`，验证官方签名和哈希后加载新文档，保留本机路径。只检查时加 `--check`。离线时使用 `--zip` 或从本机工作台导出。
 
 - 有本机命令行权限的助手可在校验后直接安装：`python install_plugin.py <文件>.dxplugin.json`；原生插件先展示权限，再经用户确认执行 `python install_plugin.py --native <包>.dxn --confirm`。脚本通过 `DxCore --mode call` 调用 `plugin.inspectLocal` / `plugin.importLocal` 或 `plugin.inspectLocalNative` / `plugin.importLocalNative`，与界面导入走同一套校验和信任清单；命令行导入不会热加载，需重启工作台查看。
 
