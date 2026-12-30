@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "payload": "eyJuYW1lIjoiZGF4aW5nLXBsdWdpbi1kZXYiLCJzaGEyNTYiOiJiM2VkMWNmNWVkZDAxMGExMmExNjMxZGQ5MTg4NjIwNTA0NjMyODQ2OGE2OGJiNDMzZTNmNTVkMGE1YTkyZDZhIiwic2l6ZSI6NDQ5NDIwLCJ2ZXJzaW9uIjoiMi40LjE5In0=",
+  "signature": {
+    "alg": "rsa-pss-sha256",
+    "key_id": "dx-release-2026-12-open",
+    "value": "gNChZKd1TIbUkNKuTLSr5y9FgrJh+lhw5sD2KLZZdJxxr0PnUuxWrWFaLwNT+DZQS1pM3A365au0X6edemi+WKpx4+4lhSvLsRxkWlK8f12LNunNPQALKxZcQ/ubK85R+66Cv+duwgAqFj31dofaXLYt50d7LB2UJT53zqBPjTzZGIw5g6rJ5jIpuUxoWi7g08/owKRqyicKgvokVKGeVrPng0QCe2ykyqB6SWYh2q7E7aErB3zqZ89HyxrelZV6QjVHVth01bKodkq+cR4VqsJd2tBoKeEri5C2uPOTMqmnhDgSd94SQoE6xuZPhT6jI/rzUJjG2Mkgql//j8F1YemH5aBSDfPRqBiCcv2bRsFPUL4DwYUKiDBQBo5xZvlR+6balSYCUdpREIGm73ctB9FDNPHBu6Fvz2K1nUgZEbounbtWb4MNstIBY05jIlni+nI/KDYKmtbpYBN9trkb/2zw6Cb5udwHKmiLcfppu1GFxlQ/O284cMWL08axdlCo"
+  }
+}
