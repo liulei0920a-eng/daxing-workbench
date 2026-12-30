@@ -30,12 +30,12 @@
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
                   <Button Classes="primary" Content="{DynamicResource Loc.UpdateNow}" Command="{Binding OneClickUpdateCommand}" ToolTip.Tip="{DynamicResource Loc.CheckDownloadInstallAndRestart}"/>
                   <Button Classes="ghost" Content="{DynamicResource Loc.CheckForUpdates}" Command="{Binding CheckCommand}"/>
-                  <Button Classes="ghost" Content="{DynamicResource Loc.Download}" Command="{Binding DownloadCommand}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.Download}" Command="{Binding DownloadCommand}" IsEnabled="{Binding HasUpdate}"/>
                   <Button Classes="ghost" Content="{DynamicResource Loc.InstallRestart}" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}"/>
-                  <Button Classes="ghost" Content="{DynamicResource Loc.SkipVersion}" Command="{Binding SkipCommand}"/>
+                  <Button Classes="ghost" Content="{DynamicResource Loc.SkipVersion}" Command="{Binding SkipCommand}" IsEnabled="{Binding HasUpdate}"/>
                 </WrapPanel>
                 <ProgressBar Classes="update-progress" Minimum="0" Maximum="100" Value="{Binding UpdateProgress}" IsIndeterminate="{Binding UpdateProgressIndeterminate}" Height="6" IsVisible="{Binding ShowUpdateProgress}"/>
-                <TextBlock Text="{Binding ProgressText}" Classes="label" TextWrapping="Wrap"/>
+                <TextBlock Text="{l:Translate {Binding ProgressText}}" IsVisible="{Binding HasProgressText}" Classes="label" TextWrapping="Wrap"/>
                 <TextBlock Text="{l:Translate {Binding StagedText}}" Classes="muted" TextWrapping="Wrap"/>
               </StackPanel>
             </Border>
@@ -53,16 +53,10 @@
               <StackPanel Spacing="12">
                 <TextBlock Text="{DynamicResource Loc.UpdatePreferences}" Classes="h2"/>
                 <CheckBox Content="{DynamicResource Loc.CheckForUpdatesOnStartup}" IsChecked="{Binding AutoCheck}"/>
-                <Grid ColumnDefinitions="70,*" RowDefinitions="Auto,Auto" RowSpacing="10" ColumnSpacing="12">
-                  <TextBlock Text="{DynamicResource Loc.UpdateSource}" Classes="label" VerticalAlignment="Center"/>
-                  <TextBox Grid.Column="1" Text="{Binding Repo}" Watermark="{DynamicResource Loc.OwnerRepository}"/>
-                  <TextBlock Grid.Row="1" Text="{DynamicResource Loc.AccessToken}" Classes="label" VerticalAlignment="Center"/>
-                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Token}" PasswordChar="●" Watermark="{Binding TokenHint}"/>
-                </Grid>
+                <TextBlock Text="{Binding ReleaseUrl}" Classes="muted" TextWrapping="Wrap"/>
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
                   <Button Classes="ghost" Content="{DynamicResource Loc.SavePreferences}" Command="{Binding SaveCommand}"/>
                   <Button Classes="ghost" Content="{DynamicResource Loc.Releases}" Command="{Binding OpenReleaseCommand}"/>
-                  <Button Classes="ghost" Content="{DynamicResource Loc.GetAccessToken}" Command="{Binding OpenTokenPageCommand}"/>
                 </WrapPanel>
               </StackPanel>
             </Border>
@@ -439,9 +433,18 @@
                     <Button Grid.Column="2" Classes="primary" Content="{DynamicResource Loc.DocumentLibrary}"
                             Command="{Binding OpenDocsCommand}"
                             ToolTip.Tip="{DynamicResource Loc.ReadAndSearchLocalDeveloperDocumentation}"/>
-                    <Button Grid.Column="3" Classes="ghost" Content="{DynamicResource Loc.Update}"
-                            Command="{Binding Release.PullCommand}" IsEnabled="{Binding Release.CanEdit}"
-                            ToolTip.Tip="{DynamicResource Loc.PullTheLatestSourceWithGit}"/>
+                    <Button x:Name="OpenSourceMenu" Grid.Column="3" Classes="ghost" Content="{DynamicResource Loc.OpenSourceRepositories}">
+                      <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                          <StackPanel Spacing="8">
+                            <Button Content="GitHub · liulei0920a-eng/daxing-workbench" HorizontalAlignment="Stretch"
+                                    Command="{Binding Release.OpenRepositoryCommand}" CommandParameter="github"/>
+                            <Button Content="Gitee · ldaxing/daxing-workbench" HorizontalAlignment="Stretch"
+                                    Command="{Binding Release.OpenRepositoryCommand}" CommandParameter="gitee"/>
+                          </StackPanel>
+                        </Flyout>
+                      </Button.Flyout>
+                    </Button>
                     <Button Grid.Column="4" Classes="ghost" Content="{DynamicResource Loc.SkillDocs}"
                             Command="{Binding Release.DownloadSkillsCommand}" IsEnabled="{Binding Release.CanEdit}"
                             ToolTip.Tip="{DynamicResource Loc.CombineTheRepositorySSkillGuides}"/>
@@ -456,13 +459,16 @@
 
                 <StackPanel Spacing="7">
                   <TextBlock Text="{DynamicResource Loc.SourceFolder}" FontWeight="SemiBold"/>
-                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
                     <TextBox Text="{Binding Release.SourceDir}" Watermark="{DynamicResource Loc.EGDDxbuildWinSrc}"
                              IsEnabled="{Binding Release.CanEdit}"/>
                     <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.Browse}"
                             Command="{Binding Release.PickSourceCommand}" IsEnabled="{Binding Release.CanEdit}"/>
                     <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.Detect}"
                             Command="{Binding Release.AutoDetectCommand}" IsEnabled="{Binding Release.CanEdit}"/>
+                    <Button Grid.Column="3" Classes="ghost" Content="{DynamicResource Loc.PullOpenSource}"
+                            Command="{Binding Release.PullCommand}" IsEnabled="{Binding Release.CanEditVersion}"
+                            ToolTip.Tip="{DynamicResource Loc.PullTheLatestSourceWithGit}"/>
                   </Grid>
                   <TextBlock Text="{Binding Release.SourceError}" Classes="label" TextWrapping="Wrap"
                              Foreground="{DynamicResource WarnBrush}"

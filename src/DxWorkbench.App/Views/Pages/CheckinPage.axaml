@@ -11,10 +11,11 @@
       <Border Classes="card" IsVisible="{Binding HasOcrProblem}"
               Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1">
         <StackPanel Spacing="6">
-          <TextBlock Text="{Binding OcrTitle}" FontWeight="SemiBold"
+          <TextBlock Text="{l:Translate {Binding OcrTitle}}" FontWeight="SemiBold"
                      Foreground="{DynamicResource WarnBrush}" />
           <TextBlock Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}"
-                     Text="{Binding OcrHint}" />
+                     Text="{l:Translate {Binding OcrHint}}" />
+          <SelectableTextBlock TextWrapping="Wrap" Text="{Binding OcrDirectory}" Foreground="{DynamicResource WarnBrush}"/>
         </StackPanel>
       </Border>
 

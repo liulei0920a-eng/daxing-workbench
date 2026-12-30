@@ -23,7 +23,7 @@ public sealed class ReleaseSignatureTests
         {
             schema = 1,
             payload,
-            signature = new { alg = "rsa-pss-sha256", key_id = "dx-release-2026", value = sig }
+            signature = new { alg = "rsa-pss-sha256", key_id = "dx-release-2026-12-open", value = sig }
         });
     }
 
@@ -77,7 +77,7 @@ public sealed class ReleaseSignatureTests
     [Fact]
     public void ProductionSignedFixtureVerifiesWithEmbeddedPublicKey()
     {
-        const string env = """{"schema":1,"payload":"eyJmaWxlcyI6W3sibmFtZSI6ImEuemlwIiwic2hhMjU2IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNpemUiOjN9XSwicGxhdGZvcm0iOiJ3aW5kb3dzIiwicmlkIjoid2luLXg2NCIsInNjaGVtYSI6MSwidmVyc2lvbiI6IjkuOS45In0=","signature":{"alg":"rsa-pss-sha256","key_id":"dx-release-2026","value":"Dqu8++AeWIwiF2JOPoanf/YafAGGuvhJIo/xiwf/19bBzB70mEdsmFeVjWdqKlwWIoeX7Yfo/XBOalR0bg3oZFhl9pDTC+0k9yKIX11qCb7MCkwOm6xvDgjf+AkYxzuKGgn7awQ5mEA5TkZAwgp4AmiGm5JJJJWTr6bUfe9o17qVA5/b0j17lHNh2wwuA29XRVJ/m/MVQBtDorICZQ/sf3pHLx88CDUGtwsrEVxzrs5zW9tVcsDewkkfEkbBftxaZISM+bTg9hLRqJj4rwKkcO6e8+sLYmaljI4t+voY/vk0xJYOAi8S6Q4MfxB5LwAz14EY+xa0ouOW2iU5Q8XdzPGKXL2h7W5vwNIXNlluBmDQoTgIKruqlgVWXFrgVr0dxSmyvfi0cbV4P3BqkbU6DxEEqMQKstaB+TwyqQf5W3xji2eNg9PAGlIpQYoqNlbggT4kRz3JRiBHyQ/oI0irq1lSK8PT/vdHLTKhqOEJQfsiCtlZFLv+xjZwRh8o2zdO"}}""";
+        const string env = """{"schema":1,"payload":"eyJmaWxlcyI6W3sibmFtZSI6ImEuemlwIiwic2hhMjU2IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNpemUiOjN9XSwicGxhdGZvcm0iOiJ3aW5kb3dzIiwicmlkIjoid2luLXg2NCIsInNjaGVtYSI6MSwidmVyc2lvbiI6IjkuOS45In0=","signature":{"alg":"rsa-pss-sha256","key_id":"dx-release-2026-12-open","value":"YARbqN4TA9h6LaVRj2G3YPDpm6GJm9ij4bg4+7gNnfH+N0lK9FcqRM13UlzOQj58v31Pc/5SqmvP96qI0IGvwLMRncU+URS2lTuEW0Jp2tgHXMrg0c4FvXrrgbhZau8yvIDvayIc2Hxrhy+PiBAgFU+CkKkVUqhvYfiwWIoeWngBNMqPnJuv6Ce2GatkeS+XE4SFG1e/BLR1oKeAXJZpakfXK8raSd6SGE5a1NjIaRMUO+mVHK/56homlaB1cJ2np9cE8EUSIndrIPFebcc/3leLfWYbE1xQVXUwLILT3gXQblfMoh46/4gbgJ8ejpo2k4nCYIbR4G+g8A8eBF/Lsvnlqc5B2j9s5MSmRcllwECu50DWeh/vNAkLl8tg+Y9BTVOcz2SCDcOHm8ufk1TsqaENWANH4R9HNOG4GWYvLhTa0EOLXyntly9ItgwL6RrGQDdIfDb/hRY7C2pN0UCIBE4CEOzm1wlbt3XbnHYuVwkj6q7FJiZgFXdalTiCCP31"}}""";
         // 该样例由 tools/release_sign.py 用本地发布私钥签出，必须能通过客户端内置公钥（默认参数，不传覆盖公钥）。
         var parsed = ReleaseSignature.VerifyEnvelope(env, "9.9.9", "windows", "win-x64");
         Assert.Equal("a.zip", parsed.Files.Single().Name);

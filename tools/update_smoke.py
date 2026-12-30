@@ -178,18 +178,18 @@ def run_smoke(exe):
         res = r.get("result") or {}
         check("update.info 无错", r.get("error") is None, err(r))
         check(f"版本是 {version.APP_VERSION}", res.get("version") == version.APP_VERSION, res.get("version"))
-        check("repo 默认 ldaxing/win", res.get("repo") == "ldaxing/win", res.get("repo"))
+        check("repo 默认 ldaxing/daxing-workbench", res.get("repo") == "ldaxing/daxing-workbench", res.get("repo"))
         check("frozen 是布尔（源码运行应为 false）", isinstance(res.get("frozen"), bool), res.get("frozen"))
         _dir = res.get("install_dir") or ""
         check("install_dir 指向程序目录",
               os.path.isdir(_dir) and (os.path.exists(os.path.join(_dir, "DxCore.exe"))
                                        or "net10.0" in _dir), _dir)
-        check("release_url 拼对", (res.get("release_url") or "").endswith("/ldaxing/win/releases"), res.get("release_url"))
+        check("release_url 拼对", (res.get("release_url") or "").endswith("/ldaxing/daxing-workbench/releases"), res.get("release_url"))
         check("cache_bytes 是数字", isinstance(res.get("cache_bytes"), int), res.get("cache_bytes"))
         check("staged 是对象", isinstance(res.get("staged"), dict), res.get("staged"))
 
         print("== update.save / skip 回读 ==")
-        r = c.call("update.save", {"repo": "ldaxing/win", "auto_check": False})
+        r = c.call("update.save", {"repo": "ldaxing/daxing-workbench", "auto_check": False})
         check("update.save 无错", r.get("error") is None, err(r))
         check("auto_check 已关", (r.get("result") or {}).get("auto_check") is False)
         r = c.call("update.info")
@@ -211,8 +211,8 @@ def run_smoke(exe):
         else:
             done = c.wait_job(r)
             if done.get("event") == "job.failed":
-                # 隔离配置里没有令牌：私有仓库必然 404，这本身就是正确行为
-                print("  SKIP 无令牌，更新源返回：", (done.get("data") or {}).get("message", "")[:80])
+                # 官方仓库公开，空发行列表也必须正常返回。
+                check("匿名检查更新", False, (done.get("data") or {}).get("message", "")[:80])
             elif done.get("error"):
                 print("  SKIP 检查更新失败：", err(done))
             else:

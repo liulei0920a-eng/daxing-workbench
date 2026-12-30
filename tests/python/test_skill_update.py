@@ -79,6 +79,23 @@ def run_update(*args):
 
 
 class SkillUpdateTests(unittest.TestCase):
+    def test_same_version_refreshes_or_removes_local_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "skill"
+            key = "workbench.local.json"
+            package = root / "skill.zip"
+            version = "2.4.17"
+            write_skill_dir(target, version, {**default_files(version), key: b"old"})
+            write_zip(package, version, {key: b"new"})
+            args = ("--zip", str(package), "--dir", str(target))
+            self.assertEqual(run_update(*args, "--check").returncode, 10)
+            self.assertEqual(run_update(*args).returncode, 0)
+            self.assertEqual((target / key).read_bytes(), b"new")
+            write_zip(package, version)
+            self.assertEqual(run_update(*args).returncode, 0)
+            self.assertFalse((target / key).exists())
+
     def test_zip_update_writes_new_files_and_preserves_unknown(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

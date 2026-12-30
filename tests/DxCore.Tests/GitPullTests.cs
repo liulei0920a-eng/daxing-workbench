@@ -5,6 +5,14 @@ namespace DxCore.Tests;
 
 public class GitPullTests
 {
+    [Theory]
+    [InlineData("https://github.com/liulei0920a-eng/daxing-workbench.git", true)]
+    [InlineData("git@gitee.com:ldaxing/daxing-workbench.git", true)]
+    [InlineData("https://gitee.com/ldaxing/win.git", false)]
+    [InlineData("https://github.com/liulei0920a-eng/daxing-workbench-fork", false)]
+    public void OfficialPullChecksOrigin(string url, bool accepted) =>
+        Assert.Equal(accepted, GitService.IsPublicOrigin(url));
+
     [Fact]
     public void PullUsesNativeGitAndReportsActualCommits()
     {
@@ -40,6 +48,10 @@ public class GitPullTests
             var after = Run(source, "rev-parse", "HEAD");
             var localFile = Path.Combine(clone, "local-notes.txt");
             File.WriteAllText(localFile, "keep");
+
+            Assert.Throws<InvalidOperationException>(() =>
+                GitService.Pull(clone, "official", "", new Job("reject-test", "release-pull")));
+            Assert.Equal(before, Run(clone, "rev-parse", "HEAD"));
 
             var updated = GitService.Pull(clone, "origin", "master", new Job("pull-test", "release-pull"));
             Assert.True(updated["changed"]!.GetValue<bool>());

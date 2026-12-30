@@ -91,19 +91,38 @@ public partial class ReleasePanelViewModel
     }
 
     // ------------------------------------------------------------ 更新源码 / 下载技能
-    /// <summary>从 origin 当前主分支拉最新源码，只做快进。</summary>
+    internal static string RepositoryUrl(string? provider) => provider switch
+    {
+        "github" => "https://github.com/liulei0920a-eng/daxing-workbench",
+        "gitee" => "https://gitee.com/ldaxing/daxing-workbench",
+        _ => throw new ArgumentException(nameof(provider))
+    };
+
+    [RelayCommand]
+    private async Task OpenRepositoryAsync(string provider)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(RepositoryUrl(provider))
+                { UseShellExecute = true });
+        }
+        catch (Exception e) { await Ui.InfoAsync("打开失败", e.Message); }
+    }
+
+    /// <summary>只更新已保存的公开仓库副本。</summary>
     [RelayCommand]
     private async Task PullAsync()
     {
         if (Busy) { QuickFailed = false; QuickStatus = "上一个任务还在跑，先点「取消」或等它结束"; return; }
         if (!SourceOk) { QuickFailed = true; QuickStatus = SourceError; return; }
 
+        if (SourceDir != _loadedSourceDir) { QuickFailed = true; QuickStatus = "请先保存源码目录。"; return; }
         Busy = true; Progress = 0; Status = "正在拉取最新代码…"; ProgressText = "连接中";
         QuickFailed = false; QuickStatus = "正在拉取最新代码…";
         ClearLog();
         try
         {
-            var v = await RunReleaseJobAsync("release.pull", null, 600_000);
+            var v = await RunReleaseJobAsync("release.pull", new { remote = "official" }, 600_000);
             var changed = Bool(v, "changed");
             Status = Str(v, "message");
             Progress = 100;

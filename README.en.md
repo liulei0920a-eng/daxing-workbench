@@ -26,7 +26,13 @@ python3 tools/dev.py run
 
 The first build downloads dependencies. The development profile and cache live under `.work`, separate from your installed app. Click **English** next to the version at the bottom right. Click **简体中文** to switch back. The app remembers your choice in the current data directory. Some runtime messages, backend errors and third-party content remain in their original language.
 
-This is a source distribution. Installers are published separately under [Releases](https://github.com/liulei0920a-eng/daxing-workbench/releases). The public tree excludes the OCR model and character set. Recognition features that depend on them are unavailable. Full packaging requires appropriately licensed copies of common_old.onnx and charset_old.json. See [asset locations](docs/公开快照说明.md).
+**First upgrade to v2.4.18**　The release signing key has changed. Install this release manually once, then resume in-app updates. Open Publishing → Source code to view GitHub and Gitee.
+
+Public packages omit optional OCR assets. If licensed, place matching common_old.onnx and charset_old.json files in the models folder shown on the check-in page, then restart the app. Skip this step if you do not need OCR.
+
+Select **Settings & updates → About & updates → Update now**. No repository or access token is required. macOS uses [GitHub Releases](https://github.com/liulei0920a-eng/daxing-workbench/releases) and Windows uses [Gitee Releases](https://gitee.com/ldaxing/daxing-workbench/releases). Updates require a published package for your platform and its signed manifest. Pushing source code alone does not trigger an update.
+
+The public tree excludes the OCR model and character set. To enable recognition, supply your own licensed copies locally. See [asset locations](docs/公开快照说明.md).
 
 ## Develop a plugin
 

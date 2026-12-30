@@ -64,9 +64,6 @@ esac
 command -v hdiutil >/dev/null 2>&1 || { echo "hdiutil 不可用，这台机器不是 macOS？" >&2; exit 2; }
 xcode-select -p >/dev/null 2>&1 || {
   echo "缺 Xcode 命令行工具，先跑：xcode-select --install" >&2; exit 2; }
-OCR_MODEL="${DXB_OCR_MODEL:-assets/ddddocr/common_old.onnx}"
-[ -s "$OCR_MODEL" ] || { echo "缺少验证码识别模型：$OCR_MODEL。公开源码快照不附带模型，可用 DXB_OCR_MODEL 指定合法来源的模型文件。" >&2; exit 2; }
-
 # ---------------------------------------------------------------- 临时构建目录
 # 只在系统临时目录生成一个 App；避免 Spotlight 将工作区里的打包副本当成已安装应用。
 mkdir -p "$OUT_ROOT"
@@ -110,11 +107,6 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp -R "$STAGE/app/." "$APP/Contents/MacOS/"
 mkdir -p "$APP/Contents/MacOS/backend"
 cp -R "$STAGE/core/." "$APP/Contents/MacOS/backend/"
-mkdir -p "$APP/Contents/Resources/models"
-cp "$OCR_MODEL" "$APP/Contents/Resources/models/"
-mkdir -p "$APP/Contents/MacOS/backend/models"
-ln -sf "../../../Resources/models/common_old.onnx" "$APP/Contents/MacOS/backend/models/common_old.onnx"
-
 # Playwright 的驱动必须保留可执行位，否则打卡时会报「driver 无法启动」
 chmod +x "$APP/Contents/MacOS/$EXEC_NAME" "$APP/Contents/MacOS/backend/DxCore"
 find "$APP" -name "*.dylib" -exec chmod +x {} \; 2>/dev/null || true
@@ -190,12 +182,8 @@ fi
 codesign --force --deep --sign "$IDENTITY" "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tail -3
 
-# 用签名后的实际内核验证模型与原生运行库，避免把缺组件的包打成 DMG。
-if [ "$ARCH" = "$HOST_ARCH" ]; then
-  printf '%s\n' '{"case":"captcha_available"}' |
-    DXB_OCR_MODEL= DXB_DATA_DIR="$STAGE/check-data" DXB_CACHE_DIR="$STAGE/check-cache" \
-      DXB_SCHEDULER_TEST=1 "$APP/Contents/MacOS/backend/DxCore" --mode selftest |
-    python3 -c 'import json, sys; result = json.load(sys.stdin); sys.exit(0 if result.get("result") is True else "验证码识别组件自检失败")'
+if find "$APP" \( -iname common_old.onnx -o -iname charset_old.json \) -print | grep -q .; then
+  echo "公开安装包不能包含本机识别资源" >&2; exit 1
 fi
 
 if [ "${DXB_APP_ZIP:-0}" = "1" ]; then

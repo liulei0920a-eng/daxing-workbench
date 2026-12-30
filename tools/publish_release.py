@@ -21,7 +21,7 @@ import version  # noqa: E402
 import workdir  # noqa: E402
 
 OWNER = "ldaxing"
-REPO = "win"
+REPO = "daxing-workbench"
 VERSION = version.APP_VERSION
 TAG = f"v{VERSION}"
 TITLE = f"v{VERSION} · {version.APP_NAME}（每日打卡 / 商品图 / 产品图 / AI）"
@@ -67,17 +67,17 @@ _PARTS_NOTE = f"""> 本发行版另外附带完整分卷包 `DailyCheckin-{VERSI
 _INSTALL_SETUP = f"""## 安装（Windows 10/11 x64）
 
 下载 **DailyCheckin-{VERSION}-Setup.exe**，双击按向导选择安装目录与快捷方式。
-首次安装自动从公开环境仓库下载、校验约 81MB 运行组件（环境 v2 单卷）；已有兼容环境直接复用。
-主程序为私有仓库附件，需要登录有权限的 Gitee 账号。程序未做数字签名。
+首次安装自动从公开环境仓库下载、校验各分卷运行组件；已有兼容环境直接复用。
+公开下载无需令牌。程序没有 Windows 代码签名，更新清单另有签名。
 """
 
 # 没打安装包时不能让说明让人去下 Setup.exe：那个附件根本不存在。
 _INSTALL_CODE = f"""## 安装（Windows 10/11 x64）
 
 下载 **DailyCheckin-{VERSION}-code.zip**，解压后直接运行 `DxWorkbench.exe`；
-缺少运行组件时在同一目录执行 `get_env.ps1` 从公开环境仓库补齐（约 81MB）。
+缺少运行组件时在同一目录执行 `get_env.ps1` 从公开环境仓库补齐。
 想要快捷方式和卸载入口请用 Setup.exe。
-主程序为私有仓库附件，需要登录有权限的 Gitee 账号。程序未做数字签名。
+公开下载无需令牌。程序没有 Windows 代码签名，更新清单另有签名。
 """
 
 
@@ -98,7 +98,7 @@ def build_body() -> str:
 
 ## 兼容更新
 
-已有用户仍可使用「设置与更新 → 版本更新」在线更新。本发行版同时提供代码包（{code_size}），本机环境 v2 匹配时无需重下环境。
+v2.4.18 更换了发布公钥，旧版请先手动安装一次，之后可在「设置与更新 → 关于与更新」在线更新。本版提供代码包（{code_size}），本机环境匹配时无需重下环境。
 运行环境：https://gitee.com/ldaxing/huanjing/releases
 安装文档：docs/安装与下载.md
 """
@@ -271,7 +271,7 @@ def main():
             "tag_name": TAG,
             "name": TITLE,
             "body": BODY,
-            "target_commitish": "master",
+            "target_commitish": "main",
             "prerelease": "false",
         },
         [],

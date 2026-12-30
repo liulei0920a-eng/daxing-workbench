@@ -11,6 +11,7 @@ permissions: read-all
 jobs:
   build-mac:
     name: 打包 macOS arm64
+    if: github.event_name == 'workflow_dispatch' || vars.DXB_CI_RELEASE == 'true'
     runs-on: macos-latest         # Apple Silicon runner
     environment: release
     permissions:
@@ -24,21 +25,6 @@ jobs:
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
-
-      - name: Download and verify the maintainer-supplied model
-        shell: bash
-        env:
-          MODEL_URL: ${{ vars.DXB_OCR_MODEL_URL }}
-          MODEL_SHA: ${{ vars.DXB_OCR_MODEL_SHA256 }}
-        run: |
-          set -eu
-          [[ "$MODEL_URL" == https://* && "$MODEL_SHA" =~ ^[a-fA-F0-9]{64}$ ]] || {
-            echo 'Set DXB_OCR_MODEL_URL and DXB_OCR_MODEL_SHA256 in the release environment.'
-            exit 1
-          }
-          mkdir -p assets/ddddocr
-          curl -fL --proto '=https' --retry 3 --connect-timeout 30 -o assets/ddddocr/common_old.onnx "$MODEL_URL"
-          echo "$MODEL_SHA  assets/ddddocr/common_old.onnx" | shasum -a 256 -c -
 
       - name: 编译 + 组装 + 签名 + 打 dmg
         shell: bash

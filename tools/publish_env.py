@@ -34,12 +34,12 @@ BODY = f"""## 这是什么
 
 - 界面依赖的 .NET / Avalonia 运行时（发布目录顶层的 dll，约 100MB）
 - `_internal/playwright/driver/node.exe` —— Playwright 浏览器驱动（约 82MB）
-- `_internal/ddddocr/common_old.onnx` —— 验证码识别模型（约 13MB）
+- 不包含可选识别模型与字符集。
 
-合计约 219 个文件 / 195MB，单卷压缩后 81MB。界面和内核自己带业务代码与 .NET 宿主，
+安装器按清单逐卷校验。界面和内核自己带业务代码与 .NET 宿主，
 环境包里**不再有 Python**（1.9.18 起 Python 内核已下线）。
 
-业务代码在主仓库：https://gitee.com/ldaxing/win
+业务代码在主仓库：https://gitee.com/ldaxing/daxing-workbench
 
 ## 怎么用
 

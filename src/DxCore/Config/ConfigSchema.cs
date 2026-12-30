@@ -179,14 +179,14 @@ public static class ConfigSchema
             new JsonObject
             {
                 ["auto_check"] = true,
-                ["repo"] = "ldaxing/win",
+                ["repo"] = "ldaxing/daxing-workbench",
                 ["token"] = "",
                 ["skipped_version"] = "",
             },
             new ConfigField[]
             {
                 new("auto_check", ConfigFieldType.Bool, true, "启动时自动检查更新"),
-                new("repo", ConfigFieldType.String, "ldaxing/win", "Gitee 仓库（owner/name）"),
+                new("repo", ConfigFieldType.String, "ldaxing/daxing-workbench", "Gitee 仓库（owner/name）"),
                 new("token", ConfigFieldType.Secret, "", "Gitee 私人令牌（DPAPI 加密）"),
                 new("skipped_version", ConfigFieldType.String, "", "用户选择跳过的版本号"),
             },

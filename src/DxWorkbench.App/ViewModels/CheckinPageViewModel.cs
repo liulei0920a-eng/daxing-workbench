@@ -106,15 +106,9 @@ public partial class CheckinPageViewModel : PageViewModel
 
     public bool HasOcrProblem => !OcrOk;
 
-    public string OcrTitle => OcrInstalling
-        ? "验证码识别模型缺失，正在补齐运行组件…"
-        : "验证码识别组件不可用";
-
-    public string OcrHint => OcrInstalling
-        ? "正在从环境仓库下载运行组件，稍后点右上角「刷新」即可恢复"
-        : OperatingSystem.IsMacOS()
-            ? "请从最新版 DMG 重新安装大星网络工作台，再打开「每日打卡」。"
-            : @"请在安装目录运行 get_env.ps1 修复运行组件，或重新运行安装包。";
+    public string OcrTitle => "未配置可选识别组件";
+    public string OcrHint => "请将自行授权的 common_old.onnx 和 charset_old.json 放入下方目录并重启工作台。";
+    public string OcrDirectory => Path.Combine(DailyCheckin.Shared.StoragePaths.DataDir(), "models");
 
     public CheckinPageViewModel(Rpc rpc) : base(rpc)
     {

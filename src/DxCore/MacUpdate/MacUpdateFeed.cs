@@ -10,7 +10,7 @@ namespace DxCore.MacUpdate;
 /// GitHub 更新源：鉴权、取 JSON、带进度的分块下载。
 ///
 /// macOS 走 GitHub release（Windows 走 Gitee，见 <c>DxCore.Update</c>），
-/// 两边协议一致、渠道不同。私有仓库要在设置里填 Token，否则 401/404。
+/// 两边协议一致、渠道不同。官方发行版匿名访问。
 /// </summary>
 internal static class MacUpdateFeed
 {
@@ -32,10 +32,16 @@ internal static class MacUpdateFeed
     {
         if (req.RequestUri is not { Scheme: "https", Host: "api.github.com" })
             throw new UpdateMacError("GitHub 更新 API 地址无效");
+        var uri = req.RequestUri;
+        if (!uri.IsDefaultPort || uri.UserInfo.Length > 0)
+            throw new UpdateMacError("GitHub 更新 API 地址无效");
+        if (uri.AbsolutePath.StartsWith($"/repos/{PublicUpdates.Mac}/", StringComparison.OrdinalIgnoreCase)) return;
         try
         {
             var cfg = Store.LoadConfig();
             var sec = cfg["update"] as JsonObject ?? new JsonObject();
+            var repo = PublicUpdates.Resolve(sec["repo"]?.GetValue<string>(), PublicUpdates.Mac);
+            if (repo == PublicUpdates.Mac || !uri.AbsolutePath.StartsWith($"/repos/{repo}/", StringComparison.OrdinalIgnoreCase)) return;
             var enc = (sec["token"]?.GetValue<string>() ?? "").Trim();
             var token = enc.Length > 0 ? Store.Decrypt(enc) : "";
             if (token.Length > 0)
@@ -48,8 +54,10 @@ internal static class MacUpdateFeed
     }
 
     /// <summary>GET 一个 JSON。HTTP 错误翻译成用户能看懂的话（令牌无效 / 仓库不存在 / 其它）。</summary>
-    internal static JsonObject GetJson(string url)
+    internal static JsonObject? Latest(string repo)
     {
+        if (repo == PublicUpdates.Mac) return PublicUpdates.Latest(Http, repo);
+        var url = $"https://api.github.com/repos/{repo}/releases/latest";
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
         req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         SetToken(req);
@@ -76,21 +84,15 @@ internal static class MacUpdateFeed
         }
     }
 
-    /// <summary>GET 一个纯文本资源（如签名清单）。</summary>
+    // The release asset API returns metadata unless the request asks for binary content.
     internal static string GetText(string url)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-        SetToken(req);
+        ConfigureAssetRequest(req);
         using var resp = Http.Send(req);
-        var body = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-        var code = (int)resp.StatusCode;
-        if (code >= 400)
-            throw new UpdateMacError("下载更新校验清单失败",
-                code == 401 || code == 403 ? $"HTTP {code}：令牌无效或没有访问权限"
-                    : code == 404 ? $"HTTP {code}：发行版缺少签名校验清单"
-                    : $"HTTP {code}：{resp.ReasonPhrase}");
-        return body;
+        if (!resp.IsSuccessStatusCode)
+            throw new UpdateMacError($"下载更新校验清单失败（HTTP {(int)resp.StatusCode}），请稍后重试。");
+        return resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
     }
 
     /// <summary>

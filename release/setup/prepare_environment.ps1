@@ -63,7 +63,7 @@ try {
  $m=Get-Content -LiteralPath $Manifest -Raw -Encoding UTF8 | ConvertFrom-Json
  $marker=Join-Path $Destination 'env_info.json'
  $complete=$true
- foreach($part in @('_internal\playwright\driver\node.exe','_internal\ddddocr\common_old.onnx','coreclr.dll','Avalonia.Base.dll')){
+ foreach($part in @('_internal\playwright\driver\node.exe','coreclr.dll','Avalonia.Base.dll')){
   if(-not(Test-Path -LiteralPath (Join-Path $Destination $part))){$complete=$false}
  }
  if($complete -and (Test-Path -LiteralPath $marker)){
@@ -135,7 +135,7 @@ try {
  }
  $client.Dispose()
  $envDir=Join-Path $WorkDir 'DailyCheckin'
- foreach($part in @('_internal\playwright\driver\node.exe','_internal\ddddocr\common_old.onnx','env_info.json')){
+ foreach($part in @('_internal\playwright\driver\node.exe','env_info.json')){
   if(-not(Test-Path -LiteralPath (Join-Path $envDir $part))){throw '运行组件不完整，请重试安装。'}
  }
  $info=Get-Content -LiteralPath (Join-Path $envDir 'env_info.json') -Raw -Encoding UTF8 | ConvertFrom-Json

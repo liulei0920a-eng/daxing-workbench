@@ -41,6 +41,84 @@ public class MacUpdateTests
         Assert.Throws<UpdateMacError>(() => MacUpdateFeed.ConfigureAssetRequest(wrongHost));
     }
 
+    [Theory]
+    [InlineData(PublicUpdates.Mac, "api.github.com")]
+    [InlineData(PublicUpdates.Windows, "gitee.com")]
+    public void EmptyChannelMustBeReachableAndNeverSendsOldCredentials(string repo, string host)
+    {
+        foreach (var legacy in new[] { "", "ldaxing/win", "duolexing/daxing-workbench", PublicUpdates.Windows, PublicUpdates.Mac })
+            Assert.Equal(repo, PublicUpdates.Resolve(legacy, repo));
+        Assert.Equal("custom/project", PublicUpdates.Resolve("custom/project", repo));
+        int calls = 0;
+        using var client = new HttpClient(new ResponseHandler(request =>
+        {
+            Assert.Null(request.Headers.Authorization);
+            Assert.Equal(host, request.RequestUri!.Host);
+            Assert.DoesNotContain("token", request.RequestUri.Query);
+            Assert.Contains(repo + "/releases", request.RequestUri.AbsolutePath);
+            return ++calls == 1 ? new HttpResponseMessage(HttpStatusCode.NotFound)
+                : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("[]") };
+        }));
+        Assert.Null(PublicUpdates.Latest(client, repo));
+        Assert.Equal(2, calls);
+        using var asset = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{PublicUpdates.Mac}/releases/assets/12");
+        MacUpdateFeed.ConfigureAssetRequest(asset);
+        Assert.Null(asset.Headers.Authorization);
+        Assert.Equal("application/octet-stream", asset.Headers.Accept.Single().MediaType);
+    }
+
+    [Theory]
+    [InlineData(404)]
+    [InlineData(429)]
+    [InlineData(500)]
+    public void FailedRequestsAreNotReportedAsEmptyChannels(int status)
+    {
+        using var client = new HttpClient(new ResponseHandler(_ => new HttpResponseMessage((HttpStatusCode)status)));
+        var error = Assert.Throws<UpdateException>(() => PublicUpdates.Latest(client, PublicUpdates.Mac));
+        Assert.DoesNotContain("令牌", error.Message);
+        Assert.Equal("network", error.Kind);
+    }
+
+    private sealed class LegacySettings : DxCore.Modules.IConfigStore
+    {
+        public string AppDir => Path.GetTempPath();
+        public JsonObject Load() => new()
+        {
+            ["update"] = new JsonObject { ["repo"] = "ldaxing/win", ["token"] = "expired", ["auto_check"] = false }
+        };
+        public void Save(JsonObject value) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public void BothPlatformsKeepPreferencesButIgnoreLegacyToken()
+    {
+        var config = new LegacySettings();
+        var mac = new MacUpdateSettings(config).Cfg();
+        var win = new PackageService(config).UpdateCfg();
+        Assert.Equal(PublicUpdates.Mac, mac["repo"]!.GetValue<string>());
+        Assert.Equal(PublicUpdates.Windows, win["repo"]!.GetValue<string>());
+        foreach (var cfg in new[] { mac, win })
+        {
+            Assert.Equal("", cfg["token"]!.GetValue<string>());
+            Assert.False(cfg["auto_check"]!.GetValue<bool>());
+        }
+    }
+
+    [Fact]
+    public void OnlyPublishedStableReleasesCanBeOffered()
+    {
+        JsonObject? Read(string json)
+        {
+            using var client = new HttpClient(new ResponseHandler(_ =>
+                new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) }));
+            return PublicUpdates.Latest(client, PublicUpdates.Windows);
+        }
+        Assert.Null(Read("""{"tag_name":"v3","prerelease":true}"""));
+        Assert.Null(Read("""{"tag_name":"v3","draft":true}"""));
+        Assert.Equal("v3", Read("""{"tag_name":"v3"}""")!["tag_name"]!.GetValue<string>());
+        Assert.Throws<UpdateException>(() => Read("{}"));
+    }
+
     [Fact]
     public void CacheVerificationRejectsSameSizeCorruption()
     {

@@ -4,11 +4,11 @@
 
     整个发布目录约 180MB，其中代码只有 ~85MB（大头是 82MB 的 .NET 单文件内核），
     其余 ~195MB 是几乎不变的第三方运行时：界面依赖的 .NET / Avalonia 运行时（约 100MB）、
-    playwright 的 node 驱动（82MB）、验证码模型（13MB）。
+    playwright 的 node 驱动（82MB）。
     以前每次发版都要把整包重新打成 246MB 分卷，用户每次更新都要重下 246MB。
 
     拆成两层后：
-        代码包  ~85MB  每次发版都变   → 主仓库 ldaxing/win
+        代码包  ~85MB  每次发版都变   → 主仓库 ldaxing/daxing-workbench
         环境包  ~195MB 几乎不变       → 独立仓库 ldaxing/huanjing（压缩后单卷 81MB）
 
     更新器先下代码包，读出它声明的环境版本，和本地已装的环境版本比对，
@@ -35,6 +35,8 @@ CODE_FILES = frozenset({
     "DxWorkbench.runtimeconfig.json",
     "DxRuntime.dll",             # 原生插件编译引用的契约程序集（随代码层更新）
     "build_info.json",
+    "prepare_environment.ps1",
+    "environment-manifest.json",
     "get_env.ps1",               # 安装时自动拉环境包的脚本
 })
 
@@ -44,13 +46,8 @@ CODE_PREFIXES = ("DxWorkbench", "DxCore")
 # 环境层的版本标记文件，由 make_env.py 写进环境包
 ENV_INFO = "env_info.json"
 
-# 环境层必须带的运行时依赖（1.9.18 起 Python 内核下线，只剩这两件）：
-#   playwright 的 node 驱动、ddddocr 的验证码模型
-# 老安装把模型放在 _internal\ddddocr\ 下，新包也放这里，路径不变。
-ENV_REQUIRED = (
-    "_internal/playwright/driver/node.exe",
-    "_internal/ddddocr/common_old.onnx",
-)
+# v3 只要求浏览器驱动。识别组件由用户在独立数据目录配置。
+ENV_REQUIRED = ("_internal/playwright/driver/node.exe",)
 
 
 def is_code(rel: Path) -> bool:

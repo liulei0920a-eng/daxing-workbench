@@ -72,6 +72,7 @@ internal static class GiteeApi
     public const string Root = "https://gitee.com/api/v5/repos";
 
     private static readonly HttpClient Http = CreateClient();
+    internal static JsonObject? LatestPublic() => PublicUpdates.Latest(Http, PublicUpdates.Windows);
     internal static StreamDownloader Downloader => new(Http);
 
     private static HttpClient CreateClient()
@@ -156,14 +157,8 @@ internal static class GiteeApi
         var code = (int)resp.StatusCode;
         if (code >= 400)
         {
-            if (code is 401 or 403)
-                throw new UpdateException(
-                    "更新源拒绝访问（401/403）：令牌无效、过期，或没有该仓库的读取权限。",
-                    "auth", $"HTTP {code}");
             if (code == 404)
-                throw new UpdateException(
-                    "更新源不存在（404）：仓库可能改名/删除，或者它是私有仓库而没填访问令牌。",
-                    "auth", "HTTP 404");
+                throw new UpdateException("发行版的签名校验清单不可用，请稍后重试。", "format", "HTTP 404");
             throw new UpdateException($"下载更新校验清单失败（HTTP {code}）。", "network", $"HTTP {code}");
         }
         return resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();

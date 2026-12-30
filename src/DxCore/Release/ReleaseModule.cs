@@ -95,7 +95,7 @@ public sealed class ReleaseModule : IDxModule
             ["platform"] = ProjectSource.IsWindows ? "windows" : "macos",
             ["platform_text"] = ProjectSource.IsWindows ? "Windows" : "macOS",
             ["channel"] = ProjectSource.IsWindows ? "gitee" : "github",
-            ["channel_text"] = ProjectSource.IsWindows ? "Gitee（ldaxing/win）" : "GitHub（liulei0920a-eng/daxing-workbench）",
+            ["channel_text"] = ProjectSource.IsWindows ? "Gitee（ldaxing/daxing-workbench）" : "GitHub（liulei0920a-eng/daxing-workbench）",
             ["source_dir"] = src,
             ["source_ok"] = ok,
             ["source_error"] = err,

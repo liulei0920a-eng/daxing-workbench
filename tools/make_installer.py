@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--manifest", type=Path, default=workdir.ROOT/"release/setup/environment-manifest.json")
     ap.add_argument("--archives", type=Path, required=True)
     ap.add_argument("--qa", action="store_true")
+    ap.add_argument("--defer-signing", action="store_true", help="签名机将对完整发行文件单独签名")
     args=ap.parse_args()
     if not Path(args.nsis).is_file(): ap.error("NSIS 3 compiler not found; specify --nsis")
     dist=workdir.DIST
@@ -45,6 +46,8 @@ def main():
         with zipfile.ZipFile(archive) as z:
             for entry in z.infolist():
                 rel=Path(entry.filename)
+                if rel.name.lower() in {"common_old.onnx", "charset_old.json"}:
+                    ap.error("public runtime archive contains private OCR assets")
                 if not rel.parts or rel.parts[0]!="DailyCheckin" or ".." in rel.parts: ap.error("unsafe archive path")
                 if not entry.is_dir():
                     files.add(Path(*rel.parts[1:])); env_bytes+=entry.file_size
@@ -84,7 +87,7 @@ def main():
     if exe.stat().st_size>100*1024*1024: raise RuntimeError("installer exceeds Gitee attachment limit")
     if not args.qa:
         import release_manifest
-        release_manifest.record(dist, out, "windows", "win-x64")
+        release_manifest.record(dist, out, "windows", "win-x64", sign=not args.defer_signing)
     print(f"Installer: {exe} ({exe.stat().st_size/1048576:.1f} MiB)",flush=True)
     with exe.open("rb") as fh: print("SHA256:",hashlib.file_digest(fh,"sha256").hexdigest())
 

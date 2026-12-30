@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_KEY_PATH = ROOT / "release" / "release-manifest-public-key.pem"
 SCHEMA = 1
 ALGORITHM = "rsa-pss-sha256"
-KEY_ID = "dx-release-2026"
+KEY_ID = "dx-release-2026-12-open"
 
 
 def _private_key() -> bytes:

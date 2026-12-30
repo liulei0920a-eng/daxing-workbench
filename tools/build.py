@@ -6,9 +6,7 @@
     python tools/build.py --verify       # 只校验已有产物
     python tools/build.py --clean        # 构建成功后清掉中间产物（保留 dist/ 与 src/**/obj）
 
-1.9.18 起没有 Python 内核了：环境层只剩两件运行时依赖 —— Playwright 的 node 驱动
-（从 Microsoft.Playwright 的 NuGet 包里取，版本天然对齐）和验证码模型
-（仓库里的 assets/ddddocr/common_old.onnx）。
+公开包的浏览器驱动取自 Microsoft.Playwright。可选识别资源由用户在数据目录配置。
 
 想快就别删 src/**/obj（几十 MB，却是 dotnet 增量编译的缓存），
 clean_build.py 默认已保留，只有 --deep 才清。
@@ -18,7 +16,7 @@ clean_build.py 默认已保留，只有 --deep 才清。
     D:\\DxBuild\\dist\\DxWorkbench\\
         DxWorkbench.exe        界面（自包含 win-x64 发布，运行时/Avalonia DLL 平铺在发布目录）
         DxCore.exe             .NET 内核（自包含单文件 82MB，含 ONNX/Playwright/SkiaSharp）
-        _internal/             环境层：playwright 的 node 驱动 + 验证码模型（约 95MB）
+        _internal/             环境层：playwright 的 node 驱动
     其余顶层 dll        环境层：界面依赖的 .NET / Avalonia 运行时（约 100MB）
         build_info.json        版本号（更新器校验用）
         get_env.ps1            缺环境层时手动拉一次（安装包会自动处理）
@@ -56,14 +54,6 @@ FRONTEND_EXE = "DxWorkbench.exe"
 CORE_EXE = "DxCore.exe"
 # 环境层：1.9.18 起只有这两件（见文件头）。路径必须和 Captcha.cs / Browser.cs 对齐。
 ENV_NODE_REL = Path("_internal") / "playwright" / "driver" / ("node.exe" if os.name == "nt" else "node")
-ENV_MODEL_REL = Path("_internal") / "ddddocr" / "common_old.onnx"
-MODEL_ASSET_DEFAULT = ROOT / "assets" / "ddddocr" / "common_old.onnx"
-
-
-def model_asset() -> Path:
-    """公开源码快照不包含来源待核的 OCR 资产；可用 DXB_OCR_MODEL 指定外部路径。"""
-    override = os.environ.get("DXB_OCR_MODEL")
-    return Path(override) if override else MODEL_ASSET_DEFAULT
 
 
 def log(msg: str) -> None:
@@ -112,7 +102,7 @@ def build_core() -> None:
     """编译 .NET 内核：自包含单文件，用户机器不用装 .NET 运行时。
 
     ONNX Runtime 的 native / Playwright / SkiaSharp 都打进这一个 exe；
-    OCR 模型仍留在环境包（_internal/ddddocr），不重复塞进代码包。
+    公开版不内置 OCR 资源。
     """
     dotnet = find_dotnet()
     env = {**os.environ, "DOTNET_ROOT": str(Path(dotnet).parent),
@@ -150,26 +140,12 @@ def find_playwright_node() -> Path:
 
 
 def stage_env_layer() -> None:
-    """把环境层铺进发布目录：node 驱动 + 验证码模型。
-
-    这两个文件不在代码包里（每次发版不变，放环境包更省流量），
-    但发布目录必须带着它们，否则本地跑起来浏览器和验证码都用不了。
-    """
-    log("  -- 环境层（node 驱动 + 验证码模型）--")
-    global MODEL_ASSET
-    MODEL_ASSET = model_asset()
+    """只打包浏览器驱动，不读取本机识别资源。"""
     node = find_playwright_node()
     dst = DIST / ENV_NODE_REL
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(node, dst)
     log(f"  node    {node} → {ENV_NODE_REL}（{node.stat().st_size / 1048576:.0f}MB）")
-
-    if not MODEL_ASSET.is_file():
-        sys.exit(f"缺少验证码模型 {MODEL_ASSET}。公开源码快照不附带该模型，请从合法来源获取后放到该路径，或设置环境变量 DXB_OCR_MODEL 指向模型文件。")
-    m = DIST / ENV_MODEL_REL
-    m.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(MODEL_ASSET, m)
-    log(f"  model   {MODEL_ASSET.name} → {ENV_MODEL_REL}（{MODEL_ASSET.stat().st_size / 1048576:.1f}MB）")
 
 
 def assemble() -> None:
@@ -201,6 +177,8 @@ def assemble() -> None:
         shutil.copytree(prompts, DIST / "prompts", dirs_exist_ok=True)
 
     stage_env_layer()
+    for name in ("environment-manifest.json", "prepare_environment.ps1"):
+        shutil.copy2(ROOT / "release" / "setup" / name, DIST / name)
     for name in ("get_env.ps1",):
         src = ROOT / "release" / name
         if src.exists():
@@ -296,9 +274,12 @@ def verify() -> list:
         problems.append("缺少原生插件开发契约 DxRuntime.dll")
     if (DIST / "DxWorkbench.UiContracts.dll").exists() is False:
         problems.append("缺少原生 UI 插件开发契约 DxWorkbench.UiContracts.dll")
-    for rel in (ENV_NODE_REL, ENV_MODEL_REL):
+    if any(p.name.lower() in {"common_old.onnx", "charset_old.json"} for p in DIST.rglob("*")):
+        problems.append("禁止打包用户的识别资源")
+    for rel in layers.ENV_REQUIRED:
+        rel = Path(rel)
         if not (DIST / rel).is_file():
-            problems.append(f"缺少环境层文件 {rel.as_posix()}（浏览器/验证码会不可用）")
+            problems.append(f"缺少环境层文件 {rel.as_posix()}（浏览器会不可用）")
     for rel in (".playwright/package/cli.js", "_internal/playwright/driver/node.exe"):
         if not (DIST / rel).is_file():
             problems.append(f"缺少浏览器驱动 {rel}")

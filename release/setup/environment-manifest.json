@@ -1,11 +1,17 @@
 {
-  "env": "v2",
+  "env": "v3",
   "files": [
     {
-      "name": "DailyCheckin-env-v2-part1of1.zip",
-      "size": 84867087,
-      "sha256": "e412e9caf5df0476ea5412c03a0cb8440fd34afe6a0862f973ce19a6b6089aac",
-      "url": "https://gitee.com/ldaxing/huanjing/releases/download/env-v2/DailyCheckin-env-v2-part1of1.zip"
+      "name": "DailyCheckin-env-v3-part1of2.zip",
+      "size": 64663378,
+      "sha256": "8dfb54dc97d1a3cc9ebb6262e1b13f33409b3bdc47af0fadfd3177b9b791947f",
+      "url": "https://gitee.com/ldaxing/huanjing/releases/download/env-v3/DailyCheckin-env-v3-part1of2.zip"
+    },
+    {
+      "name": "DailyCheckin-env-v3-part2of2.zip",
+      "size": 46079736,
+      "sha256": "d89e58b6594acf3eeab8a6686033af6273a5eebf8cba04670073249b7ded0d53",
+      "url": "https://gitee.com/ldaxing/huanjing/releases/download/env-v3/DailyCheckin-env-v3-part2of2.zip"
     }
   ]
 }

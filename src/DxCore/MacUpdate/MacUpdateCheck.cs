@@ -26,7 +26,9 @@ internal static class MacUpdateCheck
         if (!Regex.IsMatch(repo, @"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"))
             throw new UpdateMacError($"更新源格式应为「用户名/仓库名」，当前是「{repo}」。");
 
-        var json = MacUpdateFeed.GetJson($"https://api.github.com/repos/{repo}/releases/latest");
+        MacUpdateState.Holds["latest"] = null;
+        var json = MacUpdateFeed.Latest(repo);
+        if (json is null) return PublicUpdates.Empty(repo);
         var tag = json["tag_name"]?.GetValue<string>() ?? "";
         if (tag.Length == 0)
             throw new UpdateMacError("更新源没有可用的发行版（还没发过版本）。");
@@ -78,7 +80,7 @@ internal static class MacUpdateCheck
             ?? throw new UpdateMacError($"签名清单没有绑定安装包 {pickName}，已停止更新。");
         if (size > 0 && size != declared.Size)
             throw new UpdateMacError($"安装包 {pickName} 的大小与签名清单不一致，已停止更新。");
-        pick["size"] = declared.Size;
+        pick["size"] = size = declared.Size;
         pick["sha256"] = declared.Sha256;
 
         var skipped = !force && uc["skipped_version"]?.GetValue<string>() == ver;
@@ -101,6 +103,7 @@ internal static class MacUpdateCheck
             ["skipped"] = skipped,
             ["parts"] = new JsonArray(pick["name"]!.GetValue<string>()),
             ["total_size"] = size,
+            ["size"] = size,
             ["env_local"] = AppInfo.EnvVersion,
             ["env_need"] = AppInfo.EnvVersion,
             ["env_download"] = false,

@@ -18,7 +18,6 @@
     <ProjectReference Include="../DxRuntime/DxRuntime.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(DxMinimal)' != 'true'">
-    <None Update="models/common_old.onnx" CopyToOutputDirectory="PreserveNewest" Condition="Exists('models/common_old.onnx')" />
     <ProjectReference Include="../Native/ai/DxTool.ai.csproj" />
     <ProjectReference Include="../Native/business/DxTool.business.csproj" />
     <ProjectReference Include="../Native/checkin/DxTool.checkin.csproj" />

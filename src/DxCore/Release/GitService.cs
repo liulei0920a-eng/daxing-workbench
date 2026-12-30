@@ -10,6 +10,15 @@ namespace DxCore.Release;
 /// </summary>
 internal static class GitService
 {
+    internal static bool IsPublicOrigin(string url)
+    {
+        var normalized = url.Trim().TrimEnd('/');
+        if (normalized.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) normalized = normalized[..^4];
+        return new[] { $"https://github.com/{Update.PublicUpdates.Mac}", $"git@github.com:{Update.PublicUpdates.Mac}",
+                       $"https://gitee.com/{Update.PublicUpdates.Windows}", $"git@gitee.com:{Update.PublicUpdates.Windows}" }
+            .Contains(normalized, StringComparer.OrdinalIgnoreCase);
+    }
+
     public static JsonObject Pull(string src, string remote, string branch, Job job)
     {
         job.Check();
@@ -28,6 +37,13 @@ internal static class GitService
             throw new InvalidOperationException("Git 未返回当前提交，请确认源码仓库已有提交");
         var shortBefore = before[..Math.Min(8, before.Length)];
         var branchNow = Toolchain.RunCapture(git, new[] { "rev-parse", "--abbrev-ref", "HEAD" }, src);
+        if (remote == "official")
+        {
+            if (branchNow != "main" || !IsPublicOrigin(Toolchain.RunCapture(git, new[] { "remote", "get-url", "origin" }, src)))
+                throw new InvalidOperationException("请在「开源仓库」克隆工作台，选择该仓库的 main 分支目录。");
+            remote = "origin";
+            branch = "main";
+        }
         if (branch.Length == 0)
         {
             // GitHub uses main, while existing Gitee clones use master.

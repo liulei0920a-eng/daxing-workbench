@@ -70,8 +70,12 @@ public sealed class UiLanguage : INotifyPropertyChanged
         if (text.StartsWith("环境分卷：", StringComparison.Ordinal)) return "Runtime files: " + text[5..];
         if (text.StartsWith("发布到 ", StringComparison.Ordinal))
             return text.Replace("发布到 ", "Publish to ").Replace("。令牌用本机密钥加密保存，重新打包不会带上它。", ". Tokens are encrypted locally and excluded from packages.");
+        if (text.StartsWith("更新失败：", StringComparison.Ordinal)) return "Update failed: " + T(text[5..]);
+        if (text.StartsWith("检查失败：", StringComparison.Ordinal)) return "Update check failed: " + T(text[5..]);
+        if (text.StartsWith("已是最新版本 v", StringComparison.Ordinal)) return "Up to date " + text[7..];
+        if (text.StartsWith("检查用时 ", StringComparison.Ordinal) && text.EndsWith(" 秒", StringComparison.Ordinal)) return "Checked in " + text[5..^2] + " s";
         if (text.StartsWith("上次检查：", StringComparison.Ordinal))
-            return text.Replace("上次检查：", "Last check: ").Replace("（已是最新版本）", " (up to date)").Replace("（发现 ", " (found ").Replace("（失败）", " (failed)").Replace("）", ")").Replace("正在检查…", "Checking…");
+            return text.Replace("上次检查：", "Last check: ").Replace("（暂无正式版）", " (no release yet)").Replace("（已是最新版本）", " (up to date)").Replace("（发现 ", " (found ").Replace("（失败）", " (failed)").Replace("）", ")").Replace("正在检查…", "Checking…");
         if (text.StartsWith("大星网络工作台 v", StringComparison.Ordinal))
             return "Daxing Workbench " + text["大星网络工作台 ".Length..];
         if (text.StartsWith("更新至 ", StringComparison.Ordinal)) return "Update to " + text[4..];

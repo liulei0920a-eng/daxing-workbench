@@ -831,6 +831,38 @@ public class UiTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task PublicRepositoryLinksWorkWithoutSourceOrToken()
+    {
+        await using var backend = new BackendClient();
+        using var rpc = new Rpc(backend);
+        using var vm = new AboutPageViewModel(rpc) { SettingsIndex = 5 };
+        var page = new AboutPage { DataContext = vm };
+        var window = new Window { Width = 860, Height = 680, Content = page };
+        try
+        {
+            window.Show();
+            vm.SettingsIndex = 5;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var button = page.FindControl<Button>("OpenSourceMenu")!;
+            Assert.True(button.IsEffectivelyVisible && button.IsEffectivelyEnabled);
+            Assert.Null(button.Command);
+            var flyout = Assert.IsType<Flyout>(button.Flyout);
+            flyout.ShowAt(button);
+            Dispatcher.UIThread.RunJobs();
+            var links = ((StackPanel)flyout.Content!).Children.OfType<Button>().ToList();
+            Assert.Equal(2, links.Count);
+            Assert.All(links, b => Assert.Same(vm.Release.OpenRepositoryCommand, b.Command));
+            Assert.Equal("https://github.com/liulei0920a-eng/daxing-workbench",
+                ReleasePanelViewModel.RepositoryUrl((string?)links[0].CommandParameter));
+            Assert.Equal("https://gitee.com/ldaxing/daxing-workbench",
+                ReleasePanelViewModel.RepositoryUrl((string?)links[1].CommandParameter));
+            flyout.Hide();
+        }
+        finally { window.Close(); }
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -898,6 +930,35 @@ public class UiTests
         {
             Calls.Add("install:" + stage);
             return Task.CompletedTask;
+        }
+    }
+
+    private sealed class EmptyUpdateVm(Rpc rpc, bool fail) : AboutPageViewModel(rpc)
+    {
+        protected override Task<JsonElement> RunUpdateCheckJobAsync(bool force, Action<JobProgress>? onProgress, int timeoutMs)
+            => fail ? throw new Exception("UpdateMacError: 连接更新服务超时，请稍后重试。") :
+                Task.FromResult(JsonSerializer.SerializeToElement(new { newer=false, no_release=true }));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task UpdateCheckAlwaysClearsThePendingState(bool fail)
+    {
+        await using var backend = new BackendClient();
+        using var rpc = new Rpc(backend);
+        using var vm = new EmptyUpdateVm(rpc, fail);
+        foreach (var command in new[] { vm.OneClickUpdateCommand, vm.CheckCommand })
+        {
+            vm.NewVersion = "9.9.9";
+            await command.ExecuteAsync(null);
+            Assert.False(vm.HasUpdate);
+            Assert.False(vm.ShowUpdateProgress);
+            Assert.False(vm.UpdateProgressIndeterminate);
+            Assert.Empty(vm.ProgressText);
+            Assert.Contains(fail ? "失败" : "暂无正式版", vm.LastCheck);
+            Assert.StartsWith(fail ? "检查失败：连接" : "暂无正式安装包", vm.UpdateStatus);
+            Assert.DoesNotContain("正在", vm.LastCheck);
         }
     }
 

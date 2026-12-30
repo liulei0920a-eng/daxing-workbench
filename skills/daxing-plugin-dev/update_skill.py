@@ -334,7 +334,7 @@ def app_version(app):
     return version, parsed
 
 
-def export_from_app(app, destination):
+def export_from_app(app, destination, include_local_paths=False):
     version, parsed = app_version(app)
     if parsed < MIN_EXPORT_VERSION:
         raise UpdateError(
@@ -343,7 +343,10 @@ def export_from_app(app, destination):
             % ((version,) + MIN_EXPORT_VERSION)
         )
     try:
-        output = run_app(app, ["--export-plugin-dev-skill", str(destination)], timeout=60)
+        arguments = ["--export-plugin-dev-skill", str(destination)]
+        if include_local_paths:
+            arguments.append("--include-local-paths")
+        output = run_app(app, arguments, timeout=60)
     except UpdateError as error:
         raise UpdateError("%s（本机工作台 v%s）" % (error, version))
     if not destination.is_file() or destination.stat().st_size == 0:
@@ -373,7 +376,9 @@ def main(argv=None):
                 temp_dir = tempfile.TemporaryDirectory(prefix="dx-skill-update-")
                 package_path = Path(temp_dir.name) / "daxing-plugin-dev.zip"
                 app = find_app(args.app)
-                host_version = export_from_app(app, package_path)
+                # Preserve the download choice. Never run executables named by an imported file.
+                localized = bool(current_manifest and "workbench.local.json" in current_manifest["files"])
+                host_version = export_from_app(app, package_path, localized)
                 source = "本机工作台 v%s" % host_version
             manifest, manifest_bytes, payloads = inspect_package(package_path)
         finally:
@@ -386,18 +391,24 @@ def main(argv=None):
             print("Skill 当前版本 %s 高于%s %s，保留现有版本（不自动降级）。" % (current_version, source, new_version))
             return 0
         intact = bool(current_manifest) and not local["mismatches"]
-        if current_version == new_version and intact:
+        paths_key = "workbench.local.json"
+        paths_changed = intact and current_manifest["files"].get(paths_key) != manifest["files"].get(paths_key)
+        if current_version == new_version and intact and not paths_changed:
             print("Skill 已是最新版本 %s（与%s一致）。" % (new_version, source))
             return 0
         if args.check:
-            if current_version == new_version:
+            if paths_changed and current_version == new_version:
+                print("工作台路径已变化，可更新本机路径。")
+            elif current_version == new_version:
                 print("Skill 版本 %s 有 %d 个文件缺失或变化，可修复（%s）。" % (
                     new_version, len(local["mismatches"]), source))
             else:
                 print("发现 Skill 更新：%s → %s（%s）。" % (current_version or "未安装", new_version, source))
             return 10
         written, removed = apply_package(folder, manifest, manifest_bytes, payloads, current_manifest)
-        if current_version == new_version:
+        if paths_changed and current_version == new_version:
+            print("Skill 已更新本机路径（%s）。" % source)
+        elif current_version == new_version:
             print("Skill 同版本文件不完整，已修复：%s（%s，校验写入 %d 项，恢复 %d 项）。" % (
                 new_version, source, written, len(local["mismatches"])))
         elif current_version:

@@ -476,8 +476,7 @@ for ($t = 1; $t -le 3; $t++) {
       }
       if ($same -and $mode -eq 'code') {
         # Code-only update must never cost us the environment.
-        foreach ($d in @('_internal\playwright\driver\node.exe',
-                         '_internal\ddddocr\common_old.onnx')) {
+        foreach ($d in @('_internal\playwright\driver\node.exe')) {
           if (-not (Test-Path -LiteralPath (Join-Path $spec.dst $d))) {
             $same = $false; W ('environment missing in dst: ' + $d); break
           }
@@ -626,8 +625,8 @@ for ($t = 1; $t -le 3; $t++) {
     }
     W ('installed env=' + $v)
     if ((-not $spec.expect) -or ($v -eq $spec.expect)) {
-      # spot-check the two runtime deps so a half-installed env is never reported OK
-      $need = @('playwright\driver\node.exe', 'ddddocr\common_old.onnx')
+      # spot-check the runtime dependencies so a half-installed env is never reported OK
+      $need = @('playwright\driver\node.exe')
       $all = $true
       foreach ($d in $need) {
         if (-not (Test-Path -LiteralPath (Join-Path $envDst $d))) {

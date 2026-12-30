@@ -95,6 +95,7 @@ public sealed class ProjectSource
         }
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        Add(Path.Combine(home, "Desktop", "大星网络工作台", "daxing-workbench"));
         // 开发期用的 WorkBuddy 工作区
         try
         {
@@ -113,7 +114,7 @@ public sealed class ProjectSource
             Add(Path.Combine(home, "Downloads", name));
         }
         // 中文工程目录（macOS 日常开发常见摆放）
-        foreach (var name in new[] { "大星网络工作台/daxing-workbench", "大星网络工作台", "大星网络工作台/win-master" })
+        foreach (var name in new[] { "大星网络工作台", "大星网络工作台/win-master" })
         {
             Add(Path.Combine(home, "Desktop", name));
             Add(Path.Combine(home, "Downloads", name));

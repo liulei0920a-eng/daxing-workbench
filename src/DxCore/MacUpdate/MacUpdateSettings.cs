@@ -23,7 +23,7 @@ internal static class MacUpdateState
 /// </summary>
 internal sealed class MacUpdateSettings
 {
-    public const string DefaultRepo = "liulei0920a-eng/daxing-workbench";
+    public const string DefaultRepo = Update.PublicUpdates.Mac;
     public const string EnvRepo = DefaultRepo;
 
     private readonly IConfigStore _config;
@@ -44,14 +44,12 @@ internal sealed class MacUpdateSettings
         try
         {
             var sec = _config.Load()["update"] as JsonObject ?? new JsonObject();
-            var repo = (sec["repo"]?.GetValue<string>() ?? "").Trim();
-            var legacy = repo.Equals("duolexing/daxing-workbench", StringComparison.OrdinalIgnoreCase);
-            if (repo.Length == 0 || repo == "ldaxing/win" || legacy) repo = DefaultRepo;
+            var repo = Update.PublicUpdates.Resolve(sec["repo"]?.GetValue<string>(), DefaultRepo);
             return new JsonObject
             {
                 ["auto_check"] = sec["auto_check"]?.GetValue<bool>() ?? true,
                 ["repo"] = repo,
-                ["token"] = legacy ? "" : sec["token"]?.GetValue<string>() ?? "",
+                ["token"] = repo == DefaultRepo ? "" : sec["token"]?.GetValue<string>() ?? "",
                 ["skipped_version"] = sec["skipped_version"]?.GetValue<string>() ?? "",
             };
         }
@@ -174,7 +172,7 @@ internal sealed class MacUpdateSettings
         => Process.Start(new ProcessStartInfo("open") { ArgumentList = { url }, UseShellExecute = false });
 
     /// <summary>
-    /// 环境信息。macOS 的 OCR 模型与浏览器驱动内置在 .app 里，
+    /// 环境信息。macOS 的浏览器驱动内置在 .app 里，
     /// 随主程序一起更新，所以这里永远报「无需单独更新」。
     /// </summary>
     public static JsonObject EnvInfo() => new()

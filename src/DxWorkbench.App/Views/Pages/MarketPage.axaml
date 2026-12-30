@@ -25,6 +25,10 @@
                   <TextBlock TextWrapping="Wrap" Text="{DynamicResource Loc.AskAnAgentToCreateA}"/>
                   <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Loc.TheZipIncludesSkillMdScripts}"/>
                   <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Loc.NoSkillSupportShareSkillMd}"/>
+                  <StackPanel Spacing="2">
+                    <CheckBox Content="{DynamicResource Loc.SkillIncludeLocalPaths}" IsChecked="{Binding IncludeLocalPaths, Mode=TwoWay}"/>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Loc.SkillPathsPrivacy}"/>
+                  </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="{DynamicResource Loc.DownloadZip}" Classes="primary" Tag="zip" Click="DownloadSkillClick"/>
                     <Button Content="{DynamicResource Loc.GetSkillMd}" Tag="md" Click="DownloadSkillClick"/>

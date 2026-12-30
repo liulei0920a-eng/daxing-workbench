@@ -95,7 +95,7 @@ public sealed class MacUpdateModule : IDxModule
             ["version"] = AppInfo.EnvVersion,
             ["tag"] = "env-" + AppInfo.EnvVersion,
             ["size"] = 0,
-            ["notes"] = "macOS 版环境（OCR 模型 / 浏览器驱动）已内置在 .app 中，随主程序一起更新，无需单独更新。",
+            ["notes"] = "macOS 浏览器驱动随工作台更新，识别组件请在数据目录单独配置。",
             ["has_token"] = false,
             ["message"] = "macOS 版环境随主程序内置，无需单独更新",
         });

@@ -14,9 +14,6 @@ public partial class AboutPageViewModel : PageViewModel
     [ObservableProperty] private string _describe = "";
     [ObservableProperty] private bool _frozen;
     [ObservableProperty] private string _installDir = "";
-    [ObservableProperty] private string _repo = "";
-    [ObservableProperty] private string _token = "";
-    [ObservableProperty] private bool _tokenSet;
     [ObservableProperty] private bool _autoCheck = true;
     [ObservableProperty] private string _skippedVersion = "";
     [ObservableProperty] private string _cacheText = "—";
@@ -150,11 +147,12 @@ public partial class AboutPageViewModel : PageViewModel
 
     private string _stagePath = "";
     private string _stagedVersion = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasUpdate))]
     private string _newVersion = "";
+    public bool HasUpdate => NewVersion.Length > 0;
     private Rpc? _updateRpc;
     private Action<string, System.Text.Json.JsonElement>? _updateSubscription;
 
-    public string TokenHint => TokenSet ? "已保存令牌（留空表示不修改）" : "已内置只读令牌，一般无需填写";
     public bool HasSkipped => SkippedVersion.Length > 0;
 
     /// <summary>空文本块在卡片里会留一行空白，用可见性把它收掉。</summary>
@@ -323,10 +321,6 @@ public partial class AboutPageViewModel : PageViewModel
         Frozen = res.Frozen ?? false;
         InstallDir = res.InstallDir ?? "";
         ReleaseUrl = res.ReleaseUrl ?? "";
-        Repo = res.Repo ?? "";
-        TokenSet = res.TokenSet ?? false;
-        Token = "";
-        OnPropertyChanged(nameof(TokenHint));
         AutoCheck = res.AutoCheck ?? true;
         SkippedVersion = res.SkippedVersion ?? "";
         CacheText = HumanSize(res.CacheBytes ?? 0);
@@ -388,23 +382,23 @@ public partial class AboutPageViewModel : PageViewModel
             Apply(await Rpc.UpdateInfoAsync(20000));
             if (!AutoCheck) return "";
             var res = await Rpc.RunJobAsync("update.check", new { force = false }, null, null, 60000);
+            if (NoRelease(res)) return "";
             if (Bool(res, "newer") && !Bool(res, "skipped"))
             {
-                _newVersion = Str(res, "version");
-                UpdateStatus = $"发现新版本 v{_newVersion}（当前 v{Str(res, "current")}）";
-                LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（发现 v{_newVersion}）";
+                NewVersion = Str(res, "version");
+                UpdateStatus = $"发现新版本 v{NewVersion}（当前 v{Str(res, "current")}）";
+                LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（发现 v{NewVersion}）";
                 OnPropertyChanged(nameof(CanInstall));
-                return _newVersion;
+                return NewVersion;
             }
-            _newVersion = "";
+            NewVersion = "";
             UpdateStatus = Str(res, "message", "已是最新版本");
             LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（已是最新版本）";
             return "";
         }
         catch (Exception e)
         {
-            UpdateStatus = "自动检查失败：" + e.Message;
-            LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（失败）";
+            CheckFailed(e);
             return "";
         }
     }
@@ -428,83 +422,46 @@ public partial class AboutPageViewModel : PageViewModel
     {
         var res = await Rpc.CallAsync("update.save", new
         {
-            repo = Repo.Trim(),
-            token = Token,
             auto_check = AutoCheck,
         }, 30000);
         Apply(RpcGenerated.Parse<UpdateInfoResponse>(res) ?? new());
         Status = "更新设置已保存";
     }, "正在保存…");
 
-    [RelayCommand]
-    private Task CheckAsync() => GuardAsync(async () =>
+    private bool NoRelease(System.Text.Json.JsonElement result)
     {
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        UpdateStatus = "正在检查更新…";
+        if (!Bool(result, "no_release")) return false;
+        NewVersion = "";
+        UpdateStatus = Str(result, "message", "暂无正式安装包，发布后可直接更新");
+        LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（暂无正式版）";
         ProgressText = "";
-        LastCheck = "上次检查：正在检查…";
-        SetUpdateProgress(0, true);
+        SetUpdateProgress(_stagePath.Length > 0 ? 100 : 0, false, _stagePath.Length > 0);
+        return true;
+    }
 
-        // 网络慢的时候得让用户看见「还在动」，否则一秒都没变化的界面就像死掉了
-        var ticker = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        ticker.Tick += (_, _) =>
-        {
-            var s = (int)sw.Elapsed.TotalSeconds;
-            if (s >= 3) UpdateStatus = $"正在检查更新…（已等待 {s} 秒）";
-        };
-        ticker.Start();
-        try
-        {
-            var res = await RunUpdateCheckJobAsync(true,
-                p => Ui.OnUi(() =>
-                {
-                    if (!string.IsNullOrEmpty(p.Text)) ProgressText = p.Text;
-                }), 90000);
-
-            // 弹窗期间事件循环还在跑，计时器必须停掉，否则它会把结果文字又刷回
-            // 「正在检查更新…（已等待 N 秒）」
-            ticker.Stop();
-            var elapsed = sw.Elapsed.TotalSeconds;
-            if (Bool(res, "newer"))
-            {
-                _newVersion = Str(res, "version");
-                UpdateStatus = $"发现新版本 v{_newVersion}（当前 v{Str(res, "current")}）";
-                LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（发现 v{_newVersion}）";
-                var notes = Str(res, "notes");
-                var size = HumanSize(Dbl(res, "size"));
-                ProgressText = size;
-                if (_stagePath.Length == 0) SetUpdateProgress(0, false, false);
-                await Ui.UpdateAvailableAsync(_newVersion, Str(res, "current"), size,
-                    notes.Length > 4000 ? notes[..4000] + "…" : notes);
-            }
-            else
-            {
-                _newVersion = "";
-                var ver = Str(res, "version", Version.TrimStart('v', 'V'));
-                var msg = Str(res, "message", $"已是最新版本 v{ver}");
-                UpdateStatus = msg;
-                ProgressText = $"检查用时 {elapsed:0.0} 秒";
-                LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（已是最新版本）";
-                if (_stagePath.Length == 0) SetUpdateProgress(0, false, false);
-                // 没有新版本时以前什么都不弹，用户以为按钮没反应——这里必须给个明确回复
-                await Ui.InfoAsync("检查更新", $"{msg}。\n检查用时 {elapsed:0.0} 秒。");
-            }
-        }
-        finally
-        {
-            ticker.Stop();
-            if (UpdateStatus.StartsWith("正在检查更新")) UpdateStatus = "检查未完成，请重试";
-            if (UpdateProgressIndeterminate) SetUpdateProgress(_stagePath.Length > 0 ? 100 : 0, false, _stagePath.Length > 0);
-        }
-    }, "正在检查更新…");
-
-    /// <summary>一键更新：检查 → 下载并校验 → 安装并重启；任何一步失败即停，已完成的步骤状态保留。</summary>
-    [RelayCommand]
-    private Task OneClickUpdateAsync() => GuardAsync(async () =>
+    private void CheckFailed(Exception e)
     {
-        // 1/3 检查更新（强制执行，不受「跳过此版本」影响）
+        NewVersion = "";
+        var message = e.Message;
+        foreach (var prefix in new[] { "UpdateMacError: ", "UpdateException: " })
+            if (message.StartsWith(prefix, StringComparison.Ordinal)) message = message[prefix.Length..];
+        UpdateStatus = "检查失败：" + message;
+        LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（失败）";
+        ProgressText = "";
+        SetUpdateProgress(_stagePath.Length > 0 ? 100 : 0, false, _stagePath.Length > 0);
+    }
+
+    [RelayCommand]
+    private Task CheckAsync() => GuardAsync(() => CheckForUpdateAsync(false), "正在检查更新…");
+
+    [RelayCommand]
+    private Task OneClickUpdateAsync() => GuardAsync(() => CheckForUpdateAsync(true), "正在一键更新…");
+
+    private async Task CheckForUpdateAsync(bool install)
+    {
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        UpdateStatus = "一键更新 1/3：正在检查更新…";
+        var checking = install ? "一键更新 1/3：正在检查更新…" : "正在检查更新…";
+        UpdateStatus = checking;
         ProgressText = "";
         LastCheck = "上次检查：正在检查…";
         SetUpdateProgress(0, true);
@@ -512,57 +469,54 @@ public partial class AboutPageViewModel : PageViewModel
         ticker.Tick += (_, _) =>
         {
             var s = (int)sw.Elapsed.TotalSeconds;
-            if (s >= 3 && UpdateStatus.StartsWith("一键更新 1/3")) UpdateStatus = $"一键更新 1/3：正在检查更新…（已等待 {s} 秒）";
+            if (s >= 3) UpdateStatus = $"{checking}（已等待 {s} 秒）";
         };
         ticker.Start();
         System.Text.Json.JsonElement check;
         try
         {
-            check = await RunUpdateCheckJobAsync(true,
-                p => Ui.OnUi(() =>
-                {
-                    if (!string.IsNullOrEmpty(p.Text)) ProgressText = p.Text;
-                }), 90000);
+            check = await RunUpdateCheckJobAsync(true, null, 90000);
         }
         catch (Exception e)
         {
-            UpdateStatus = "检查失败：" + e.Message;
-            SetUpdateProgress(_stagePath.Length > 0 ? 100 : 0, false, _stagePath.Length > 0);
-            throw;
+            CheckFailed(e);
+            return;
         }
-        finally
-        {
-            ticker.Stop();
-        }
-        var elapsed = sw.Elapsed.TotalSeconds;
+        finally { ticker.Stop(); }
+
+        if (NoRelease(check)) return;
         if (!Bool(check, "newer"))
         {
-            _newVersion = "";
-            var ver = Str(check, "version", Version.TrimStart('v', 'V'));
-            var msg = Str(check, "message", $"已是最新版本 v{ver}");
-            UpdateStatus = msg;
-            ProgressText = $"检查用时 {elapsed:0.0} 秒";
+            NewVersion = "";
+            UpdateStatus = Str(check, "message", $"已是最新版本 {Version}");
+            ProgressText = $"检查用时 {sw.Elapsed.TotalSeconds:0.0} 秒";
             LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（已是最新版本）";
             SetUpdateProgress(_stagePath.Length > 0 ? 100 : 0, false, _stagePath.Length > 0);
-            await Ui.InfoAsync("一键更新", $"{msg}。\n检查用时 {elapsed:0.0} 秒，无需下载或安装。");
             return;
         }
 
-        _newVersion = Str(check, "version");
+        NewVersion = Str(check, "version");
         var current = Str(check, "current");
-        UpdateStatus = $"发现新版本 v{_newVersion}（当前 v{current}）";
-        LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（发现 v{_newVersion}）";
+        UpdateStatus = $"发现新版本 v{NewVersion}（当前 v{current}）";
+        LastCheck = $"上次检查：{DateTime.Now:HH:mm:ss}（发现 v{NewVersion}）";
         ProgressText = HumanSize(Dbl(check, "size"));
-        OnPropertyChanged(nameof(CanInstall));
+        if (!install)
+        {
+            SetUpdateProgress(_stagePath.Length > 0 ? 100 : 0, false, _stagePath.Length > 0);
+            var notes = Str(check, "notes");
+            await Ui.UpdateAvailableAsync(NewVersion, current, ProgressText,
+                notes.Length > 4000 ? notes[..4000] + "…" : notes);
+            return;
+        }
 
         // 2/3 下载并校验；如果本地已经缓存了同版本更新包就跳过下载
-        if (_stagePath.Length == 0 || _stagedVersion != _newVersion)
+        if (_stagePath.Length == 0 || _stagedVersion != NewVersion)
         {
             _stagePath = "";
             _stagedVersion = "";
             OnPropertyChanged(nameof(CanInstall));
             StagedText = "";
-            UpdateStatus = $"一键更新 2/3：正在下载 v{_newVersion}…";
+            UpdateStatus = $"一键更新 2/3：正在下载 v{NewVersion}…";
             ProgressText = "正在连接下载源…";
             SetUpdateProgress(0, true);
             try
@@ -593,7 +547,7 @@ public partial class AboutPageViewModel : PageViewModel
         }
 
         // 3/3 安装并重启（一键流程不再弹确认框）
-        UpdateStatus = $"一键更新 3/3：正在安装 v{_newVersion} 并重启…";
+        UpdateStatus = $"一键更新 3/3：正在安装 v{NewVersion} 并重启…";
         ProgressText = "正在准备安装，替换期间会显示安装状态栏…";
         SetUpdateProgress(0, true);
         try
@@ -608,12 +562,12 @@ public partial class AboutPageViewModel : PageViewModel
             SetUpdateProgress(100, false);
             throw;
         }
-    }, "正在一键更新…");
+    }
 
     [RelayCommand]
     private Task DownloadAsync() => GuardAsync(async () =>
     {
-        if (_newVersion.Length == 0)
+        if (NewVersion.Length == 0)
         {
             await Ui.InfoAsync("提示", "先点「检查更新」，确认有新版本再下载");
             return;
@@ -680,14 +634,14 @@ public partial class AboutPageViewModel : PageViewModel
     [RelayCommand]
     private Task SkipAsync() => GuardAsync(async () =>
     {
-        if (_newVersion.Length == 0)
+        if (NewVersion.Length == 0)
         {
             await Ui.InfoAsync("提示", "先检查更新，确认要跳过哪个版本");
             return;
         }
-        await Rpc.CallAsync("update.skip", new { version = _newVersion }, 20000);
-        SkippedVersion = _newVersion;
-        UpdateStatus = $"已跳过 v{_newVersion}";
+        await Rpc.CallAsync("update.skip", new { version = NewVersion }, 20000);
+        SkippedVersion = NewVersion;
+        UpdateStatus = $"已跳过 v{NewVersion}";
     }, "正在处理…");
 
     [RelayCommand]
@@ -704,13 +658,6 @@ public partial class AboutPageViewModel : PageViewModel
     private async Task OpenReleaseAsync()
     {
         try { await Rpc.CallAsync("update.openRelease", null, 15000); }
-        catch (Exception e) { await Ui.InfoAsync("打开失败", e.Message); }
-    }
-
-    [RelayCommand]
-    private async Task OpenTokenPageAsync()
-    {
-        try { await Rpc.CallAsync("update.openTokenPage", null, 15000); }
         catch (Exception e) { await Ui.InfoAsync("打开失败", e.Message); }
     }
 

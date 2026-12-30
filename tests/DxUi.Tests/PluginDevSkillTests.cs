@@ -150,6 +150,56 @@ public class PluginDevSkillTests
         finally { dir.Delete(true); }
     }
 
+    [Fact]
+    public async Task LocalDownloadUsesActivePathsAndHashesThePersonalizedDocument()
+    {
+        var dir = Directory.CreateTempSubdirectory("dx-local-skill-");
+        var oldData = Environment.GetEnvironmentVariable("DXB_DATA_DIR");
+        var oldCore = Environment.GetEnvironmentVariable("DXB_BACKEND");
+        try
+        {
+            var data = Path.Combine(dir.FullName, "迁移 目录");
+            var core = Path.Combine(dir.FullName, "test core");
+            await File.WriteAllTextAsync(core, "");
+            Environment.SetEnvironmentVariable("DXB_DATA_DIR", data);
+            Environment.SetEnvironmentVariable("DXB_BACKEND", core);
+            var md = Path.Combine(dir.FullName, PluginDevSkill.Document);
+            var zip = Path.Combine(dir.FullName, PluginDevSkill.Archive);
+            await PluginDevSkill.SaveAsync(md, false, true);
+            await PluginDevSkill.SaveAsync(zip, true, true);
+            using var archive = ZipFile.OpenRead(zip);
+            string Read(string name)
+            {
+                using var reader = new StreamReader(archive.GetEntry(name)!.Open());
+                return reader.ReadToEnd();
+            }
+            var doc = await File.ReadAllTextAsync(md);
+            Assert.Equal(doc, Read(PluginDevSkill.Document));
+            Assert.StartsWith("---\nname: daxing-plugin-dev\n", doc.ReplaceLineEndings("\n"));
+            var json = Read(PluginDevSkill.LocalEntry);
+            Assert.Contains(json, doc);
+            var info = JsonSerializer.Deserialize<JsonElement>(json);
+            Assert.Equal(core, info.GetProperty("coreExecutable").GetString());
+            Assert.Equal(Path.Combine(data, "plugins"), info.GetProperty("nativePluginsDir").GetString());
+            Assert.Equal(Path.Combine(data, "extensions", "personal"), info.GetProperty("personalPluginsDir").GetString());
+            Assert.False(Directory.Exists(data));
+            var hashes = JsonSerializer.Deserialize<JsonElement>(Read(PluginDevSkill.ManifestEntry)).GetProperty("files");
+            foreach (var entry in new[] { PluginDevSkill.LocalEntry, PluginDevSkill.Document })
+            {
+                using var stream = archive.GetEntry(entry)!.Open();
+                Assert.Equal(hashes.GetProperty(entry).GetString(), Convert.ToHexStringLower(SHA256.HashData(stream)));
+            }
+            await PluginDevSkill.SaveAsync(md, false);
+            Assert.DoesNotContain(dir.FullName, await File.ReadAllTextAsync(md));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("DXB_DATA_DIR", oldData);
+            Environment.SetEnvironmentVariable("DXB_BACKEND", oldCore);
+            dir.Delete(true);
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData("profit",false)]
     [InlineData("stock",true)]
@@ -327,6 +377,10 @@ public class PluginDevSkillTests
             Dispatcher.UIThread.RunJobs();
             var flyout = Assert.IsType<Flyout>(button.Flyout);
             Assert.True(flyout.IsOpen);
+            var toggle = Assert.Single(((Control)flyout.Content!).GetVisualDescendants().OfType<CheckBox>());
+            Assert.True(toggle.IsChecked);
+            toggle.IsChecked = false;
+            Assert.False(model.IncludeLocalPaths);
             flyout.Hide();
         }
         finally { window.Close(); }

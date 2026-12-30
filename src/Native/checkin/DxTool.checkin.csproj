@@ -12,8 +12,6 @@
     <InternalsVisibleTo Include="DxCore.Tests" />
     <Compile Include="../../DxCore/Checkin/*.cs" Exclude="../../DxCore/Checkin/JsonHelp.cs;../../DxCore/Checkin/Scheduler.cs" />
     <Compile Include="../../DxCore/SelfTest.cs" />
-    <EmbeddedResource Include="../../DxCore/models/charset_old.json" LogicalName="DxCore.models.charset_old.json"
-                      Condition="Exists('$(MSBuildThisFileDirectory)../../DxCore/models/charset_old.json')" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
   </ItemGroup>
 </Project>

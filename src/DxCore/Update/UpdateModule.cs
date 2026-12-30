@@ -134,7 +134,8 @@ public sealed class UpdateModule : IDxModule
     {
         lock (Store.SyncRoot)
         {
-            var cfg = _pkg.UpdateCfg();
+            var full = Store.LoadConfig();
+            var cfg = full["update"] as JsonObject ?? new JsonObject();
             if (req.Repo is not null) cfg["repo"] = req.Repo.Trim();
             if (req.Token is not null)
             {
@@ -144,7 +145,6 @@ public sealed class UpdateModule : IDxModule
             }
             if (req.AutoCheck is not null) cfg["auto_check"] = req.AutoCheck.Value;
 
-            var full = Store.LoadConfig();
             full["update"] = cfg;
             Store.SaveConfig(full);
             Store.Log("更新设置已保存（来自 Avalonia 界面）");
@@ -157,9 +157,9 @@ public sealed class UpdateModule : IDxModule
         lock (Store.SyncRoot)
         {
             var version = (req.Version ?? "").Trim();
-            var cfg = _pkg.UpdateCfg();
-            cfg["skipped_version"] = version;
             var full = Store.LoadConfig();
+            var cfg = full["update"] as JsonObject ?? new JsonObject();
+            cfg["skipped_version"] = version;
             full["update"] = cfg;
             Store.SaveConfig(full);
             return new JsonObject { ["ok"] = true, ["skipped"] = version };
@@ -206,27 +206,12 @@ public sealed class UpdateModule : IDxModule
         {
             job.Check();
             job.Status("正在连接更新源…");
-            JsonObject? info;
-            try
-            {
-                info = _pkg.Check(force);
-            }
-            catch (UpdateException e)
-            {
-                // 把「为什么连不上」直接写在错误里，用户不必去翻日志
-                var hint = e.Kind switch
-                {
-                    "auth" => "（私有仓库需要在「访问令牌」里填 Gitee 私人令牌（勾 projects），"
-                              + "或把仓库设为公开后留空。）",
-                    "network" => "（检查网络 / 代理后重试。）",
-                    _ => "",
-                };
-                throw new UpdateException(e.Message + hint, e.Kind, e.Detail);
-            }
+            _cacheInfo = null;
+            var info = _pkg.Check(force);
+            if (info?["no_release"]?.GetValue<bool>() == true) return info;
 
             if (info is null)
             {
-                _cacheInfo = null;
                 return new JsonObject
                 {
                     ["newer"] = false,

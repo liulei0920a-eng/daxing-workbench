@@ -26,7 +26,13 @@ python3 tools/dev.py run
 
 首次构建需要联网还原依赖。开发配置和缓存在 `.work` 下，与正式版隔离。启动后在右下角版本号旁点 **English**，再次点 **简体中文** 切回。语言偏好保存在当前数据目录。部分运行日志、后端错误和第三方内容保留原文。
 
-本次开放的是源码。安装包单独在 [Releases](https://github.com/liulei0920a-eng/daxing-workbench/releases) 发布。公开快照不含 OCR 模型和字符集，依赖它们的识别功能不可用。完整打包前请阅读[快照与资产说明](docs/公开快照说明.md)。
+**v2.4.18 首次升级**　发布签名密钥已更换。旧版用户请从下方发行页手动安装一次，以后可继续在线更新。「提交发布 → 开源仓库」可查看 GitHub 与 Gitee 源码。
+
+公开版不含可选 OCR 文件。如有合法授权，将匹配的 common_old.onnx 与 charset_old.json 放入「每日打卡」提示的数据目录下的 models 文件夹，再重启工作台。无需此功能可跳过。
+
+在「设置与更新 → 关于与更新」点击「一键更新」，无需填写仓库地址或访问令牌。macOS 使用 [GitHub 发行版](https://github.com/liulei0920a-eng/daxing-workbench/releases)，Windows 使用 [Gitee 发行版](https://gitee.com/ldaxing/daxing-workbench/releases)。发布者上传对应平台的安装包或更新包及签名清单后，客户端才可更新。仅提交源码不会触发更新。
+
+公开版不附带 OCR 模型和字符集。需要识别功能时，请自行配置有权使用的文件，参见[快照与资产说明](docs/公开快照说明.md)。
 
 ## 开发第一个插件
 

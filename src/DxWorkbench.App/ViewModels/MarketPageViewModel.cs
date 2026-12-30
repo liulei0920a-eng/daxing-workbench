@@ -73,6 +73,7 @@ public partial class MarketPageViewModel : PageViewModel
     [ObservableProperty] private string _notice="";
     [ObservableProperty] private string _summary="";
     [ObservableProperty] private bool _recovery;
+    [ObservableProperty] private bool _includeLocalPaths = true;
     private const string PublicFeed="https://raw.githubusercontent.com/liulei0920a-eng/workbench-market/gh-pages/catalog-v2.json";
     [ObservableProperty] private string _feedUrl=Environment.GetEnvironmentVariable("DXB_MARKET_URL")??PublicFeed;
     [ObservableProperty] private string[] _categories=["全部分类"];
@@ -129,7 +130,7 @@ public partial class MarketPageViewModel : PageViewModel
                 zip ? PluginDevSkill.Archive : PluginDevSkill.Document,
                 zip ? ("Skill 压缩包", new[] { "*.zip" }) : ("Markdown 文档", new[] { "*.md" }));
             if (path is null) return;
-            await PluginDevSkill.SaveAsync(path, zip);
+            await PluginDevSkill.SaveAsync(path, zip, IncludeLocalPaths);
             Status = $"插件开发 Skill 已保存到 {path}";
         }
         catch (Exception e) { await ReportAsync(e); }

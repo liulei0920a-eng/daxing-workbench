@@ -40,25 +40,14 @@ public static class Captcha
     private static readonly object Gate = new();
 
     // ------------------------------------------------------------ 模型与字符集
-    /// <summary>模型路径：环境变量优先，其次程序目录 / 安装目录下的 models。</summary>
+    /// <summary>用户自备模型，优先使用环境变量，再查找数据目录下的 models。</summary>
     public static string? ModelPath()
     {
         var env = Environment.GetEnvironmentVariable("DXB_OCR_MODEL");
         if (!string.IsNullOrWhiteSpace(env) && File.Exists(env)) return env;
 
-        var candidates = new List<string>
-        {
-            Path.Combine(AppContext.BaseDirectory, "models", ModelFileName),
-            // 过渡包复用环境包里的 ddddocr 模型，不往代码包里再塞一份 13.6MB
-            Path.Combine(AppContext.BaseDirectory, "_internal", "ddddocr", ModelFileName),
-            Path.Combine(Store.AppDir(), "models", ModelFileName),
-            Path.Combine(Store.AppDir(), "_internal", "ddddocr", ModelFileName),
-        };
-        var installed = Environment.GetEnvironmentVariable("DXB_INSTALL_DIR");
-        if (!string.IsNullOrWhiteSpace(installed))
-            candidates.Add(Path.Combine(installed, "models", ModelFileName));
-
-        return candidates.FirstOrDefault(File.Exists);
+        var local = Path.Combine(Store.AppDir(), "models", ModelFileName);
+        return File.Exists(local) ? local : null;
     }
 
     public static string[] Charset()
@@ -66,13 +55,10 @@ public static class Captcha
         lock (Gate)
         {
             if (_charset is not null) return _charset;
-            var asm = typeof(Captcha).Assembly;
-            var name = asm.GetManifestResourceNames()
-                .FirstOrDefault(n => n.EndsWith("charset_old.json", StringComparison.OrdinalIgnoreCase));
-            if (name is null) throw new OcrUnavailable("字符集资源缺失（charset_old.json）");
-            using var s = asm.GetManifestResourceStream(name)!;
-            using var sr = new StreamReader(s, Encoding.UTF8);
-            var list = JsonSerializer.Deserialize<List<string>>(sr.ReadToEnd());
+            var model = ModelPath() ?? throw new OcrUnavailable("缺少 common_old.onnx");
+            var path = Path.Combine(Path.GetDirectoryName(model) ?? "", "charset_old.json");
+            if (!File.Exists(path)) throw new OcrUnavailable("字符集资源缺失（charset_old.json）");
+            var list = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(path, Encoding.UTF8));
             if (list is null || list.Count == 0) throw new OcrUnavailable("字符集为空");
             return _charset = list.ToArray();
         }
@@ -106,7 +92,7 @@ public static class Captcha
     /// <summary>供启动自检 / 页面提示用：OCR 组件可用返回 true。</summary>
     public static bool Available()
     {
-        try { Session(); Charset(); return true; }
+        try { Charset(); Session(); return true; }
         catch (OcrUnavailable) { return false; }
         catch (Exception) { return false; }
     }

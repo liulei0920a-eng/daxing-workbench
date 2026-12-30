@@ -14,21 +14,16 @@ namespace DxCore.Update;
 /// </summary>
 internal sealed class PackageService
 {
-    public const string DefaultRepo = "ldaxing/win";
+    public const string DefaultRepo = PublicUpdates.Windows;
     public const string EnvRepo = "ldaxing/huanjing";
     public const string EnvInfoFile = "env_info.json";
     public const string FrontendExe = "DxWorkbench.exe";
     public const string CoreExe = "DxCore.exe";
 
-    /// <summary>
-    /// 环境层必须带的运行时依赖（1.9.18 起 Python 内核下线，环境层只剩这两件）。
-    /// 模型有两个合法位置：新包在 _internal\ddddocr\，老安装也在那儿，
-    /// 所以只需要认这一个；node 驱动同理。
-    /// </summary>
+    /// <summary>公开版不强制安装可选识别资源。</summary>
     public static readonly string[] RequiredEnvFiles =
     {
         Path.Combine("_internal", "playwright", "driver", "node.exe"),
-        Path.Combine("_internal", "ddddocr", "common_old.onnx"),
     };
 
     /// <summary>缺哪些环境层文件（相对路径）。</summary>
@@ -149,11 +144,12 @@ internal sealed class PackageService
         try { cfg = _config.Load(); }
         catch (Exception) { cfg = new JsonObject(); }
         var uc = cfg["update"] as JsonObject;
+        var repo = PublicUpdates.Resolve(Str(uc?["repo"]), DefaultRepo);
         return new JsonObject
         {
             ["auto_check"] = GiteeApi.Bool(uc?["auto_check"], true),
-            ["repo"] = Str(uc?["repo"]),
-            ["token"] = Str(uc?["token"]),
+            ["repo"] = repo,
+            ["token"] = repo == DefaultRepo ? "" : Str(uc?["token"]),
             ["skipped_version"] = Str(uc?["skipped_version"]),
         };
     }
@@ -179,35 +175,16 @@ internal sealed class PackageService
 
     private static string Str(JsonNode? node) => GiteeApi.Str(node);
 
-    /// <summary>
-    /// 上一次真正可用的令牌。公开仓库匿名访问成功时为空串；
-    /// 检查阶段用了用户令牌，紧接着的下载继续复用同一令牌，避免重复读配置。
-    /// </summary>
-    private string _effectiveToken = "";
-
-    // ---------------------------------------------------------------- 检查
-    public JsonObject FetchLatest(string? repo = null, string? token = null)
+    // The public channel never inherits credentials from an old private repository.
+    private static JsonObject? FetchLatest(JsonObject uc)
     {
-        var uc = UpdateCfg();
-        var name = (repo ?? Str(uc["repo"]) ?? "").Trim().Trim('/');
-        if (name.Length == 0) name = DefaultRepo;
-        var tok = token ?? Token(uc);
-        if (name.Count(c => c == '/') != 1)
-            throw new UpdateException($"更新源格式应为「用户名/仓库名」，当前是「{name}」。", "format");
-
-        var url = $"{GiteeApi.Root}/{name}/releases/latest";
-        JsonObject data;
-        try
-        {
-            data = GiteeApi.GetObject(url, tok);
-        }
-        catch (UpdateException e) when (e.Kind == "auth" && tok.Length == 0)
-        {
-            throw new UpdateException(
-                "当前更新源需要访问权限，但本机还没有配置访问令牌。请在「设置与更新 → 关于与更新」下方填写只读令牌，或到官方发行版页面手动下载新版。",
-                "auth", e.Detail);
-        }
-        _effectiveToken = tok;
+        var name = Str(uc["repo"]);
+        var tok = Token(uc);
+        if (!Regex.IsMatch(name, @"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"))
+            throw new UpdateException("更新源格式应为「用户名/仓库名」。", "format");
+        var data = name == DefaultRepo ? GiteeApi.LatestPublic()
+            : GiteeApi.GetObject($"{GiteeApi.Root}/{name}/releases/latest", tok);
+        if (data == null) return null;
         var tag = Str(data["tag_name"]);
         if (tag.Length == 0)
             throw new UpdateException("更新源没有可用的发行版（还没发过版本）。", "format");
@@ -245,7 +222,8 @@ internal sealed class PackageService
     public JsonObject? Check(bool force)
     {
         var uc = UpdateCfg();
-        var info = FetchLatest(token: null);
+        var info = FetchLatest(uc);
+        if (info == null) return PublicUpdates.Empty(DefaultRepo);
         var current = AppInfo.AppVersion;
         info["current"] = current;
         var version = Str(info["version"]);
@@ -255,6 +233,8 @@ internal sealed class PackageService
         info["skipped"] = !force && Str(uc["skipped_version"]) == version;
 
         var parts = PickAssets(info);
+        if (parts.Count == 0)
+            throw new UpdateException("该版本尚未提供 Windows 更新包，请稍后重试。", "format");
         // Gitee 的 releases/latest 不带附件体积，顺手补一下，确认框才能显示「约 xxx MB」
         if (parts.Any(p => GiteeApi.Long(p["size"]) == 0))
         {
@@ -404,7 +384,7 @@ internal sealed class PackageService
                                  Func<bool>? cancel)
     {
         var uc = UpdateCfg();
-        var token = _effectiveToken.Length > 0 ? _effectiveToken : Token(uc);
+        var token = Str(info["repo"]) == Str(uc["repo"]) ? Token(uc) : "";
         var parts = PickAssets(info);
         if (parts.Count == 0)
             throw new UpdateException("该发行版没有安装包附件（DailyCheckin-*.zip）。", "format");
@@ -574,13 +554,11 @@ internal sealed class PackageService
         var hasEnv = Directory.Exists(Path.Combine(baseDir, "_internal"));
         if (hasEnv)
         {
-            // 完整包：验证码依赖必须随包下发。以前源码版漏装 ddddocr，
-            // 登录时验证码一直刷新，用户完全看不出原因，所以宁可拦在安装前。
             var missing = MissingEnv(baseDir);
             if (missing.Count > 0)
                 throw new UpdateException(
                     "这个安装包缺少运行时依赖（" + string.Join("、", missing) + "），"
-                    + "装上去浏览器和验证码都用不了，已阻止安装。请重新下载完整分卷。", "format");
+                    + "浏览器驱动不可用，已阻止安装。请重新下载完整分卷。", "format");
         }
         // 代码包（只有几个文件、无 _internal）是正常结构：环境由 EnsureEnv 负责，
         // 这里不能按「文件数太少」判它不完整。

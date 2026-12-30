@@ -56,7 +56,7 @@ internal sealed class PublishService
             ["ok"] = true,
             ["version"] = ver,
             ["channel"] = "gitee",
-            ["url"] = "https://gitee.com/ldaxing/win/releases",
+            ["url"] = "https://gitee.com/ldaxing/daxing-workbench/releases",
             ["message"] = "已上传到 Gitee 发行版",
         };
     }

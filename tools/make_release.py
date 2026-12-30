@@ -9,7 +9,7 @@
     DailyCheckin-<版本>-code.zip                 代码层，约 7MB，每次更新只下它
     DailyCheckin-<版本>-partNofM.zip             完整包（--full 才有），给老更新器
 
-环境层（.NET 运行时 + node 驱动 + 验证码模型，约 195MB）不在这里打，用 tools/make_env.py 打到
+环境层（.NET 运行时 + node 驱动，约 195MB）不在这里打，用 tools/make_env.py 打到
 ldaxing/huanjing。分层规则见 tools/layers.py。
 """
 import argparse
@@ -58,6 +58,8 @@ def prepare_pkg() -> None:
         shutil.rmtree(PKG.parent)
     PKG.mkdir(parents=True)
     shutil.copytree(SRC_DIST, PKG, dirs_exist_ok=True)
+    for name in ("environment-manifest.json", "prepare_environment.ps1"):
+        shutil.copy2(ROOT / "release" / "setup" / name, PKG / name)
     for name in ("get_env.ps1",):
         src = ROOT / "release" / name
         if src.exists():
@@ -144,6 +146,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--full", action="store_true",
                     help="额外打完整分卷包（给 1.7.0 之前的老更新器过渡用）")
+    ap.add_argument("--defer-signing", action="store_true", help="将签名留给独立签名机，上传前仍必须验签")
     args = ap.parse_args()
 
     print(f"=== 打包 v{VERSION} ===")
@@ -164,9 +167,10 @@ def main():
     for name, sz, cnt in made:
         print(f"  {name.name}: {sz/1024/1024:.1f}MB, {cnt} 个文件")
     # 代码包生成后先写一份签名清单；若随后打 Setup.exe，make_installer 会重写清单绑定全部资产。
-    import release_sign
-    manifest = release_sign.record_asset_manifest(OUT, "windows", "win-x64", VERSION, version.APP_BUILD)
-    print(f"签名校验清单：{manifest.name}")
+    if not args.defer_signing:
+        import release_sign
+        manifest = release_sign.record_asset_manifest(OUT, "windows", "win-x64", VERSION, version.APP_BUILD)
+        print(f"签名校验清单：{manifest.name}")
 
     if not args.full:
         print("未指定 --full，不打完整分卷（老版本更新器用不到）")

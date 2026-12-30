@@ -37,7 +37,7 @@ internal static class Program
                     throw new ArgumentException("缺少导出路径，用法：DxWorkbench --export-plugin-dev-skill <目标.zip>");
                 var fullPath = Path.GetFullPath(exportPath);
                 Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-                PluginDevSkill.SaveAsync(fullPath, true).GetAwaiter().GetResult();
+                PluginDevSkill.SaveAsync(fullPath, true, args.Contains("--include-local-paths")).GetAwaiter().GetResult();
                 Console.WriteLine("exported: " + fullPath);
                 return;
             }
