@@ -177,7 +177,7 @@ public class PluginDevSkillTests
             Assert.Equal(doc, Read(PluginDevSkill.Document));
             Assert.StartsWith("---\nname: daxing-plugin-dev\n", doc.ReplaceLineEndings("\n"));
             var json = Read(PluginDevSkill.LocalEntry);
-            Assert.Contains(json, doc);
+            Assert.Contains(json.ReplaceLineEndings("\n"), doc.ReplaceLineEndings("\n"));
             var info = JsonSerializer.Deserialize<JsonElement>(json);
             Assert.Equal(core, info.GetProperty("coreExecutable").GetString());
             Assert.Equal(Path.Combine(data, "plugins"), info.GetProperty("nativePluginsDir").GetString());
