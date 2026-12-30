@@ -1388,9 +1388,11 @@ public class UiTests
     }
 
     [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void GalleryFolderToolbarCompactInHeaderAndFitsOneRow(bool dark)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void GalleryFolderToolbarCompactInHeaderAndFitsOneRow(bool dark, bool english)
     {
         Theme(dark);
         var vm = new MainWindowViewModel();
@@ -1411,6 +1413,14 @@ public class UiTests
             window.Show();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
+            if (english)
+            {
+                var switcher = window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "LanguageSwitch");
+                Assert.Equal("English", switcher.Content);
+                switcher.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal("简体中文", switcher.Content);
+            }
             gallery.ActiveWorkspace = workspace;
             gallery.SelectedRoot = root;
             Dispatcher.UIThread.RunJobs();
@@ -1423,10 +1433,10 @@ public class UiTests
                 .Where(button => button.IsEffectivelyVisible && button.Bounds.Width > 0).ToList();
             Assert.Equal(8, buttons.Count);
             var title = window.GetVisualDescendants().OfType<TextBlock>()
-                .Single(text => text.Text == "产品图管理" && text.Classes.Contains("h1"));
+                .Single(text => text.Text == (english ? "Product gallery" : "产品图管理") && text.Classes.Contains("h1"));
             var pageRefresh = window.GetVisualDescendants().OfType<Button>()
                 .Single(button => ReferenceEquals(button.Command, vm.ReloadPageCommand));
-            var label = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "管理文件夹");
+            var label = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == (english ? "Manage folders" : "管理文件夹"));
             Assert.Contains(actions.GetVisualDescendants(), text => ReferenceEquals(text, label));
 
             foreach (var width in new[] { 1080, 1280 })
@@ -1452,11 +1462,16 @@ public class UiTests
                 }
                 var browseGrid = window.GetVisualDescendants().OfType<Grid>().Single(grid => grid.Name == "BrowseGrid");
                 var browseTop = browseGrid.TranslatePoint(default, window)!.Value.Y;
-                Save(window, $"gallery-header-toolbar-{width}-{(dark ? "dark" : "light")}");
+                Save(window, $"gallery-header-toolbar-{(english ? "en" : "zh")}-{width}-{(dark ? "dark" : "light")}");
                 Assert.True(browseTop <= 205, $"Workspace did not move up enough: {browseTop}, actionsHeight={actions.Bounds.Height}");
             }
         }
-        finally { window.Close(); vm.Shutdown(); }
+        finally
+        {
+            if (UiLanguage.Instance.English) UiLanguage.Instance.Toggle();
+            window.Close();
+            vm.Shutdown();
+        }
     }
 
     [AvaloniaTheory]

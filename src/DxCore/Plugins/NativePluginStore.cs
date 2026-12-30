@@ -324,14 +324,16 @@ internal static class NativePluginStore
         if(!string.Equals(inspected.Digest,digest,StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("插件包已变化，请重新检查并确认");
         var root=PluginLoader.PluginsDir();
-        var temp=Path.Combine(Path.GetTempPath(),"dx-native-"+Guid.NewGuid().ToString("N"));
+        // Directory.Move requires a single volume. The system temp directory may be on C:
+        // while the selected plugin directory is on D:. Never load staging or rollback files.
+        var temp=Path.Combine(root,".install-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
         try
         {
             foreach(var (name,bytes) in files)
                 File.WriteAllBytes(Path.Combine(temp,name),bytes);
             var targetDir=Path.Combine(root,inspected.Name);
-            var backup=targetDir+"."+Guid.NewGuid().ToString("N")+".bak";
+            var backup=temp+".bak";
             if(Directory.Exists(targetDir)) Directory.Move(targetDir,backup);
             try
             {

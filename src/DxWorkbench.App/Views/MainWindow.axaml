@@ -66,7 +66,19 @@
     <Grid Grid.Row="1" x:Name="Workspace" RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">
       <views:ToolShelf x:Name="PluginShelf" Grid.RowSpan="2" IsVisible="{Binding ShowShelf}"/>
       <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Margin="24,16,24,10">
-        <StackPanel Spacing="5" MaxWidth="320">
+        <StackPanel Classes.gallery-header="{Binding IsGalleryPage}">
+          <StackPanel.Styles>
+            <Style Selector="StackPanel">
+              <Setter Property="Spacing" Value="5"/>
+            </Style>
+            <Style Selector="StackPanel.gallery-header > TextBlock.sub">
+              <Setter Property="LineHeight" Value="15"/>
+            </Style>
+            <Style Selector="StackPanel.gallery-header">
+              <Setter Property="MaxWidth" Value="230"/>
+              <Setter Property="Spacing" Value="2"/>
+            </Style>
+          </StackPanel.Styles>
           <StackPanel Orientation="Horizontal" Spacing="10">
             <Border Width="4" Height="22" CornerRadius="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
             <TextBlock Text="{l:Translate {Binding PageTitle}}" Classes="h1"/>

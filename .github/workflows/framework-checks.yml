@@ -5,7 +5,11 @@ on:
     branches: [master, main]
   workflow_dispatch:
 
-permissions: read-all
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
 
 jobs:
   verify:

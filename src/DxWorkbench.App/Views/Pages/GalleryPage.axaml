@@ -1,5 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:DxWorkbench.App.Services" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DxWorkbench.App.ViewModels"
              xmlns:controls="using:DxWorkbench.App.Controls"
              xmlns:pages="using:DxWorkbench.App.Views.Pages"
@@ -174,7 +174,7 @@
               <TextBlock Text="{Binding FolderPath}" Classes="label" FontSize="11.5"
                          TextTrimming="CharacterEllipsis"
                          Foreground="{DynamicResource TextTertiaryBrush}" />
-              <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="label" FontSize="11.5" />
+              <TextBlock Grid.Column="1" Text="{l:Translate {Binding CountText}}" Classes="label" FontSize="11.5" />
             </Grid>
 
             <TextBlock Grid.Row="2" Text="{DynamicResource Loc.NoImagesYetRightClickAnd}"
@@ -283,7 +283,7 @@
                     Background="{DynamicResource ImageCaptionBrush}" CornerRadius="6" Padding="6,2"
                     HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8"
                     IsHitTestVisible="False">
-              <TextBlock Text="{Binding PreviewInfo}" FontSize="10.5" Foreground="{DynamicResource TextOnImageBrush}" />
+              <TextBlock Text="{l:Translate {Binding PreviewInfo}}" FontSize="10.5" Foreground="{DynamicResource TextOnImageBrush}" />
             </Border>
 
             <!-- 右下角：打开编辑区 -->

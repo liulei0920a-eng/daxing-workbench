@@ -12,6 +12,20 @@ public class PluginApi3Tests
 {
     private static readonly JsonSerializerOptions Web=new(JsonSerializerDefaults.Web);
 
+    [Fact]
+    public void PluginDiscoverySkipsInProgressInstallAndBackup()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var installed = root.CreateSubdirectory("my-plugin");
+            root.CreateSubdirectory(".install-123");
+            root.CreateSubdirectory(".install-123.bak");
+            Assert.Equal(installed.FullName, Assert.Single(PluginLoader.PluginDirectories(root.FullName)));
+        }
+        finally { root.Delete(true); }
+    }
+
     private static Package Parse(string json)=>MarketStore.ParseDraft(json);
 
     private static string Api3Form(string fields,string steps,string tables="")

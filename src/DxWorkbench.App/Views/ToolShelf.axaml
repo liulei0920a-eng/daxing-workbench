@@ -55,8 +55,9 @@
       <TextBlock Grid.Row="1" Text="{DynamicResource Loc.Pinned}" Classes="muted" Margin="10,7,0,0" ToolTip.Tip="{DynamicResource Loc.DragToReorder}"/>
       <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
-          <TextBlock Classes="muted" TextWrapping="Wrap" Margin="10,0" IsVisible="{Binding !HasPins}"
-                     Text="{DynamicResource Loc.PinToolsToSwitchBetweenThem}"/>
+          <Border IsVisible="{Binding !HasPins}">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Margin="10,0" Text="{DynamicResource Loc.PinToolsToSwitchBetweenThem}"/>
+          </Border>
           <ItemsControl x:Name="Shortcuts" ItemsSource="{Binding PinnedTools}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ToolCard">

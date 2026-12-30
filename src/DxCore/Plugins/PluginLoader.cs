@@ -107,6 +107,10 @@ public static class PluginLoader
         return dir;
     }
 
+    internal static IEnumerable<string> PluginDirectories(string root) =>
+        Directory.EnumerateDirectories(root).Where(dir =>
+            !Path.GetFileName(dir).StartsWith(".install-", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>扫描并注册插件。重复调用不会重复加载（进程内只跑一次）。</summary>
     public static void LoadAll(IRpcMap map, bool allowDev = false)
     {
@@ -117,7 +121,7 @@ public static class PluginLoader
         PluginPageRegistry.Reset();
 
         var root = PluginsDir();
-        var dirs = Directory.GetDirectories(root);
+        var dirs = PluginDirectories(root).ToArray();
         var trusted = allowDev ? null : NativePluginStore.LoadTrusted();
         if (dirs.Length == 0)
         {

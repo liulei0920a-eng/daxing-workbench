@@ -29,7 +29,7 @@ public static class PluginWorkerManager
         }
         var root = PluginLoader.PluginsDir();
         if (!Directory.Exists(root)) return;
-        foreach (var dir in Directory.GetDirectories(root).OrderBy(d => d, StringComparer.Ordinal))
+        foreach (var dir in PluginLoader.PluginDirectories(root).OrderBy(d => d, StringComparer.Ordinal))
         {
             InstalledNativeManifest manifest;
             try { manifest = NativePluginStore.ReadInstalledManifest(dir); }
