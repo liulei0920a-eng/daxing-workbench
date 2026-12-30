@@ -1,5 +1,10 @@
 # 更新日志
 
+## v2.4.19 · 2026-12-30
+
+- 插件开发 Skill 支持一句话从 GitHub 或 Gitee 更新，验签、校验文件并读取新文档。公开包不含本机信息。
+- 统一开源仓库入口、开发手册与 Windows 安装器链接。合并手册时保留目标目录的独立 Skill 文件夹。
+
 ## v2.4.18 · 2026-12-30
 
 - 公开发行启用新发布签名密钥。v2.4.17 及更早的用户请手动安装本版一次，之后可正常在线更新。
@@ -955,7 +960,7 @@ Gitee 每个仓库的发行版附件配额只有 1GB，老版本一直留着，�
 发版以前要在三个脚本之间来回跑、手动改版本号、最后再去网页传附件。现在在
 应用里点两下就完事，Windows 和 macOS 用同一套界面。
 
-- 自动认平台：Windows 发 Gitee（`ldaxing/win`），macOS 发 GitHub；
+- 自动认平台：Windows 发 Gitee（`ldaxing/daxing-workbench`），macOS 发 GitHub；
   页签顶部直接显示当前平台与目标通道。
 - 源码目录可选、可迁移：换盘符或换机器后重选一次即可，路径写进配置持久化。
 - 版本号自动带：读 `version.py` 得到当前版本，下一个版本自动 +1 补丁位，
@@ -1208,7 +1213,7 @@ PC 尚未配置业务账号与 AI Key，真实账号登录后的签到、商品�
 | 层 | 体积 | 位置 | 什么时候变 |
 |---|---|---|---|
 | 代码包 | 约 7MB | 主仓库（本发行版） | 每次发版 |
-| 环境包 | 约 240MB | https://github.com/duolexing/daxing-workbench-env | 只在升级第三方依赖时 |
+| 环境包 | 约 240MB | https://gitee.com/ldaxing/huanjing/releases | 只在升级第三方依赖时 |
 
 - 环境包里是第三方运行时：.NET + Avalonia、playwright、ddddocr、onnxruntime、
   opencv、numpy、Pillow，**不含任何业务代码**。

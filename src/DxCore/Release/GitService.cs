@@ -46,7 +46,7 @@ internal static class GitService
         }
         if (branch.Length == 0)
         {
-            // GitHub uses main, while existing Gitee clones use master.
+            // Both official remotes use main. Keep legacy branch support for custom remotes.
             if (branchNow is not ("main" or "master"))
                 throw new InvalidOperationException("请先切换到 main 或 master 主分支再更新源码。");
             branch = branchNow;

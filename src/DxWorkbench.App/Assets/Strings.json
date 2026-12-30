@@ -460,7 +460,7 @@
   "PluginDevelopmentSkill": ["插件开发 Skill", "Plugin development Skill"],
   "AskAnAgentToCreateA": ["请助手生成并安装个人插件；有本机命令行权限时，助手可直接调用 Skill 里的 install_plugin.py 安装。无需发布到市场。", "Ask an agent to create a personal plugin. Agents with local terminal access can run install_plugin.py. No publication needed."],
   "TheZipIncludesSkillMdScripts": ["ZIP 含 SKILL.md、校验/安装脚本、模板、DxRuntime.dll 和原生插件模板。WorkBuddy、豆包工作可在「上传技能」中选择 ZIP。Codex 请解压到项目的 .agents/skills/daxing-plugin-dev/ 目录。", "The ZIP includes SKILL.md, scripts, templates and runtime libraries. Import it in WorkBuddy or Doubao Work, or extract into .agents/skills/daxing-plugin-dev/ for Codex."],
-  "NoSkillSupportShareSkillMd": ["没有技能入口？将 SKILL.md 发给助手，再描述你要做的插件。", "No skill support? Share SKILL.md with your agent and describe the plugin."],
+  "NoSkillSupportShareSkillMd": ["导入后可对助手说「帮我更新这个 Skill 到最新版并读取」。需要联网和本机读写权限。", "After import, ask your agent to update this Skill and read the latest instructions. Requires network and local file access."],
   "DownloadZip": ["下载 ZIP", "Download ZIP"],
   "SkillIncludeLocalPaths": ["附带本机安装目录和插件路径", "Include local app and plugin paths"],
   "SkillPathsPrivacy": ["路径可能含用户名。公开分享前请取消勾选。", "Paths may contain your username. Uncheck before sharing publicly."],

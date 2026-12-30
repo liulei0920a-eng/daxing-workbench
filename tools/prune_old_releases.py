@@ -16,7 +16,9 @@ import workdir  # noqa: E402
 
 TOK = os.environ["GT"]
 KEEP = sys.argv[1] if len(sys.argv) > 1 else ""
-BASE = "https://gitee.com/api/v5/repos/ldaxing/win"
+BASE = f"https://gitee.com/api/v5/repos/{pr.OWNER}/{pr.REPO}"
+if KEEP != pr.VERSION:
+    sys.exit("请明确传入当前版本号，保留最新发行版。")
 
 
 def api(url, method="GET"):
@@ -29,6 +31,9 @@ def api(url, method="GET"):
 
 rels = api(f"{BASE}/releases?access_token={TOK}&per_page=50")
 print("现有发行版:", [(r["tag_name"], r["id"]) for r in rels])
+
+if not any(r["tag_name"] == f"v{KEEP}" for r in rels):
+    sys.exit("当前版本尚未发布，停止清理。")
 
 for rel in rels:
     tag = rel["tag_name"]

@@ -91,7 +91,7 @@ def _write_env_info() -> None:
         "files": n,
         "bytes": total,
         "app": version.APP_NAME,
-        "note": "第三方运行环境包，不含业务代码。业务代码见 ldaxing/win",
+        "note": "第三方运行环境包，不含业务代码。业务代码见 ldaxing/daxing-workbench",
     }
     (PKG / layers.ENV_INFO).write_text(
         json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -309,7 +309,7 @@ public sealed class ReleaseModule : IDxModule
 
         var root = Path.Combine(src, "skills");
         if (!Directory.Exists(root))
-            throw new InvalidOperationException("仓库里没有 skills 目录，先点「更新」拉到最新代码");
+            throw new InvalidOperationException("仓库里没有 skills 目录，请在「开源仓库」获取完整源码");
 
         // 前端可以随点随传一个目录；传了就顺手记住，下次默认用它
         var target = (req.Target ?? req.Dir ?? "").Trim().TrimEnd('\\', '/');

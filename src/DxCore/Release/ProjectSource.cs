@@ -114,14 +114,12 @@ public sealed class ProjectSource
             Add(Path.Combine(home, "Downloads", name));
         }
         // 中文工程目录（macOS 日常开发常见摆放）
-        foreach (var name in new[] { "大星网络工作台", "大星网络工作台/win-master" })
+        foreach (var name in new[] { "大星网络工作台", "大星网络工作台/daxing-workbench" })
         {
             Add(Path.Combine(home, "Desktop", name));
             Add(Path.Combine(home, "Downloads", name));
             Add(Path.Combine(home, "Documents", name));
         }
-        // 本机当前源码副本（git clone / build 输出也常在这附近）
-        Add(Path.Combine(home, "Desktop", "大星网络工作台", "gitee-latest"));
         if (IsWindows)
         {
             Add(@"D:\DxBuild\win_src");

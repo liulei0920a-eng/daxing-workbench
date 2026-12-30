@@ -101,7 +101,7 @@ Section "工作台程序（必选）" MainSection
  WriteRegStr HKCU "${REG_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegDWORD HKCU "${REG_KEY}" "NoModify" 1
  WriteRegDWORD HKCU "${REG_KEY}" "NoRepair" 1
- WriteRegStr HKCU "${REG_KEY}" "URLInfoAbout" "https://gitee.com/ldaxing/win/releases"
+ WriteRegStr HKCU "${REG_KEY}" "URLInfoAbout" "https://gitee.com/ldaxing/daxing-workbench/releases"
 SectionEnd
 
 Section "创建桌面快捷方式" DesktopSection

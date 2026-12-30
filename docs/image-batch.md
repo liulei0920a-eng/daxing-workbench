@@ -66,7 +66,7 @@ DxCore --mode call --method imagebatch.run --params @compress.json --timeout-ms 
 
 ## 本轮验收 · 2026-12-14
 
-基于最新版 gitee-latest 的 v1.9.40（a95addc）实施，保留已有文档/云素材能力。
+基于当时开发副本 的 v1.9.40（a95addc）实施，保留已有文档/云素材能力。
 
 - 完整构建 0 警告、0 错误；80 项内核测试、20 项界面测试、5 项 Python 测试通过。
 - 新增回归覆盖透明白底、8 种方向、真实 EXIF 旋转与元数据移除、不放大小图、质量软目标、

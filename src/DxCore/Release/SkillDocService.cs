@@ -72,14 +72,6 @@ internal sealed class SkillDocService
             var group = GroupName(name);
             groups.Add((group, name, parts));
             sources.Add(new JsonObject { ["name"] = name, ["group"] = group, ["files"] = parts.Count });
-
-            // 旧版是「一个技能一个目录」，这里顺手清掉，别让桌面同时躺两套
-            try
-            {
-                var old = Path.Combine(target, name);
-                if (Directory.Exists(old)) Directory.Delete(old, true);
-            }
-            catch { }
         }
 
         var sb = new StringBuilder();
@@ -87,6 +79,9 @@ internal sealed class SkillDocService
         sb.AppendLine();
         sb.AppendLine("> Windows 与 macOS 两套开发、打包、发版经验合成的一份。");
         sb.AppendLine("> 源码参考合并版，仅用于导入/导出。正式开发文档在独立本地资料库维护，本合并操作不会覆盖资料库。");
+        sb.AppendLine();
+        sb.AppendLine($"> 工作台源码（main） · [GitHub](https://github.com/{Update.PublicUpdates.Mac}) · [Gitee](https://gitee.com/{Update.PublicUpdates.Windows})");
+        sb.AppendLine($"> [插件开发 Skill](https://github.com/{Update.PublicUpdates.Mac}/tree/plugin-skill)");
         sb.AppendLine();
         sb.AppendLine("## 目录");
         sb.AppendLine();

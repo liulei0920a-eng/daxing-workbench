@@ -8,7 +8,7 @@ public class GitPullTests
     [Theory]
     [InlineData("https://github.com/liulei0920a-eng/daxing-workbench.git", true)]
     [InlineData("git@gitee.com:ldaxing/daxing-workbench.git", true)]
-    [InlineData("https://gitee.com/ldaxing/win.git", false)]
+    [InlineData("https://gitee.com/other/daxing-workbench.git", false)]
     [InlineData("https://github.com/liulei0920a-eng/daxing-workbench-fork", false)]
     public void OfficialPullChecksOrigin(string url, bool accepted) =>
         Assert.Equal(accepted, GitService.IsPublicOrigin(url));
