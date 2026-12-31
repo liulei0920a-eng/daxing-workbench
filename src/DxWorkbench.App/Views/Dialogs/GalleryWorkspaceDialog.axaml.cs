@@ -14,7 +14,7 @@ public partial class GalleryWorkspaceDialog : Window
     public static Task<Draft?> EditAsync(Window owner, GalleryWorkspaceCard? item)
     {
         var dialog = new GalleryWorkspaceDialog();
-        dialog.Heading.Text = dialog.Title = item is null ? "新建工作区" : "编辑工作区";
+        dialog.Heading.Text = dialog.Title = UiLanguage.T(item is null ? "新建工作区" : "编辑工作区");
         dialog.NameBox.Text = item?.Name ?? "";
         dialog.PathsBox.Text = item is null ? "" : string.Join(Environment.NewLine, item.Paths);
         return dialog.ShowDialog<Draft?>(owner);
@@ -43,6 +43,6 @@ public partial class GalleryWorkspaceDialog : Window
         Close(new Draft(name, paths));
     }
 
-    private void ShowError(string message) { ErrorText.Text = message; ErrorText.IsVisible = true; }
+    private void ShowError(string message) { ErrorText.Text = UiLanguage.T(message); ErrorText.IsVisible = true; }
     private void OnCancel(object? sender, RoutedEventArgs args) => Close(null);
 }

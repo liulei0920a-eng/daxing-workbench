@@ -65,7 +65,7 @@
             <Button Content="{DynamicResource Loc.InstallUpdate}" Classes="primary" Command="{Binding InstallDraftCommand}" IsEnabled="{Binding Checked}"/>
           </WrapPanel>
           <SelectableTextBlock Text="{Binding Diagnostic}" TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding SummaryText}" IsVisible="{Binding Checked}" TextWrapping="Wrap"/>
+          <TextBlock Text="{l:Translate {Binding SummaryText}}" IsVisible="{Binding Checked}" TextWrapping="Wrap"/>
           <ContentControl Content="{Binding Preview}" IsVisible="{Binding Checked}" HorizontalContentAlignment="Stretch">
             <ContentControl.ContentTemplate>
               <DataTemplate x:DataType="vm:ToolPageViewModel"><pages:ToolPage/></DataTemplate>

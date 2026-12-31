@@ -164,7 +164,7 @@
                           VerticalAlignment="Center" Margin="0,0,10,0" />
                 <TextBlock Text="{DynamicResource Loc.Zoom}" Classes="label" VerticalAlignment="Center" Margin="0,0,6,0" />
                 <Button Classes="ghost" Content="－" Padding="9,7" Command="{Binding ZoomOutCommand}" />
-                <TextBlock Text="{Binding ThumbSizeText}" Classes="label" FontSize="11.5"
+                <TextBlock Text="{l:Translate {Binding ThumbSizeText}}" Classes="label" FontSize="11.5"
                            Width="30" TextAlignment="Center" VerticalAlignment="Center" />
                 <Button Classes="ghost" Content="＋" Padding="9,7" Command="{Binding ZoomInCommand}" />
               </WrapPanel>
@@ -204,7 +204,7 @@
                         <StackPanel Grid.Row="1" Margin="7,4,7,6" Spacing="1">
                           <TextBlock Text="{Binding Caption}" FontSize="11.5" MaxLines="1"
                                      TextTrimming="CharacterEllipsis" />
-                          <TextBlock Text="{Binding SizeText}" FontSize="10.5"
+                          <TextBlock Text="{l:Translate {Binding SizeText}}" FontSize="10.5"
                                      Foreground="{DynamicResource TextTertiaryBrush}" />
                         </StackPanel>
                         <Border Grid.Row="1" IsVisible="{Binding HasNote}" Background="{DynamicResource NoteChipBrush}"
@@ -237,7 +237,7 @@
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
           <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <TextBlock Text="{DynamicResource Loc.AiEditing}" Classes="h2" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding AiStatus}" Classes="label" FontSize="11"
+            <TextBlock Text="{l:Translate {Binding AiStatus}}" Classes="label" FontSize="11"
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150"
                        Foreground="{DynamicResource TextTertiaryBrush}" />
           </StackPanel>

@@ -49,6 +49,9 @@
         </ListBox>
         <Border Grid.Column="2" Width="1" Height="18" Background="{DynamicResource LineBrush}" VerticalAlignment="Center" Margin="0,0,2,0"/>
         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+          <Button x:Name="TopLanguageSwitch" Classes="ghost" MinHeight="28" Padding="10,3" FontSize="12.5" FontWeight="SemiBold"
+                  Content="{DynamicResource Loc.Switch}" ToolTip.Tip="简体中文 / English"
+                  AutomationProperties.Name="简体中文 / English" Click="OnLanguageSwitch"/>
           <Button Classes="icon" Command="{Binding CycleThemeCommand}" ToolTip.Tip="{l:Translate {Binding ThemeLabel}}" AutomationProperties.Name="{l:Translate {Binding ThemeLabel}}">
             <Path Data="{Binding ThemeIcon}" Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"/>
           </Button>
@@ -154,7 +157,7 @@
         <Button Grid.Column="2" x:Name="LanguageSwitch" Classes="ghost" MinHeight="22" Padding="8,1" FontSize="12"
                 Content="{DynamicResource Loc.Switch}" ToolTip.Tip="简体中文 / English" Click="OnLanguageSwitch"/>
         <Border Grid.Column="3" Background="{DynamicResource ChipBrush}" CornerRadius="999" Padding="8,1" VerticalAlignment="Center">
-          <TextBlock Text="{Binding VersionText}" Classes="muted" FontSize="10.5" VerticalAlignment="Center" ToolTip.Tip="{Binding BackendVersionText}"/>
+          <TextBlock Text="{l:Translate {Binding VersionText}}" Classes="muted" FontSize="10.5" VerticalAlignment="Center" ToolTip.Tip="{l:Translate {Binding BackendVersionText}}"/>
         </Border>
       </Grid>
     </Border>

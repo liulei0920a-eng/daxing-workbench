@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:DxWorkbench.App.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DxWorkbench.App.ViewModels"
              x:Class="DxWorkbench.App.Views.Pages.PluginPagesPage"
@@ -11,9 +11,9 @@
       <Border Classes="card" IsVisible="{Binding HasDeclarationErrors}"
               Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1">
         <StackPanel Spacing="6">
-          <TextBlock Text="{Binding DeclarationErrorTitle}" FontWeight="SemiBold"
+          <TextBlock Text="{l:Translate {Binding DeclarationErrorTitle}}" FontWeight="SemiBold"
                      Foreground="{DynamicResource WarnBrush}" />
-          <SelectableTextBlock Text="{Binding DeclarationErrorText}" TextWrapping="Wrap"
+          <SelectableTextBlock Text="{l:Translate {Binding DeclarationErrorText}}" TextWrapping="Wrap"
                                Foreground="{DynamicResource DangerBrush}" />
         </StackPanel>
       </Border>
@@ -41,7 +41,7 @@
                               IsVisible="{Binding HasIconText}">
                         <TextBlock Text="{Binding IconText}" Classes="muted" FontSize="10" />
                       </Border>
-                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{l:Translate {Binding Title}}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <TextBlock Text="{Binding Plugin}" Classes="muted" FontSize="11"
                                TextTrimming="CharacterEllipsis" />
@@ -69,11 +69,11 @@
                             IsVisible="{Binding SelectedPage.HasIconText}">
                       <TextBlock Text="{Binding SelectedPage.IconText}" Classes="muted" FontSize="10" />
                     </Border>
-                    <TextBlock Text="{Binding SelectedPage.Title}" Classes="h2" VerticalAlignment="Center" />
+                    <TextBlock Text="{l:Translate {Binding SelectedPage.Title}}" Classes="h2" VerticalAlignment="Center" />
                   </StackPanel>
                   <TextBlock Text="{Binding SelectedPage.Plugin}" Classes="muted" FontSize="11.5" />
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="{Binding SelectedPage.KindLabel}" Classes="muted"
+                <TextBlock Grid.Column="1" Text="{l:Translate {Binding SelectedPage.KindLabel}}" Classes="muted"
                            VerticalAlignment="Center" />
               </Grid>
 
@@ -84,7 +84,7 @@
                                      FontSize="11" TextWrapping="Wrap" />
               </StackPanel>
 
-              <SelectableTextBlock Text="{Binding SelectedPage.Error}" TextWrapping="Wrap"
+              <SelectableTextBlock Text="{l:Translate {Binding SelectedPage.Error}}" TextWrapping="Wrap"
                                    Foreground="{DynamicResource DangerBrush}"
                                    IsVisible="{Binding SelectedPage.HasError}" />
 
@@ -99,7 +99,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PluginColumnVm">
-                        <TextBlock Text="{Binding Header}" Width="{Binding Width}" Margin="10,0,0,0"
+                        <TextBlock Text="{l:Translate {Binding Header}}" Width="{Binding Width}" Margin="10,0,0,0"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    TextTrimming="CharacterEllipsis" />
                       </DataTemplate>
@@ -134,7 +134,7 @@
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
                     </ScrollViewer>
-                    <TextBlock Text="{Binding SelectedPage.EmptyTableText}" Classes="muted"
+                    <TextBlock Text="{l:Translate {Binding SelectedPage.EmptyTableText}}" Classes="muted"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                IsVisible="{Binding SelectedPage.HasNoRows}" />
                   </Grid>
@@ -152,35 +152,35 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PluginFieldVm">
                       <StackPanel Spacing="3" Margin="0,0,0,4">
-                        <TextBlock Text="{Binding LabelDisplay}" Classes="muted"
+                        <TextBlock Text="{l:Translate {Binding LabelDisplay}}" Classes="muted"
                                    IsVisible="{Binding !IsCheckBox}" />
                         <!-- text -->
-                        <TextBox Text="{Binding Value, Mode=TwoWay}" Watermark="{Binding Placeholder}"
+                        <TextBox Text="{Binding Value, Mode=TwoWay}" Watermark="{l:Translate {Binding Placeholder}}"
                                  IsVisible="{Binding IsText}" />
                         <!-- password：Avalonia 11 用 TextBox.PasswordChar 代替 WPF 的 PasswordBox -->
-                        <TextBox Text="{Binding Value, Mode=TwoWay}" Watermark="{Binding Placeholder}"
+                        <TextBox Text="{Binding Value, Mode=TwoWay}" Watermark="{l:Translate {Binding Placeholder}}"
                                  PasswordChar="*" RevealPassword="False" IsVisible="{Binding IsPassword}" />
                         <!-- textarea -->
                         <TextBox Classes="multiline" Text="{Binding Value, Mode=TwoWay}"
-                                 Watermark="{Binding Placeholder}" AcceptsReturn="True" TextWrapping="Wrap"
+                                 Watermark="{l:Translate {Binding Placeholder}}" AcceptsReturn="True" TextWrapping="Wrap"
                                  MinHeight="76" MaxHeight="200" IsVisible="{Binding IsTextArea}" />
                         <!-- number：解析校验放在提交时 -->
                         <TextBox Classes="num" Text="{Binding Value, Mode=TwoWay}"
-                                 Watermark="{Binding Placeholder}" IsVisible="{Binding IsNumber}" />
+                                 Watermark="{l:Translate {Binding Placeholder}}" IsVisible="{Binding IsNumber}" />
                         <!-- checkbox -->
                         <CheckBox IsChecked="{Binding BoolValue, Mode=TwoWay}"
-                                  Content="{Binding LabelDisplay}" IsVisible="{Binding IsCheckBox}" />
+                                  Content="{l:Translate {Binding LabelDisplay}}" IsVisible="{Binding IsCheckBox}" />
                         <!-- select：options 来自字段声明，Label 显示、Value 提交 -->
                         <ComboBox ItemsSource="{Binding Options}"
                                   SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
                                   IsVisible="{Binding IsSelect}">
                           <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:PluginOptionVm">
-                              <TextBlock Text="{Binding Label}" />
+                              <TextBlock Text="{l:Translate {Binding Label}}" />
                             </DataTemplate>
                           </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <TextBlock Text="{Binding ErrorMessage}" FontSize="11.5"
+                        <TextBlock Text="{l:Translate {Binding ErrorMessage}}" FontSize="11.5"
                                    Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
                                    IsVisible="{Binding HasError}" />
                       </StackPanel>
@@ -197,12 +197,12 @@
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:PluginStepVm">
                       <Grid ColumnDefinitions="74,*,66" ColumnSpacing="10" VerticalAlignment="Center">
-                        <TextBlock Grid.Column="0" Text="{Binding Status}" Classes="muted"
+                        <TextBlock Grid.Column="0" Text="{l:Translate {Binding Status}}" Classes="muted"
                                    TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsFailed}" />
-                        <TextBlock Grid.Column="0" Text="{Binding Status}" TextTrimming="CharacterEllipsis"
+                        <TextBlock Grid.Column="0" Text="{l:Translate {Binding Status}}" TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource DangerBrush}" IsVisible="{Binding IsFailed}" />
                         <StackPanel Grid.Column="1" Spacing="2">
-                          <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{l:Translate {Binding Title}}" TextTrimming="CharacterEllipsis" />
                           <SelectableTextBlock Text="{Binding Text}" Classes="muted" FontSize="11"
                                                TextWrapping="Wrap" IsVisible="{Binding HasText}" />
                         </StackPanel>
@@ -217,9 +217,9 @@
                         HorizontalAlignment="Left" />
               </StackPanel>
 
-              <SelectableTextBlock Text="{Binding DataStatus}" Classes="muted" TextWrapping="Wrap" />
-              <SelectableTextBlock Text="{Binding SelectedPage.Status}" Classes="muted" TextWrapping="Wrap" />
-              <SelectableTextBlock Text="{Binding Status}" Classes="muted" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{l:Translate {Binding DataStatus}}" Classes="muted" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{l:Translate {Binding SelectedPage.Status}}" Classes="muted" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{l:Translate {Binding Status}}" Classes="muted" TextWrapping="Wrap" />
             </StackPanel>
 
             <TextBlock Text="{DynamicResource Loc.ChooseAPluginPageOnThe}" Classes="muted" IsVisible="{Binding !HasSelection}"

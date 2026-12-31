@@ -23,7 +23,7 @@
                     Command="{Binding NewTaskCommand}" />
           </Grid>
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBlock Grid.Column="0" Text="{Binding FilterSummary}" Classes="muted" FontSize="11.5"
+            <TextBlock Grid.Column="0" Text="{l:Translate {Binding FilterSummary}}" Classes="muted" FontSize="11.5"
                        VerticalAlignment="Center" />
             <Button Grid.Column="1" Classes="ghost" Content="{DynamicResource Loc.RefreshMethods}"
                     Command="{Binding RefreshMethodsCommand}"
@@ -48,7 +48,7 @@
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:TasksPageViewModel+ScheduleMethodRow">
                     <StackPanel Spacing="1">
-                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{l:Translate {Binding Label}}" TextTrimming="CharacterEllipsis" />
                       <TextBlock Text="{l:Translate {Binding SourceText}}" Classes="muted" FontSize="10.5" />
                     </StackPanel>
                   </DataTemplate>
@@ -56,7 +56,7 @@
               </ComboBox>
               <TextBox Text="{Binding EditMethod, Mode=TwoWay}" FontSize="11.5"
                        Watermark="{DynamicResource Loc.MethodNameEGMyPlugin}" />
-              <TextBlock Text="{Binding MethodHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+              <TextBlock Text="{l:Translate {Binding MethodHint}}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
             </StackPanel>
 
             <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
@@ -95,7 +95,7 @@
               <Button Classes="primary" Content="{DynamicResource Loc.SaveTask}" Command="{Binding SaveTaskCommand}" />
             </StackPanel>
           </Grid>
-          <TextBlock Text="{Binding EditorError}" Foreground="{DynamicResource DangerBrush}"
+          <TextBlock Text="{l:Translate {Binding EditorError}}" Foreground="{DynamicResource DangerBrush}"
                      TextWrapping="Wrap" IsVisible="{Binding HasEditorError}" />
           <TextBlock Classes="muted" FontSize="11.5" TextWrapping="Wrap"
                      Text="{DynamicResource Loc.RunDailyAtIntervalsOrOnce}" />
@@ -121,14 +121,14 @@
                 <Grid ColumnDefinitions="1.5*,1.5*,1.1*,1.25*,68" ColumnSpacing="8" VerticalAlignment="Center">
                   <StackPanel Grid.Column="0" Spacing="1">
                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding MethodLabel}" Classes="muted" FontSize="11"
+                    <TextBlock Text="{l:Translate {Binding MethodLabel}}" Classes="muted" FontSize="11"
                                TextTrimming="CharacterEllipsis" />
                   </StackPanel>
-                  <TextBlock Grid.Column="1" Text="{Binding ScheduleText}" VerticalAlignment="Center"
+                  <TextBlock Grid.Column="1" Text="{l:Translate {Binding ScheduleText}}" VerticalAlignment="Center"
                              TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="2" Text="{Binding NextText}" Classes="muted" VerticalAlignment="Center"
+                  <TextBlock Grid.Column="2" Text="{l:Translate {Binding NextText}}" Classes="muted" VerticalAlignment="Center"
                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{DynamicResource Loc.NextRun}" />
-                  <TextBlock Grid.Column="3" Text="{Binding LastLine}" Classes="muted" VerticalAlignment="Center"
+                  <TextBlock Grid.Column="3" Text="{l:Translate {Binding LastLine}}" Classes="muted" VerticalAlignment="Center"
                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{DynamicResource Loc.LastRunAndResult}" />
                   <TextBlock Grid.Column="4" Text="{l:Translate {Binding EnabledText}}" Classes="muted" VerticalAlignment="Center" />
                 </Grid>
@@ -136,7 +136,7 @@
             </ListBox.ItemTemplate>
           </ListBox>
 
-          <TextBlock Grid.Row="2" Text="{Binding NoTasksText}" Classes="muted" Margin="14,10"
+          <TextBlock Grid.Row="2" Text="{l:Translate {Binding NoTasksText}}" Classes="muted" Margin="14,10"
                      IsVisible="{Binding NoTasks}" TextWrapping="Wrap" />
         </Grid>
       </Border>
@@ -162,7 +162,7 @@
         </StackPanel>
       </Border>
 
-      <TextBlock Text="{Binding Status}" Classes="muted" TextWrapping="Wrap" />
+      <TextBlock Text="{l:Translate {Binding Status}}" Classes="muted" TextWrapping="Wrap" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

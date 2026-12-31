@@ -16,7 +16,7 @@
 
           <TextBlock Grid.Row="1" Text="API Key" Classes="label" VerticalAlignment="Center" />
           <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Key}" PasswordChar="●"
-                   Watermark="{Binding KeyHint}" />
+                   Watermark="{l:Translate {Binding KeyHint}}" />
 
           <TextBlock Grid.Row="2" Text="{DynamicResource Loc.OutputFolder}" Classes="label" VerticalAlignment="Center" />
           <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
@@ -87,7 +87,7 @@
             </Grid>
           </Grid>
           </Border>
-          <TextBlock Grid.Row="2" Text="{Binding ChatStatus}" Classes="label" FontSize="11"
+          <TextBlock Grid.Row="2" Text="{l:Translate {Binding ChatStatus}}" Classes="label" FontSize="11"
                      Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
         </Grid>
       </TabItem>
@@ -114,7 +114,7 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Classes="primary" Content="{DynamicResource Loc.Generate}" Command="{Binding GenerateImageCommand}" />
-              <TextBlock Text="{Binding ImageStatus}" Classes="label" VerticalAlignment="Center"
+              <TextBlock Text="{l:Translate {Binding ImageStatus}}" Classes="label" VerticalAlignment="Center"
                          TextWrapping="Wrap" MaxWidth="420" />
             </StackPanel>
           </StackPanel>
@@ -155,7 +155,7 @@
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Classes="primary" Content="{DynamicResource Loc.GenerateVideo}" Command="{Binding GenerateVideoCommand}" />
-            <TextBlock Text="{Binding VideoStatus}" Classes="label" VerticalAlignment="Center"
+            <TextBlock Text="{l:Translate {Binding VideoStatus}}" Classes="label" VerticalAlignment="Center"
                        TextWrapping="Wrap" MaxWidth="460" />
           </StackPanel>
         </StackPanel>
@@ -181,7 +181,7 @@
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Classes="primary" Content="{DynamicResource Loc.GenerateAudio}" Command="{Binding GenerateAudioCommand}" />
-            <TextBlock Text="{Binding AudioStatus}" Classes="label" VerticalAlignment="Center"
+            <TextBlock Text="{l:Translate {Binding AudioStatus}}" Classes="label" VerticalAlignment="Center"
                        TextWrapping="Wrap" MaxWidth="460" />
           </StackPanel>
         </StackPanel>
@@ -216,10 +216,10 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                           <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
                                      TextTrimming="CharacterEllipsis" />
-                          <TextBlock Grid.Column="1" Text="{Binding KindLabel}" Classes="label"
+                          <TextBlock Grid.Column="1" Text="{l:Translate {Binding KindLabel}}" Classes="label"
                                      FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" />
                         </Grid>
-                        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="10.5"
+                        <TextBlock Text="{l:Translate {Binding Description}}" Classes="muted" FontSize="10.5"
                                    TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                                    IsVisible="{Binding HasDescription}" />
                       </StackPanel>
@@ -237,7 +237,7 @@
                 <TextBlock Text="{DynamicResource Loc.ChooseATemplate}" Classes="h2" TextAlignment="Center" />
                 <TextBlock Text="{DynamicResource Loc.TemplatesCombinePromptsWithVariablesFor}"
                            Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
-                <TextBlock Text="{Binding TemplateStatus}" Classes="label" TextWrapping="Wrap"
+                <TextBlock Text="{l:Translate {Binding TemplateStatus}}" Classes="label" TextWrapping="Wrap"
                            TextAlignment="Center" />
               </StackPanel>
 
@@ -246,14 +246,14 @@
                 <StackPanel Spacing="10">
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <TextBlock Text="{Binding SelectedTemplate.Name}" Classes="h2" TextWrapping="Wrap" />
-                    <TextBlock Grid.Column="1" Text="{Binding SelectedTemplate.KindLabel}" Classes="label"
+                    <TextBlock Grid.Column="1" Text="{l:Translate {Binding SelectedTemplate.KindLabel}}" Classes="label"
                                VerticalAlignment="Center" />
                   </Grid>
                   <TextBlock Text="{Binding SelectedTemplate.Description}" Classes="muted"
                              TextWrapping="Wrap" IsVisible="{Binding HasSelectedTemplateDescription}" />
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="{DynamicResource Loc.Model}" Classes="label" />
-                    <TextBlock Text="{Binding SelectedTemplate.ModelLabel}" Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Text="{l:Translate {Binding SelectedTemplate.ModelLabel}}" Classes="muted" TextWrapping="Wrap" />
                   </StackPanel>
 
                   <ItemsControl ItemsSource="{Binding SelectedTemplate.Variables}"
@@ -266,8 +266,8 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PromptVariableVm">
                         <StackPanel Spacing="4">
-                          <TextBlock Text="{Binding LabelDisplay}" Classes="label" />
-                          <TextBox Text="{Binding Value}" Watermark="{Binding Watermark}"
+                          <TextBlock Text="{l:Translate {Binding LabelDisplay}}" Classes="label" />
+                          <TextBox Text="{Binding Value}" Watermark="{l:Translate {Binding Watermark}}"
                                    TextWrapping="Wrap" AcceptsReturn="True" MinHeight="34" MaxHeight="96" />
                         </StackPanel>
                       </DataTemplate>
@@ -281,13 +281,13 @@
                             IsEnabled="{Binding !Busy}" />
                     <Button Classes="ghost" Content="{DynamicResource Loc.EditTemplate}" Command="{Binding LoadTemplateCommand}"
                             ToolTip.Tip="{DynamicResource Loc.LoadFieldsAndSaveChangesLocally}" />
-                    <TextBlock Text="{Binding TemplateStatus}" Classes="label" VerticalAlignment="Center"
+                    <TextBlock Text="{l:Translate {Binding TemplateStatus}}" Classes="label" VerticalAlignment="Center"
                                TextWrapping="Wrap" MaxWidth="360" />
                   </StackPanel>
 
                   <Border Classes="panel" Padding="10" IsVisible="{Binding HasTemplateResult}">
                     <StackPanel Spacing="6">
-                      <TextBlock Text="{Binding TemplateResultMeta}" Classes="label" />
+                      <TextBlock Text="{l:Translate {Binding TemplateResultMeta}}" Classes="label" />
                       <SelectableTextBlock Text="{Binding TemplateResultText}" TextWrapping="Wrap"
                                            FontSize="12.5" IsVisible="{Binding HasTemplateResultText}" />
                       <ItemsControl ItemsSource="{Binding TemplateFiles}"
@@ -397,13 +397,13 @@
                              Watermark="{DynamicResource Loc.RelativeNameOnlyEGPosters}" />
                   </Grid>
 
-                  <TextBlock Text="{Binding TemplateEditError}" Foreground="{DynamicResource DangerBrush}"
+                  <TextBlock Text="{l:Translate {Binding TemplateEditError}}" Foreground="{DynamicResource DangerBrush}"
                              FontSize="11.5" TextWrapping="Wrap" IsVisible="{Binding HasTemplateEditError}" />
 
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Classes="primary" Content="{DynamicResource Loc.SaveTemplate}" Command="{Binding SaveTemplateCommand}" />
                     <Button Classes="ghost" Content="{DynamicResource Loc.Cancel}" Command="{Binding CancelTemplateEditCommand}" />
-                    <TextBlock Text="{Binding Status}" Classes="label" VerticalAlignment="Center"
+                    <TextBlock Text="{l:Translate {Binding Status}}" Classes="label" VerticalAlignment="Center"
                                TextWrapping="Wrap" MaxWidth="400" />
                   </StackPanel>
                 </StackPanel>
@@ -450,11 +450,11 @@
               <Button Classes="ghost" Content="{DynamicResource Loc.Feedback}" Command="{Binding FeedbackCommand}" />
             </StackPanel>
 
-            <TextBlock Text="{Binding ModelSummary}" Classes="label" FontSize="11.5" />
+            <TextBlock Text="{l:Translate {Binding ModelSummary}}" Classes="label" FontSize="11.5" />
             <Border Classes="panel">
               <StackPanel Spacing="4">
                 <TextBlock Text="{DynamicResource Loc.AccountBalance}" Classes="h2" />
-                <TextBlock Text="{Binding BalanceText}" Classes="value" TextWrapping="Wrap" />
+                <TextBlock Text="{l:Translate {Binding BalanceText}}" Classes="value" TextWrapping="Wrap" />
               </StackPanel>
             </Border>
           </StackPanel>

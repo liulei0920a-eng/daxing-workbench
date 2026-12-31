@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:DxWorkbench.App.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DxWorkbench.App.ViewModels"
              x:Class="DxWorkbench.App.Views.Pages.GalleryWorkspaceBoard"
@@ -18,7 +18,7 @@
     <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
       <StackPanel>
         <Border Classes="card" Padding="22" IsVisible="{Binding WorkspaceListEmpty}">
-          <TextBlock Text="{Binding WorkspaceEmptyText}" Classes="label" TextWrapping="Wrap" />
+          <TextBlock Text="{l:Translate {Binding WorkspaceEmptyText}}" Classes="label" TextWrapping="Wrap" />
         </Border>
         <ItemsControl ItemsSource="{Binding VisibleWorkspaces}" IsEnabled="{Binding !Busy}">
           <ItemsControl.ItemsPanel>
@@ -36,7 +36,7 @@
                           CommandParameter="{Binding}" ToolTip.Tip="{Binding AllPaths}">
                     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="5" Margin="4" VerticalAlignment="Top">
                       <TextBlock Text="{Binding Name}" Classes="h2" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Row="1" Text="{Binding PathCount}" Classes="label" />
+                      <TextBlock Grid.Row="1" Text="{l:Translate {Binding PathCount}}" Classes="label" />
                       <TextBlock Grid.Row="2" Text="{Binding PreviewPaths}" Classes="label" FontSize="11.5"
                                  TextTrimming="CharacterEllipsis" />
                     </Grid>

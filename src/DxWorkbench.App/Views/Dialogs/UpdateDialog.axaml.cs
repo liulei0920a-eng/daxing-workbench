@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DxWorkbench.App.Services;
 
 namespace DxWorkbench.App.Views.Dialogs;
 
@@ -28,12 +29,14 @@ public partial class UpdateDialog : Window
     {
         var next = NormalizeVersion(version);
         var now = NormalizeVersion(current);
-        Title = "发现新版本";
-        HeaderText.Text = "发现新版本";
+        Title = UiLanguage.T("发现新版本");
+        HeaderText.Text = UiLanguage.T("发现新版本");
         VersionValue.Text = next;
         CurrentValue.Text = now;
         SizeValue.Text = string.IsNullOrWhiteSpace(size) ? "—" : size.Trim();
-        SubtitleText.Text = $"v{next} 已发布，关闭弹窗后点「下载更新」即可获取。";
+        SubtitleText.Text = UiLanguage.Instance.English
+            ? $"v{next} is available. Close this dialog and choose “Download update” to get it."
+            : $"v{next} 已发布，关闭弹窗后点「下载更新」即可获取。";
         BuildNotes(notes);
     }
 

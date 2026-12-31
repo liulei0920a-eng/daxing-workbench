@@ -26,7 +26,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OnLanguageSwitch(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    private void OnLanguageSwitch(object? sender, Avalonia.Interactivity.RoutedEventArgs args) => ToggleLanguage();
+
+    private async void ToggleLanguage()
     {
         try { UiLanguage.Instance.Toggle(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -101,12 +103,19 @@ public partial class MainWindow : Window
         var workspaceRoot = new NativeMenuItem("工作区");
         var log = new NativeMenuItem(UiLanguage.T(vm.LogToggleText)) { Command = vm.ToggleLogCommand };
         var theme = new NativeMenuItem(UiLanguage.T(vm.ThemeLabel)) { Command = vm.CycleThemeCommand };
+        // macOS hides the in-window top bar, so the language switch must also
+        // live in the native menu or it is only reachable from the status bar.
+        var language = new NativeMenuItem(UiLanguage.Instance.English ? "简体中文" : "English")
+        {
+            Command = new RelayCommand(ToggleLanguage)
+        };
         var view = new NativeMenu
         {
             new NativeMenuItem("刷新当前页面") { Command = vm.ReloadPageCommand },
             theme,
             log,
-            new NativeMenuItem("打开数据目录") { Command = vm.OpenDataDirCommand }
+            new NativeMenuItem("打开数据目录") { Command = vm.OpenDataDirCommand },
+            language
         };
 
         void RebuildPages()
@@ -175,6 +184,7 @@ public partial class MainWindow : Window
             ((NativeMenuItem)view.Items[3]).Header = UiLanguage.T("打开数据目录");
             theme.Header = UiLanguage.T(vm.ThemeLabel);
             log.Header = UiLanguage.T(vm.LogToggleText);
+            language.Header = UiLanguage.Instance.English ? "简体中文" : "English";
             RebuildPages();
             UpdateSelectedPage();
         }

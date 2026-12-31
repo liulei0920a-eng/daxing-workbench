@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Markup.Xaml.MarkupExtensions;
+using DxWorkbench.App.Services;
 using DxWorkbench.App.ViewModels;
 
 namespace DxWorkbench.App.Views.Pages;
@@ -34,6 +35,15 @@ public partial class GalleryPage : UserControl
             ColSplitter.DragCompleted += (_, _) => SyncPanelWidth();
         }
         DataContextChanged += (_, _) => Bind();
+        UiLanguage.Instance.PropertyChanged += (_, _) => RefreshMenuHeaders();
+    }
+
+    private void RefreshMenuHeaders()
+    {
+        foreach (var menu in new[] { _itemMenu, _blankMenu })
+            foreach (var item in menu.Items.OfType<MenuItem>())
+                if (item.Tag is string header)
+                    item.Header = header == "AI 设计" ? AiMenuHeader() : UiLanguage.T(header);
     }
 
     private void ApplyBrowseLayout()
@@ -82,7 +92,7 @@ public partial class GalleryPage : UserControl
 
     private MenuItem Menu(string header, Func<GalleryPageViewModel, ICommand> pick)
     {
-        var item = new MenuItem { Header = header };
+        var item = new MenuItem { Header = UiLanguage.T(header), Tag = header };
         item.Click += (_, _) =>
         {
             if (_vm is null) return;
@@ -96,7 +106,7 @@ public partial class GalleryPage : UserControl
     private static Control AiMenuHeader()
     {
         var star = new TextBlock { Text = "✦", FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
-        var label = new TextBlock { Text = "AI 设计", FontWeight = FontWeight.SemiBold };
+        var label = new TextBlock { Text = UiLanguage.T("AI 设计"), FontWeight = FontWeight.SemiBold };
         label.Bind(TextBlock.ForegroundProperty, new DynamicResourceExtension("TextOnAccentBrush"));
         star.Bind(TextBlock.ForegroundProperty, new DynamicResourceExtension("TextOnAccentBrush"));
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DxWorkbench.App.Services;
 using Avalonia.Interactivity;
 
 namespace DxWorkbench.App.Views.Dialogs;
@@ -18,16 +19,16 @@ public partial class AccountDialog : Window
         string? username, bool enabled, bool isNew, bool passwordSet = false)
     {
         var dlg = new AccountDialog();
-        dlg.HeaderText.Text = isNew ? "添加账号" : "编辑账号";
+        dlg.HeaderText.Text = UiLanguage.T(isNew ? "添加账号" : "编辑账号");
         dlg.LabelBox.Text = label ?? "";
         dlg.UserBox.Text = username ?? "";
         dlg.EnabledBox.IsChecked = enabled;
         if (isNew)
-            dlg.PassBox.Watermark = "登录密码（可留空，之后再填）";
+            dlg.PassBox.Watermark = UiLanguage.T("登录密码（可留空，之后再填）");
         else
-            dlg.PassBox.Watermark = passwordSet
+            dlg.PassBox.Watermark = UiLanguage.T(passwordSet
                 ? "已保存密码，留空表示不修改"
-                : "还没有密码，留空表示暂不设置";
+                : "还没有密码，留空表示暂不设置");
 
         var ok = await dlg.ShowDialog<bool>(owner);
         return ok ? dlg.Result : null;
@@ -38,7 +39,7 @@ public partial class AccountDialog : Window
         var username = (UserBox.Text ?? "").Trim();
         if (username.Length == 0)
         {
-            HintText.Text = "账号不能为空，请填写手机号或邮箱。";
+            HintText.Text = UiLanguage.T("账号不能为空，请填写手机号或邮箱。");
             HintText.Foreground = Services.ThemeService.Brush("DangerBrush");
             UserBox.Focus();
             return;

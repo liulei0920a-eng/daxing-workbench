@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:l="using:DxWorkbench.App.Services"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DxWorkbench.App.ViewModels"
              x:Class="DxWorkbench.App.Views.Pages.TableView"
@@ -16,8 +16,8 @@
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <TextBlock Text="{Binding}" Width="128" Margin="10,0,0,0" FontSize="11.5"
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{l:Translate {Binding .}}" Width="128" Margin="10,0,0,0" FontSize="11.5"
                            FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"
                            TextTrimming="CharacterEllipsis" />
               </DataTemplate>

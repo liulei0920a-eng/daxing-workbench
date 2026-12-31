@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DxWorkbench.App.Services;
 using Avalonia.Interactivity;
 
 namespace DxWorkbench.App.Views.Dialogs;
@@ -47,7 +48,7 @@ public partial class PortalAccountDialog : Window
         bool isNew, bool passwordSet = false)
     {
         var dlg = new PortalAccountDialog { _isNew = isNew, _passwordSet = passwordSet };
-        dlg.HeaderText.Text = isNew ? "添加网站后台账号" : "编辑网站后台账号";
+        dlg.HeaderText.Text = UiLanguage.T(isNew ? "添加网站后台账号" : "编辑网站后台账号");
         dlg.LabelBox.Text = label ?? "";
         dlg.PortalBox.Text = portal ?? "";
         dlg.UserBox.Text = username ?? "";
@@ -55,11 +56,11 @@ public partial class PortalAccountDialog : Window
         dlg.AccountBox.Text = account ?? "";
         dlg.CategoryBox.Text = category ?? "";
         dlg.EnabledBox.IsChecked = enabled;
-        dlg.PassBox.Watermark = isNew
+        dlg.PassBox.Watermark = UiLanguage.T(isNew
             ? "登录密码（用于自动登录，必填）"
             : passwordSet
                 ? "已保存密码，留空表示不修改"
-                : "还没有密码，请填写登录密码";
+                : "还没有密码，请填写登录密码");
         var ok = await dlg.ShowDialog<bool>(owner);
         return ok ? dlg.Result : null;
     }
@@ -71,7 +72,7 @@ public partial class PortalAccountDialog : Window
             AccountBox.Text, CategoryBox.Text, _isNew, _passwordSet);
         if (error is not null)
         {
-            HintText.Text = error;
+            HintText.Text = UiLanguage.T(error);
             HintText.Foreground = Services.ThemeService.Brush("DangerBrush");
             if (error.Contains("密码", StringComparison.Ordinal)) PassBox.Focus();
             else if (error.Contains("账号", StringComparison.Ordinal)) UserBox.Focus();

@@ -48,7 +48,7 @@
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
               <TextBox Grid.Column="0" Text="{Binding SearchText}" Watermark="{DynamicResource Loc.FindInDocument}"/>
-              <TextBlock Grid.Column="1" Text="{Binding HitText}" VerticalAlignment="Center"
+              <TextBlock Grid.Column="1" Text="{l:Translate {Binding HitText}}" VerticalAlignment="Center"
                          Classes="muted" IsVisible="{Binding HasHits}"/>
               <Button Grid.Column="2" Classes="ghost" Content="{DynamicResource Loc.Next3}" Command="{Binding NextHitCommand}"
                       IsEnabled="{Binding HasHits}"/>
@@ -59,7 +59,7 @@
               <Button Content="{DynamicResource Loc.SaveLocally2}" Command="{Binding SaveLocalCommand}"/>
               <Button Content="{DynamicResource Loc.Preview}" Command="{Binding PreviewLocalCommand}"/>
             </WrapPanel>
-            <TextBlock Text="{Binding VersionText}" Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Text="{l:Translate {Binding VersionText}}" Classes="muted" TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
 
@@ -74,7 +74,7 @@
         <Border Grid.Row="2" Padding="12,8" BorderThickness="0,1,0,0"
                 BorderBrush="{DynamicResource BorderBrush}">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Grid.Column="0" Text="{Binding Status}" Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Grid.Column="0" Text="{l:Translate {Binding Status}}" Classes="muted" TextWrapping="Wrap"/>
             <TextBlock Grid.Column="1" Text="{l:Translate {Binding LineCount, StringFormat='共 {0} 行'}}"
                        Classes="muted"/>
           </Grid>

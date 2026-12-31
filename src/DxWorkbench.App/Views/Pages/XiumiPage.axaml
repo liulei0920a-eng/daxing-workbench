@@ -9,7 +9,7 @@
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Spacing="4">
               <TextBlock Text="{DynamicResource Loc.Activity}" Classes="h2" />
-              <TextBlock Text="{Binding WorkflowStatus}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Text="{l:Translate {Binding WorkflowStatus}}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
               <Button Content="{DynamicResource Loc.CloseXiumi}" Command="{Binding RunCommand}" CommandParameter="close" />
@@ -29,7 +29,7 @@
               <TextBlock Text="{DynamicResource Loc.XiumiAccounts}" Classes="h2" />
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <TextBlock Text="{DynamicResource Loc.DoubleClickARowToEdit}" Classes="label" FontSize="11.5" Opacity="0.72" />
-                <TextBlock Text="{Binding AccountCountText}" Classes="label" VerticalAlignment="Center" />
+                <TextBlock Text="{l:Translate {Binding AccountCountText}}" Classes="label" VerticalAlignment="Center" />
               </StackPanel>
             </Grid>
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="18,0,18,14">
@@ -59,7 +59,7 @@
                           <TextBlock Grid.Column="3" Text="{l:Translate {Binding PasswordText}}" FontSize="12.5"
                                      FontWeight="{Binding PasswordWeight}" VerticalAlignment="Center"
                                      Foreground="{Binding PasswordBrush}"
-                                     ToolTip.Tip="{Binding PasswordTip}" />
+                                     ToolTip.Tip="{l:Translate {Binding PasswordTip}}" />
                         </Grid>
                       </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -83,10 +83,10 @@
               <TextBlock Text="{DynamicResource Loc.WebsiteAccount}" Classes="h2" />
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <TextBlock Text="{DynamicResource Loc.DoubleClickToEditRightClick}" Classes="label" FontSize="11.5" Opacity="0.72" />
-                <TextBlock Text="{Binding PortalAccountCountText}" Classes="label" VerticalAlignment="Center" />
+                <TextBlock Text="{l:Translate {Binding PortalAccountCountText}}" Classes="label" VerticalAlignment="Center" />
               </StackPanel>
             </Grid>
-            <TextBlock Grid.Row="1" Text="{Binding PortalSelectionText}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="18,0,18,8" />
+            <TextBlock Grid.Row="1" Text="{l:Translate {Binding PortalSelectionText}}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="18,0,18,8" />
             <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="18,0,18,12">
               <Border Classes="table" MinHeight="132">
                 <Grid RowDefinitions="Auto,*">
@@ -117,19 +117,19 @@
                       <DataTemplate x:DataType="vm:PortalAccountRow">
                         <Grid ColumnDefinitions="0.85*,1.25*,1.05*,64,1.05*,0.95*,56,64">
                           <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
-                          <TextBlock Grid.Column="1" Text="{Binding PortalText}" Classes="mono" FontSize="11.5"
-                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PortalText}" />
+                          <TextBlock Grid.Column="1" Text="{l:Translate {Binding Portal}, EmptyLabel=（留空）}" Classes="mono" FontSize="11.5"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:Translate {Binding Portal}, EmptyLabel=（留空）}" />
                           <TextBlock Grid.Column="2" Text="{Binding Username}" Classes="mono" FontSize="11.5"
                                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Username}" />
-                          <TextBlock Grid.Column="3" Text="{Binding Lang}" FontSize="11.5" VerticalAlignment="Center" ToolTip.Tip="{Binding LangText}" />
-                          <TextBlock Grid.Column="4" Text="{Binding TargetAccountText}" FontSize="11.5"
-                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TargetAccountText}" />
-                          <TextBlock Grid.Column="5" Text="{Binding CategoryText}" FontSize="11.5"
-                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CategoryText}" />
+                          <TextBlock Grid.Column="3" Text="{l:Translate {Binding Lang}}" FontSize="11.5" VerticalAlignment="Center" ToolTip.Tip="{l:Translate {Binding LangText}}" />
+                          <TextBlock Grid.Column="4" Text="{l:Translate {Binding TargetAccount}, EmptyLabel=（未设置）}" FontSize="11.5"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:Translate {Binding TargetAccount}, EmptyLabel=（未设置）}" />
+                          <TextBlock Grid.Column="5" Text="{l:Translate {Binding Category}, EmptyLabel=（未设置）}" FontSize="11.5"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:Translate {Binding Category}, EmptyLabel=（未设置）}" />
                           <TextBlock Grid.Column="6" Text="{l:Translate {Binding StateText}}" FontSize="11.5" VerticalAlignment="Center" Foreground="{Binding StateBrush}" />
                           <TextBlock Grid.Column="7" Text="{l:Translate {Binding PasswordText}}" FontSize="11.5"
                                      FontWeight="{Binding PasswordWeight}" VerticalAlignment="Center"
-                                     Foreground="{Binding PasswordBrush}" ToolTip.Tip="{Binding PasswordTip}" />
+                                     Foreground="{Binding PasswordBrush}" ToolTip.Tip="{l:Translate {Binding PasswordTip}}" />
                         </Grid>
                       </DataTemplate>
                     </ListBox.ItemTemplate>

@@ -304,6 +304,18 @@ public class PluginDevSkillTests
             Assert.Equal("我的草稿 / draft", model.Draft);
             Assert.Equal("发现", model.Filter);
             Assert.Equal("3 found · 2 installed · 1 available to update", UiLanguage.T("找到 3 个 · 已安装 2 个 · 可更新 1 个"));
+            // Composite status/dialog text that previously stayed Chinese in
+            // English mode: exact phrases, counts and punctuation normalize,
+            // while user-chosen names inside the sentence are preserved.
+            Assert.Equal("Read failed: File does not exist", UiLanguage.T("读取失败：文件不存在"));
+            Assert.Equal("Saving…", UiLanguage.T("正在保存…"));
+            Assert.Equal("3 in total · 2 enabled", UiLanguage.T("共 3 个账号 · 2 个启用"));
+            Assert.Equal("12 in total", UiLanguage.T("共 12 条记录"));
+            Assert.Equal("Contains 4 folders", UiLanguage.T("包含 4 个文件夹"));
+            Assert.Equal("Step 2 of 3 · Processing", UiLanguage.T("第 2 步，共 3 步 · 正在处理"));
+            Assert.Equal("Delete account “我的主号”?", UiLanguage.T("删除账号「我的主号」？"));
+            Assert.Equal("Delete account “工作区 · 3 个账号”?", UiLanguage.T("删除账号「工作区 · 3 个账号」？"));
+            Assert.Equal("Top-level menu", UiLanguage.T("一级菜单"));
             language.Apply(app, false);
             language.Initialize(app);
             Assert.True(language.English);

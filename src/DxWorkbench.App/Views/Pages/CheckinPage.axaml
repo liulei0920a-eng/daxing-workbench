@@ -24,9 +24,9 @@
         <StackPanel Spacing="12">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
             <TextBlock Text="{DynamicResource Loc.Schedule}" Classes="h2" />
-            <TextBlock Grid.Column="1" Text="{Binding ScheduleText}" Classes="label"
+            <TextBlock Grid.Column="1" Text="{l:Translate {Binding ScheduleText}}" Classes="label"
                        HorizontalAlignment="Right" VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ScheduleText}" />
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{l:Translate {Binding ScheduleText}}" />
           </Grid>
 
           <CheckBox Content="{DynamicResource Loc.EnableDailyCheckIn}" IsChecked="{Binding Enabled}" />
@@ -60,7 +60,7 @@
             <TextBlock Text="{DynamicResource Loc.Accounts}" Classes="h2" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
               <TextBlock Text="{DynamicResource Loc.DoubleClickARowToEdit}" Classes="label" FontSize="11.5" Opacity="0.72" />
-              <TextBlock Text="{Binding AccountCountText}" Classes="label" VerticalAlignment="Center" />
+              <TextBlock Text="{l:Translate {Binding AccountCountText}}" Classes="label" VerticalAlignment="Center" />
             </StackPanel>
           </Grid>
 
@@ -92,7 +92,7 @@
                         <TextBlock Grid.Column="3" Text="{l:Translate {Binding PasswordText}}" FontSize="12.5"
                                    FontWeight="{Binding PasswordWeight}" VerticalAlignment="Center"
                                    Foreground="{Binding PasswordBrush}"
-                                   ToolTip.Tip="{Binding PasswordTip}" />
+                                   ToolTip.Tip="{l:Translate {Binding PasswordTip}}" />
                       </Grid>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
@@ -117,12 +117,12 @@
         <Button Classes="ghost" Name="SaveBtn" Content="{DynamicResource Loc.SaveSettings}" Command="{Binding SaveCommand}" />
         <Button Classes="ghost" Content="{DynamicResource Loc.ViewLog}" Command="{Binding OpenLogCommand}" />
         </WrapPanel>
-        <TextBlock Text="{Binding Status}" Classes="label" TextWrapping="Wrap" />
+        <TextBlock Text="{l:Translate {Binding Status}}" Classes="label" TextWrapping="Wrap" />
       </StackPanel>
 
       <Border Classes="card" Padding="16,14">
         <StackPanel Spacing="4">
-          <TextBlock Text="{Binding TodayText}" Classes="value" />
+          <TextBlock Text="{l:Translate {Binding TodayText}}" Classes="value" />
           <TextBlock Text="{DynamicResource Loc.TheBackendHandlesSchedulingAccountsAnd}"
                      Classes="label" FontSize="11.5" TextWrapping="Wrap"
                      Foreground="{DynamicResource TextTertiaryBrush}" />

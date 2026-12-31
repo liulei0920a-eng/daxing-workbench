@@ -19,7 +19,7 @@
             <WrapPanel>
               <CheckBox Content="{DynamicResource Loc.IncludeSubfolders}" IsChecked="{Binding Recursive}" IsEnabled="{Binding IsIdle}" Margin="0,0,16,0" />
               <Button Content="{DynamicResource Loc.CountImages}" Command="{Binding PreviewCommand}" IsEnabled="{Binding IsIdle}" Classes="ghost" />
-              <TextBlock Text="{Binding Summary}" Classes="label" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" />
+              <TextBlock Text="{l:Translate {Binding Summary}}" Classes="label" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" />
             </WrapPanel>
           </StackPanel>
         </Border>
@@ -53,15 +53,15 @@
           </StackPanel>
         </Border>
         <Border Classes="card" Padding="12" IsVisible="{Binding HasWarnings}">
-          <TextBlock Text="{Binding Warnings}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+          <TextBlock Text="{l:Translate {Binding Warnings}}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
         </Border>
         <ListBox ItemsSource="{Binding Rows}" Height="160" Classes="plain">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:ImageBatchRow">
               <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="6,4" ToolTip.Tip="{Binding Path}">
                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="1" Text="{Binding Status}" Margin="12,0,0,0" Classes="label" />
-                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Detail}" Classes="label" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{l:Translate {Binding Status}}" Margin="12,0,0,0" Classes="label" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{l:Translate {Binding Detail}}" Classes="label" FontSize="11.5" TextTrimming="CharacterEllipsis" />
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -70,7 +70,7 @@
     </ScrollViewer>
     <StackPanel Grid.Row="1" Spacing="8">
       <ProgressBar Value="{Binding Progress}" Maximum="100" Height="5" />
-      <TextBlock Text="{Binding Status}" Classes="label" TextWrapping="Wrap" MaxHeight="48" />
+      <TextBlock Text="{l:Translate {Binding Status}}" Classes="label" TextWrapping="Wrap" MaxHeight="48" />
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
         <Button Content="{DynamicResource Loc.OpenOutput}" Classes="ghost" Command="{Binding OpenOutputCommand}" IsEnabled="{Binding HasResult}" HorizontalAlignment="Left" />
         <Button Grid.Column="1" Content="{DynamicResource Loc.Stop}" Classes="ghost" Command="{Binding CancelCommand}" IsEnabled="{Binding CanCancel}" />

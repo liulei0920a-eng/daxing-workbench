@@ -6,7 +6,7 @@
       <StackPanel Spacing="14">
         <Border Classes="card">
           <StackPanel Spacing="14">
-            <TextBlock Text="{Binding Card.Description}" TextWrapping="Wrap"/>
+            <TextBlock Text="{l:Translate {Binding Card.Description}}" TextWrapping="Wrap"/>
             <StackPanel IsVisible="{Binding IsHelp}" Spacing="10">
               <TextBlock Text="{DynamicResource Loc.RunThisCommandInATerminal}" Classes="label"/>
               <Border Classes="panel"><SelectableTextBlock Text="DxCore --mode schema --module toolbox" Classes="mono"/></Border>
@@ -24,16 +24,16 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:InputField">
                     <StackPanel Width="226" Spacing="5">
-                      <TextBlock Classes="label" Text="{Binding DisplayLabel}" TextWrapping="Wrap"/>
+                      <TextBlock Classes="label" Text="{l:Translate {Binding DisplayLabel}}" TextWrapping="Wrap"/>
                       <TextBox IsVisible="{Binding !IsSelect}" Text="{Binding Value}" MaxLength="{Binding MaxLength}"
-                               Watermark="{Binding Hint}" AcceptsReturn="{Binding IsRows}" TextWrapping="Wrap"/>
+                               Watermark="{l:Translate {Binding Hint}}" AcceptsReturn="{Binding IsRows}" TextWrapping="Wrap"/>
                       <ComboBox IsVisible="{Binding IsSelect}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Value, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
                     </StackPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <TextBox MinHeight="130" MaxHeight="280" IsVisible="{Binding UsesText}" Text="{Binding Input}"
-                       Watermark="{Binding Hint}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="32000"/>
+                       Watermark="{l:Translate {Binding Hint}}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="32000"/>
               <WrapPanel ItemSpacing="8" LineSpacing="6">
                 <Button Content="{l:Translate {Binding RunText}}" Command="{Binding InvokeCommand}" Classes="primary"/>
                 <Button Content="{DynamicResource Loc.CalculateSave}" IsVisible="{Binding InstalledForm}" Command="{Binding RecordsCommand}" CommandParameter="save"/>
@@ -48,7 +48,7 @@
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Classes="h2" Text="{DynamicResource Loc.Result}"/>
-              <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Status}"/>
+              <TextBlock Grid.Column="1" Classes="muted" Text="{l:Translate {Binding Status}}"/>
             </Grid>
             <SelectableTextBlock Text="{Binding Report}" TextWrapping="Wrap"/>
           </StackPanel>

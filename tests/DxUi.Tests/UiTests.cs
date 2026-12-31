@@ -1535,6 +1535,60 @@ public class UiTests
         }
     }
 
+    [AvaloniaFact]
+    public void TopLanguageSwitchIsVisibleAndSyncsWithStatusBarSwitch()
+    {
+        Theme(false);
+        var vm = new MainWindowViewModel();
+        foreach (var nav in vm.AllPageLeaves) nav.Page.Loaded = true;
+        var original = new MainWindow { DataContext = vm };
+        var content = (Control)original.Content!;
+        original.Content = null;
+        var window = new Window { DataContext = vm, Content = content, Width = 1080, Height = 720 };
+        try
+        {
+            if (UiLanguage.Instance.English) UiLanguage.Instance.Toggle();
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var top = window.GetVisualDescendants().OfType<Button>()
+                .Single(button => button.Name == "TopLanguageSwitch");
+            var bottom = window.GetVisualDescendants().OfType<Button>()
+                .Single(button => button.Name == "LanguageSwitch");
+            Assert.True(top.IsEffectivelyVisible);
+            Assert.True(bottom.IsEffectivelyVisible);
+            Assert.Equal("English", top.Content);
+            Assert.Equal("English", bottom.Content);
+            var topOrigin = top.TranslatePoint(default, window)!.Value;
+            Assert.True(topOrigin.Y < 60, $"Top language switch is not in the top bar: y={topOrigin.Y}");
+            Assert.True(topOrigin.X + top.Bounds.Width <= window.ClientSize.Width + 1,
+                "Top language switch is clipped at 1080 width");
+            var menu = window.GetVisualDescendants().OfType<ListBox>()
+                .Single(list => list.Name == "PageMenu");
+            var menuOrigin = menu.TranslatePoint(default, window)!.Value;
+            Assert.True(menuOrigin.X + menu.Bounds.Width <= topOrigin.X + 1,
+                "Top language switch overlaps the page navigation at 1080 width");
+
+            top.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(UiLanguage.Instance.English);
+            Assert.Equal("简体中文", top.Content);
+            Assert.Equal("简体中文", bottom.Content);
+
+            bottom.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(UiLanguage.Instance.English);
+            Assert.Equal("English", top.Content);
+            Assert.Equal("English", bottom.Content);
+        }
+        finally
+        {
+            if (UiLanguage.Instance.English) UiLanguage.Instance.Toggle();
+            window.Close();
+            vm.Shutdown();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -1633,6 +1687,40 @@ public class UiTests
                 Save(host, label);
             }
             finally { host.Close(); }
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task PortalAccountLanguageChangeOnlyTranslatesEmptyFields()
+    {
+        Theme(false);
+        await using var backend = new BackendClient();
+        using var rpc = new Rpc(backend);
+        using var vm = new XiumiPageViewModel(rpc);
+        var row = new PortalAccountRow { Portal = "https://demo.example/工作区", TargetAccount = "开发文档" };
+        vm.PortalAccounts.Add(row);
+        var page = new XiumiPage { DataContext = vm };
+        var host = new Window { Width = 1280, Height = 880, Content = page };
+        var language = UiLanguage.Instance;
+        var original = language.English;
+        try
+        {
+            host.Show();
+            language.Apply(Application.Current!, true);
+            Dispatcher.UIThread.RunJobs();
+            host.UpdateLayout();
+            var labels = page.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible);
+            Assert.Contains(labels, t => t.Text == row.Portal);
+            Assert.Contains(labels, t => t.Text == "开发文档");
+            Assert.Contains(labels, t => t.Text == "(Not set)");
+            row.Category = "我的工作区";
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains(labels, t => t.Text == "我的工作区");
+        }
+        finally
+        {
+            language.Apply(Application.Current!, original);
+            host.Close();
         }
     }
 
@@ -2170,9 +2258,22 @@ public class UiTests
             Assert.DoesNotContain(entries, entry => entry.IsChecked);
             Assert.Null(vm.SelectedNav);
             Assert.Equal(new[] { "workspace", "tasks", "plugin-pages", "update" }, vm.NavItems.Select(nav => nav.Key));
+
+            // macOS hides the in-window top bar, so the native View menu must
+            // offer the same language switch as the top/status bars.
+            var view = Assert.IsType<NativeMenuItem>(menu.Items[1]);
+            var language = view.Menu!.Items.Cast<NativeMenuItem>().Last();
+            Assert.Equal(UiLanguage.Instance.English ? "简体中文" : "English", language.Header);
+            var wasEnglish = UiLanguage.Instance.English;
+            language.Command!.Execute(null);
+            Assert.Equal(!wasEnglish, UiLanguage.Instance.English);
+            Assert.Equal(wasEnglish ? "English" : "简体中文", language.Header);
+            language.Command!.Execute(null);
+            Assert.Equal(wasEnglish, UiLanguage.Instance.English);
         }
         finally
         {
+            if (UiLanguage.Instance.English) UiLanguage.Instance.Toggle();
             vm.Shutdown();
             MenuSettingsService.Reset();
         }
