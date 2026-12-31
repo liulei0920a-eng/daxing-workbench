@@ -166,16 +166,18 @@ def main():
     print(f"代码包（环境版本 {version.ENV_VERSION}）：")
     for name, sz, cnt in made:
         print(f"  {name.name}: {sz/1024/1024:.1f}MB, {cnt} 个文件")
-    # 代码包生成后先写一份签名清单；若随后打 Setup.exe，make_installer 会重写清单绑定全部资产。
+    if args.full:
+        build_parts(files)
+    else:
+        print("未指定 --full，不打完整分卷")
+    # 所有分卷生成后再签名，在线更新清单只绑定实际下载的代码包。
     if not args.defer_signing:
         import release_sign
         manifest = release_sign.record_asset_manifest(OUT, "windows", "win-x64", VERSION, version.APP_BUILD)
         print(f"签名校验清单：{manifest.name}")
 
-    if not args.full:
-        print("未指定 --full，不打完整分卷（老版本更新器用不到）")
-        return
 
+def build_parts(files):
     for limit_raw in (220, 200, 180, 160, 140, 120, 100, 80):
         groups = group_by(files, limit_raw * 1024 * 1024)
         made = build(groups)

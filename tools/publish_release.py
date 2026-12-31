@@ -251,11 +251,7 @@ def main():
     if not zips:
         sys.exit(f"{OUT} 里没有分卷，请先运行 tools/make_release.py")
     import release_sign
-    manifest_asset = release_sign.manifest_path(OUT, VERSION, "windows")
-    if not manifest_asset.is_file():
-        sys.exit(f"缺少签名校验清单 {manifest_asset.name}，请先运行 tools/make_release.py / make_installer.py")
-    release_sign.verify_asset_manifest(manifest_asset, OUT)
-    zips.append(manifest_asset)
+    zips.extend(release_sign.verify_windows_release(OUT, VERSION, zips))
 
     base = f"https://gitee.com/api/v5/repos/{OWNER}/{REPO}"
     # 先腾地方再传：配额满了的话创建发行版能成功、传附件才 400

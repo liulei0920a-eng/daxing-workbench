@@ -118,6 +118,10 @@ python tools/dev.py verify-release --manifest <release-manifest.json>
 
 上传脚本强制校验清单和干净源码树，源码或产物变化后必须重建。此检查不会上传、安装或覆盖正式程序。
 
+Windows 发布时，`DailyCheckin-<版本>-manifest.json` 只签在线更新实际下载的 `code.zip`，
+没有代码包时才签完整 ZIP 分卷。附带手动安装器或可选分卷时，另发 `DailyCheckin-<版本>-manifest-full.json`
+绑定全部 Windows 产物。两份清单不可互换。发布前用隔离缓存仅下载在线包，验证解压、安装前复核和损坏包拒绝逻辑。
+
 ## 本地业务数据库与远程同步
 
 本地资料库位于 `src/DxCore/Library`，商品、SKU、成本等业务模块在 `src/DxCore/Business`。

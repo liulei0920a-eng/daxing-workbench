@@ -346,30 +346,34 @@ internal sealed class PackageService
     {
         var assets = (info["assets"] as JsonArray ?? new JsonArray())
             .OfType<JsonObject>().ToList();
-        var ver = Str(info["version"]);
+        return PickArchives(assets, Str(info["version"]), a => Str(a["name"]));
+    }
 
+    // 下载和安装复核共用选择规则。旧签名清单还可能包含手动安装器和可选分卷。
+    private static List<T> PickArchives<T>(IEnumerable<T> assets, string ver, Func<T, string> name)
+    {
         // 新结构：单个代码包（环境包在另一个仓库，按需下载）
-        var code = assets.Where(a => CodeAssetRe.IsMatch(Str(a["name"]))).ToList();
+        var code = assets.Where(a => CodeAssetRe.IsMatch(name(a))).ToList();
         if (code.Count > 0)
         {
-            var same = code.Where(a => ver.Length > 0 && Str(a["name"]).Contains(ver)).ToList();
+            var same = code.Where(a => ver.Length > 0 && name(a).Contains(ver)).ToList();
             return (same.Count > 0 ? same : code)
-                .OrderBy(a => Str(a["name"]), StringComparer.Ordinal).ToList();
+                .OrderBy(name, StringComparer.Ordinal).ToList();
         }
 
         // 老结构：完整分卷
-        var parts = assets.Where(a => LegacyPartRe.IsMatch(Str(a["name"]))).ToList();
+        var parts = assets.Where(a => LegacyPartRe.IsMatch(name(a))).ToList();
         if (parts.Count == 0)
         {
             parts = assets.Where(a =>
             {
-                var n = Str(a["name"]).ToLowerInvariant();
+                var n = name(a).ToLowerInvariant();
                 return n.StartsWith("dailycheckin") && n.EndsWith(".zip");
             }).ToList();
         }
-        var sameVer = parts.Where(a => ver.Length > 0 && Str(a["name"]).Contains(ver)).ToList();
+        var sameVer = parts.Where(a => ver.Length > 0 && name(a).Contains(ver)).ToList();
         return (sameVer.Count > 0 ? sameVer : parts)
-            .OrderBy(a => Str(a["name"]), StringComparer.Ordinal).ToList();
+            .OrderBy(name, StringComparer.Ordinal).ToList();
     }
 
     private static List<JsonObject> PickEnvAssets(JsonObject info)
@@ -614,8 +618,15 @@ internal sealed class PackageService
             throw new UpdateException("待安装目录缺少版本信息，已阻止安装。", "format");
         var envelope = File.ReadAllText(manifestPath);
         var manifest = ReleaseSignature.VerifyEnvelope(envelope, version, "windows", "win-x64");
-        var versionDir = Path.GetDirectoryName(manifestPath)!;
-        foreach (var file in manifest.Files)
+        VerifyCachedArchives(Path.GetDirectoryName(manifestPath)!, manifest);
+    }
+
+    internal static void VerifyCachedArchives(string versionDir, ReleaseSignature.ReleasePayload manifest)
+    {
+        var archives = PickArchives(manifest.Files, manifest.Version, file => file.Name);
+        if (archives.Count == 0)
+            throw new UpdateException("签名清单缺少在线更新压缩包，已阻止安装。", "format");
+        foreach (var file in archives)
         {
             var path = Path.Combine(versionDir, file.Name);
             if (!File.Exists(path))

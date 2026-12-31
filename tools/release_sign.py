@@ -162,6 +162,33 @@ def manifest_path(out_dir: Path, version: str, platform: str, arch: str = "") ->
     return Path(out_dir) / f"DailyCheckin-{version}-manifest.json"
 
 
+def windows_manifests(out_dir, version, names):
+    """旧客户端会逐项校验在线清单。安装器、可选分卷只放在完整清单中。"""
+    prefix = f"DailyCheckin-{version}-"
+    code = prefix + "code.zip"
+    online = [code] if code in names else [n for n in names if n.endswith(".zip")]
+    result = {}
+    if online:
+        result[manifest_path(out_dir, version, "windows")] = online
+    if set(names) != set(online):
+        result[Path(out_dir) / (prefix + "manifest-full.json")] = names
+    return result
+
+
+def verify_windows_release(out_dir, version, assets):
+    names = sorted(p.name for p in assets)
+    manifests = windows_manifests(out_dir, version, names)
+    if manifest_path(out_dir, version, "windows") not in manifests:
+        raise ValueError("缺少 Windows 在线更新 ZIP")
+    for path, expected in manifests.items():
+        payload = verify_asset_manifest(path, out_dir)
+        if (payload.get("platform") != "windows" or payload.get("rid") != "win-x64"
+                or payload.get("version") != version
+                or sorted(item["name"] for item in payload["files"]) != expected):
+            raise ValueError(f"Windows 签名清单与发布文件不匹配：{path.name}")
+    return list(manifests)
+
+
 def record_asset_manifest(out_dir, platform, rid, version, build, arch: str = "") -> Path:
     """把发行版实际产物绑定进签名清单并写入 out_dir。"""
     out_dir = Path(out_dir).resolve()
@@ -175,6 +202,8 @@ def record_asset_manifest(out_dir, platform, rid, version, build, arch: str = ""
         if not p.name.startswith(f"DailyCheckin-{version}-"):
             continue
         if p.suffix not in {".zip", ".exe", ".dmg"}:
+            continue
+        if platform == "windows" and p.suffix != ".zip" and p.name != f"DailyCheckin-{version}-Setup.exe":
             continue
         if platform == "macos":
             if not (p.name.startswith(f"DailyCheckin-{version}-{arch}") or p.name == f"DailyCheckin-{version}-code.zip"):
@@ -190,13 +219,18 @@ def record_asset_manifest(out_dir, platform, rid, version, build, arch: str = ""
             for block in iter(lambda: fh.read(1024 * 1024), b""):
                 h.update(block)
         files.append({"name": name, "size": p.stat().st_size, "sha256": h.hexdigest()})
-    payload = {"schema": SCHEMA, "version": version, "platform": platform, "rid": rid, "files": files}
-    envelope = make_envelope(payload)
-    # Fail the build before writing a manifest the configured public key cannot verify.
-    check_envelope(envelope)
-    target = manifest_path(out_dir, version, platform, arch or rid.removeprefix("osx-"))
-    target.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return target
+    manifests = (windows_manifests(out_dir, version, names) if platform == "windows"
+                 else {manifest_path(out_dir, version, platform, arch or rid.removeprefix("osx-")): names})
+    signed = {}
+    for target, selected in manifests.items():
+        payload = {"schema": SCHEMA, "version": version, "platform": platform, "rid": rid,
+                   "files": [f for f in files if f["name"] in selected]}
+        envelope = make_envelope(payload)
+        check_envelope(envelope)
+        signed[target] = envelope
+    for target, envelope in signed.items():
+        target.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return next(iter(signed))
 
 
 def verify_asset_manifest(path, out_dir) -> dict:

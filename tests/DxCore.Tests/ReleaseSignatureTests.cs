@@ -75,6 +75,39 @@ public sealed class ReleaseSignatureTests
     }
 
     [Fact]
+    public void InstallationRechecksOnlyOnlineArchivesAndFailsClosed()
+    {
+        var dir = Directory.CreateTempSubdirectory("dx-archives-");
+        try
+        {
+            var data = Encoding.UTF8.GetBytes("code");
+            ReleaseSignature.ReleaseFile FileEntry(string suffix) =>
+                new($"DailyCheckin-2.4.20-{suffix}", data.Length, HexSha256(data));
+            void Verify(params ReleaseSignature.ReleaseFile[] files) =>
+                PackageService.VerifyCachedArchives(dir.FullName, new(1, "2.4.20", "windows", "win-x64", files));
+
+            var code = FileEntry("code.zip");
+            var setup = FileEntry("Setup.exe");
+            var first = FileEntry("part1of2.zip");
+            var second = FileEntry("part2of2.zip");
+            Assert.Throws<UpdateException>(() => Verify(setup));
+            Assert.Throws<UpdateException>(() => Verify(setup, code));
+            var zip = Path.Combine(dir.FullName, code.Name);
+            File.WriteAllBytes(zip, data);
+            Verify(setup, code);
+            Verify(first, second, code, setup);
+            File.WriteAllText(zip, "fake");
+            Assert.Throws<UpdateException>(() => Verify(setup, code));
+
+            File.WriteAllBytes(Path.Combine(dir.FullName, first.Name), data);
+            Assert.Throws<UpdateException>(() => Verify(first, second, setup));
+            File.WriteAllBytes(Path.Combine(dir.FullName, second.Name), data);
+            Verify(first, second, setup);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public void ProductionSignedFixtureVerifiesWithEmbeddedPublicKey()
     {
         const string env = """{"schema":1,"payload":"eyJmaWxlcyI6W3sibmFtZSI6ImEuemlwIiwic2hhMjU2IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNpemUiOjN9XSwicGxhdGZvcm0iOiJ3aW5kb3dzIiwicmlkIjoid2luLXg2NCIsInNjaGVtYSI6MSwidmVyc2lvbiI6IjkuOS45In0=","signature":{"alg":"rsa-pss-sha256","key_id":"dx-release-2026-12-open","value":"YARbqN4TA9h6LaVRj2G3YPDpm6GJm9ij4bg4+7gNnfH+N0lK9FcqRM13UlzOQj58v31Pc/5SqmvP96qI0IGvwLMRncU+URS2lTuEW0Jp2tgHXMrg0c4FvXrrgbhZau8yvIDvayIc2Hxrhy+PiBAgFU+CkKkVUqhvYfiwWIoeWngBNMqPnJuv6Ce2GatkeS+XE4SFG1e/BLR1oKeAXJZpakfXK8raSd6SGE5a1NjIaRMUO+mVHK/56homlaB1cJ2np9cE8EUSIndrIPFebcc/3leLfWYbE1xQVXUwLILT3gXQblfMoh46/4gbgJ8ejpo2k4nCYIbR4G+g8A8eBF/Lsvnlqc5B2j9s5MSmRcllwECu50DWeh/vNAkLl8tg+Y9BTVOcz2SCDcOHm8ufk1TsqaENWANH4R9HNOG4GWYvLhTa0EOLXyntly9ItgwL6RrGQDdIfDb/hRY7C2pN0UCIBE4CEOzm1wlbt3XbnHYuVwkj6q7FJiZgFXdalTiCCP31"}}""";
