@@ -2267,9 +2267,16 @@ public class UiTests
             var wasEnglish = UiLanguage.Instance.English;
             language.Command!.Execute(null);
             Assert.Equal(!wasEnglish, UiLanguage.Instance.English);
-            Assert.Equal(wasEnglish ? "English" : "简体中文", language.Header);
-            language.Command!.Execute(null);
+            Assert.Same(menu, NativeMenu.GetMenu(window));
+            Assert.Equal(new[] { "Workspace", "View" }, menu.Items.Cast<NativeMenuItem>().Select(i => i.Header));
+            var translatedView = Assert.IsType<NativeMenuItem>(menu.Items[1]);
+            Assert.NotSame(view, translatedView);
+            var switchBack = translatedView.Menu!.Items.Cast<NativeMenuItem>().Last();
+            Assert.Equal("简体中文", switchBack.Header);
+            switchBack.Command!.Execute(null);
             Assert.Equal(wasEnglish, UiLanguage.Instance.English);
+            Assert.Equal(new[] { "工作区", "视图" }, menu.Items.Cast<NativeMenuItem>().Select(i => i.Header));
+            Assert.IsType<GalleryPageViewModel>(vm.CurrentPage);
         }
         finally
         {

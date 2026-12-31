@@ -100,23 +100,8 @@ public partial class MainWindow : Window
     internal void UseNativeNavigation(MainWindowViewModel vm)
     {
         var entries = new Dictionary<NavItem, NativeMenuItem>();
-        var workspaceRoot = new NativeMenuItem("工作区");
-        var log = new NativeMenuItem(UiLanguage.T(vm.LogToggleText)) { Command = vm.ToggleLogCommand };
-        var theme = new NativeMenuItem(UiLanguage.T(vm.ThemeLabel)) { Command = vm.CycleThemeCommand };
-        // macOS hides the in-window top bar, so the language switch must also
-        // live in the native menu or it is only reachable from the status bar.
-        var language = new NativeMenuItem(UiLanguage.Instance.English ? "简体中文" : "English")
-        {
-            Command = new RelayCommand(ToggleLanguage)
-        };
-        var view = new NativeMenu
-        {
-            new NativeMenuItem("刷新当前页面") { Command = vm.ReloadPageCommand },
-            theme,
-            log,
-            new NativeMenuItem("打开数据目录") { Command = vm.OpenDataDirCommand },
-            language
-        };
+        var root = new NativeMenu();
+        NativeMenuItem workspaceRoot = null!, log = null!, theme = null!;
 
         void RebuildPages()
         {
@@ -175,23 +160,35 @@ public partial class MainWindow : Window
                     : ReferenceEquals(nav.Page, vm.CurrentPage);
         }
 
-        var viewRoot = new NativeMenuItem("视图") { Menu = view };
         void TranslateMenu(object? sender, System.ComponentModel.PropertyChangedEventArgs? e)
         {
-            workspaceRoot.Header = UiLanguage.T("工作区");
-            viewRoot.Header = UiLanguage.T("视图");
-            ((NativeMenuItem)view.Items[0]).Header = UiLanguage.T("刷新当前页面");
-            ((NativeMenuItem)view.Items[3]).Header = UiLanguage.T("打开数据目录");
-            theme.Header = UiLanguage.T(vm.ThemeLabel);
-            log.Header = UiLanguage.T(vm.LogToggleText);
-            language.Header = UiLanguage.Instance.English ? "简体中文" : "English";
+            // AppKit retains top-level menu titles when only the headers change.
+            // Replace the tree on a language change, preserving the current page.
+            workspaceRoot = new NativeMenuItem(UiLanguage.T("工作区"));
+            log = new NativeMenuItem(UiLanguage.T(vm.LogToggleText)) { Command = vm.ToggleLogCommand };
+            theme = new NativeMenuItem(UiLanguage.T(vm.ThemeLabel)) { Command = vm.CycleThemeCommand };
+            var view = new NativeMenu
+            {
+                new NativeMenuItem(UiLanguage.T("刷新当前页面")) { Command = vm.ReloadPageCommand },
+                theme,
+                log,
+                new NativeMenuItem(UiLanguage.T("打开数据目录")) { Command = vm.OpenDataDirCommand },
+                new NativeMenuItem(UiLanguage.Instance.English ? "简体中文" : "English")
+                {
+                    Command = new RelayCommand(ToggleLanguage)
+                }
+            };
+            var viewRoot = new NativeMenuItem(UiLanguage.T("视图")) { Menu = view };
             RebuildPages();
             UpdateSelectedPage();
+            root.Items.Clear();
+            root.Add(workspaceRoot);
+            root.Add(viewRoot);
         }
         TranslateMenu(null, null);
+        NativeMenu.SetMenu(this, root);
         UiLanguage.Instance.PropertyChanged += TranslateMenu;
         Closed += (_, _) => UiLanguage.Instance.PropertyChanged -= TranslateMenu;
-        NativeMenu.SetMenu(this, new NativeMenu { workspaceRoot, viewRoot });
         WindowNavigation.IsVisible = false;
 
         vm.PropertyChanged += (_, e) =>
