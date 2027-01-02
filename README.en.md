@@ -1,10 +1,10 @@
 # Daxing Workbench · 大星网络工作台
 
-[简体中文](README.md) · **English**　|　[Marketplace](https://liulei0920a-eng.github.io/workbench-market/) · [Build a plugin](docs/plugins.en.md) · [Contribute](CONTRIBUTING.en.md)
+[简体中文](README.md) · **English**　|　[Official website](https://52agent.cn) · [Marketplace](https://liulei0920a-eng.github.io/workbench-market/) · [Build a plugin](docs/plugins.en.md) · [Contribute](CONTRIBUTING.en.md)
 
 A local-first desktop workspace for Windows and macOS built with Avalonia and .NET. Organize product photos, process articles, keep a local document library, schedule tasks or turn a recurring workflow into a plugin. Your data stays on your machine, and agent tools such as WorkBuddy, Doubao, and Codex can build plugins directly.
 
-Current version: **v2.4.21** (2027-01-02). This release adds the bilingual release checklist and packaging/signing guide, documenting the twice-daily release cadence, dual-platform sync, and Mac/Windows packaging. Platform packages follow the release pages: macOS on [GitHub Releases](https://github.com/liulei0920a-eng/daxing-workbench/releases), Windows on [Gitee Releases](https://gitee.com/ldaxing/daxing-workbench/releases).
+Current version: **v2.4.22** (2027-01-02). This release links the official website [52agent.cn](https://52agent.cn): product overview, installer downloads and the documentation center, with installers synced on every update; the in-app Publishing → Source code menu now includes the official website. Platform packages follow the release pages: macOS on [GitHub Releases](https://github.com/liulei0920a-eng/daxing-workbench/releases), Windows on [Gitee Releases](https://gitee.com/ldaxing/daxing-workbench/releases).
 
 | Start here | What you can do |
 | --- | --- |

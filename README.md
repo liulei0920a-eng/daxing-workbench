@@ -1,10 +1,10 @@
 # 大星网络工作台 · Daxing Workbench
 
-**简体中文** · [English](README.en.md)　|　[插件市场](https://liulei0920a-eng.github.io/workbench-market/) · [开发插件](docs/plugins.md) · [贡献代码](CONTRIBUTING.md)
+**简体中文** · [English](README.en.md)　|　[官网](https://52agent.cn) · [插件市场](https://liulei0920a-eng.github.io/workbench-market/) · [开发插件](docs/plugins.md) · [贡献代码](CONTRIBUTING.md)
 
 一款面向 Windows 和 macOS 的本地优先桌面工作台。可以用它整理商品图片、处理图文、管理本地资料和定时任务，也可以把自己的业务流程做成插件。数据留在本机，安全可靠；WorkBuddy、豆包、Codex 等 Agent 工具都可以直接开发插件。
 
-当前版本 **v2.4.21**（2027-01-02）。本版新增双语发布检查清单与打包签名文档，完善每日两版更新、双平台同步与 Mac/Windows 打包发布流程。各平台安装包以发行版页面为准：macOS 见 [GitHub 发行版](https://github.com/liulei0920a-eng/daxing-workbench/releases)，Windows 见 [Gitee 发行版](https://gitee.com/ldaxing/daxing-workbench/releases)。
+当前版本 **v2.4.22**（2027-01-02）。本版接入官方网站 [52agent.cn](https://52agent.cn)：产品介绍、安装包下载与开发文档中心，安装包随每次更新同步；应用内「提交发布 → 开源仓库」菜单新增官网入口。各平台安装包以发行版页面为准：macOS 见 [GitHub 发行版](https://github.com/liulei0920a-eng/daxing-workbench/releases)，Windows 见 [Gitee 发行版](https://gitee.com/ldaxing/daxing-workbench/releases)。
 
 | 从哪里开始 | 可以做什么 |
 | --- | --- |

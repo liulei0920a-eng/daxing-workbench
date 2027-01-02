@@ -441,6 +441,8 @@
                                     Command="{Binding Release.OpenRepositoryCommand}" CommandParameter="github"/>
                             <Button Content="Gitee · ldaxing/daxing-workbench" HorizontalAlignment="Stretch"
                                     Command="{Binding Release.OpenRepositoryCommand}" CommandParameter="gitee"/>
+                            <Button Content="{DynamicResource Loc.OfficialWebsite}" HorizontalAlignment="Stretch"
+                                    Command="{Binding Release.OpenRepositoryCommand}" CommandParameter="website"/>
                           </StackPanel>
                         </Flyout>
                       </Button.Flyout>

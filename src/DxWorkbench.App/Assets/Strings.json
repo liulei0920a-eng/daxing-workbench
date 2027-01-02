@@ -240,6 +240,7 @@
   "ReadAndSearchLocalDeveloperDocumentation": ["打开「开发文档」页，本地看手册、搜索、跳在线资料库", "Read and search local developer documentation"],
   "Update": ["更新", "Update"],
   "OpenSourceRepositories": ["开源仓库", "Source code"],
+  "OfficialWebsite": ["官网 · 52agent.cn", "Official website · 52agent.cn"],
   "PullOpenSource": ["拉取源码", "Pull source"],
   "PullTheLatestSourceWithGit": ["只快进更新官方 GitHub 或 Gitee 仓库的 main 分支", "Fast-forward the main branch of the official GitHub or Gitee clone"],
   "SelectPublicClone": ["请在「开源仓库」克隆工作台，选择该仓库的 main 分支目录。", "Clone the project from Source code and select its main branch folder."],

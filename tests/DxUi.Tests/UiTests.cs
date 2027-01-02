@@ -852,12 +852,14 @@ public class UiTests
             flyout.ShowAt(button);
             Dispatcher.UIThread.RunJobs();
             var links = ((StackPanel)flyout.Content!).Children.OfType<Button>().ToList();
-            Assert.Equal(2, links.Count);
+            Assert.Equal(3, links.Count);
             Assert.All(links, b => Assert.Same(vm.Release.OpenRepositoryCommand, b.Command));
             Assert.Equal("https://github.com/liulei0920a-eng/daxing-workbench",
                 ReleasePanelViewModel.RepositoryUrl((string?)links[0].CommandParameter));
             Assert.Equal("https://gitee.com/ldaxing/daxing-workbench",
                 ReleasePanelViewModel.RepositoryUrl((string?)links[1].CommandParameter));
+            Assert.Equal("https://52agent.cn",
+                ReleasePanelViewModel.RepositoryUrl((string?)links[2].CommandParameter));
             flyout.Hide();
         }
         finally { window.Close(); }

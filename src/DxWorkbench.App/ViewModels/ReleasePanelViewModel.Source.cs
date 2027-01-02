@@ -95,6 +95,7 @@ public partial class ReleasePanelViewModel
     {
         "github" => "https://github.com/liulei0920a-eng/daxing-workbench",
         "gitee" => "https://gitee.com/ldaxing/daxing-workbench",
+        "website" => "https://52agent.cn",
         _ => throw new ArgumentException(nameof(provider))
     };
 
