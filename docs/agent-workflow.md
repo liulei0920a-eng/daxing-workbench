@@ -117,6 +117,8 @@ python tools/dev.py verify-release --manifest <release-manifest.json>
 ```
 
 上传脚本强制校验清单和干净源码树，源码或产物变化后必须重建。此检查不会上传、安装或覆盖正式程序。
+每版发布按 [release-checklist.md](release-checklist.md) 逐项执行：一个主题、补丁号 +1、
+门禁通过才推送、双平台哈希核对一致后再打包报告。
 
 Windows 发布时，`DailyCheckin-<版本>-manifest.json` 只签在线更新实际下载的 `code.zip`，
 没有代码包时才签完整 ZIP 分卷。附带手动安装器或可选分卷时，另发 `DailyCheckin-<版本>-manifest-full.json`
