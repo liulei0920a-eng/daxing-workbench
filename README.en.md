@@ -2,7 +2,9 @@
 
 [简体中文](README.md) · **English**　|　[Marketplace](https://liulei0920a-eng.github.io/workbench-market/) · [Build a plugin](docs/plugins.en.md) · [Contribute](CONTRIBUTING.en.md)
 
-A local-first desktop workspace for Windows and macOS built with Avalonia and .NET. Organize product photos, process articles, keep a local document library, schedule tasks or turn a recurring workflow into a plugin.
+A local-first desktop workspace for Windows and macOS built with Avalonia and .NET. Organize product photos, process articles, keep a local document library, schedule tasks or turn a recurring workflow into a plugin. Your data stays on your machine, and agent tools such as WorkBuddy, Doubao, and Codex can build plugins directly.
+
+Current version: **v2.4.21** (2027-01-02). This release adds the bilingual release checklist and packaging/signing guide, documenting the twice-daily release cadence, dual-platform sync, and Mac/Windows packaging. Platform packages follow the release pages: macOS on [GitHub Releases](https://github.com/liulei0920a-eng/daxing-workbench/releases), Windows on [Gitee Releases](https://gitee.com/ldaxing/daxing-workbench/releases).
 
 | Start here | What you can do |
 | --- | --- |
@@ -24,7 +26,7 @@ python3 tools/dev.py build
 python3 tools/dev.py run
 ```
 
-The first build downloads dependencies. The development profile and cache live under `.work`, separate from your installed app. Click **English** next to the version at the bottom right. Click **简体中文** to switch back. The app remembers your choice in the current data directory. Some runtime messages, backend errors and third-party content remain in their original language.
+The first build downloads dependencies. The development profile and cache live under `.work`, separate from your installed app. Bilingual mode is global: switch **English / 简体中文** from the top bar or the bottom-right status bar; on macOS the top entry lives in the View menu. The app remembers your choice in the current data directory. Some runtime messages, backend errors and third-party content remain in their original language.
 
 **First upgrade to v2.4.18**　The release signing key has changed. Install this release manually once, then resume in-app updates. Open Publishing → Source code to view GitHub and Gitee.
 
@@ -39,6 +41,8 @@ The public tree excludes the OCR model and character set. To enable recognition,
 Open the developer center in the marketplace, paste the [profit example](market/templates/profit.json) and preview the default inputs. Expected profit is CNY 25 with a 25% margin. You can install personal plugins locally. For distribution, send a PR to the [plugin community](https://github.com/liulei0920a-eng/workbench-market). Provide the UI, listing, permissions and usage guide in both Simplified Chinese and English.
 
 [Plugin development](docs/plugins.en.md) · [Agent Skill](skills/daxing-plugin-dev/SKILL.md) · [Submission guide](https://github.com/liulei0920a-eng/workbench-market/blob/main/README.en.md) · [RPC reference](docs/api.md)
+
+[Release Checklist](docs/release-checklist.en.md) · [Packaging and Signing Guide](docs/packaging-and-signing.en.md) · [Changelog](docs/CHANGELOG.md)
 
 ## Verify changes
 

@@ -1,5 +1,7 @@
 # 发布检查清单
 
+打包、签名与发布的详细流程见[打包与签名发布指南](packaging-and-signing.md)。
+
 每版一个主题，补丁号 +1。任何一步失败都停止：不提交、不推送、不发包，
 并在报告中写清失败步骤与下一步。不得把未运行的检查写成通过。
 
@@ -37,9 +39,10 @@ python tools/dev.py probe
 - macOS：`./build_mac.sh arm64`，产物为 `dist-mac/DailyCheckin-<版本>-arm64.dmg`
   与同目录的签名清单。
 - Windows：在 Windows 打包机上按现有链执行
-  `tools/build.py` → `tools/make_release.py` → `tools/make_installer.py`（NSIS）
-  → 签名 → `tools/publish_release.py`。打包机离线或通道未通时跳过并报告，
-  不假装完成。
+  `tools/build.py` → `tools/make_release.py`（签名清单，私钥默认读
+  `~/.workbuddy/dx-release-signing-key.pem` 或 `DXB_SIGNING_KEY`）→
+  `tools/make_installer.py`（NSIS）→ `tools/publish_release.py`。
+  打包机离线或通道未通时跳过并报告，不假装完成。
 - 产物不进源码仓库，按现有方式发布到 GitHub / Gitee Releases。
 - 发布前用清单校验产物：
 

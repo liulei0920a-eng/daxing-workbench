@@ -2,7 +2,9 @@
 
 **简体中文** · [English](README.en.md)　|　[插件市场](https://liulei0920a-eng.github.io/workbench-market/) · [开发插件](docs/plugins.md) · [贡献代码](CONTRIBUTING.md)
 
-一款面向 Windows 和 macOS 的本地优先桌面工作台。可以用它整理商品图片、处理图文、管理本地资料和定时任务，也可以把自己的业务流程做成插件。
+一款面向 Windows 和 macOS 的本地优先桌面工作台。可以用它整理商品图片、处理图文、管理本地资料和定时任务，也可以把自己的业务流程做成插件。数据留在本机，安全可靠；WorkBuddy、豆包、Codex 等 Agent 工具都可以直接开发插件。
+
+当前版本 **v2.4.21**（2027-01-02）。本版新增双语发布检查清单与打包签名文档，完善每日两版更新、双平台同步与 Mac/Windows 打包发布流程。各平台安装包以发行版页面为准：macOS 见 [GitHub 发行版](https://github.com/liulei0920a-eng/daxing-workbench/releases)，Windows 见 [Gitee 发行版](https://gitee.com/ldaxing/daxing-workbench/releases)。
 
 | 从哪里开始 | 可以做什么 |
 | --- | --- |
@@ -24,7 +26,7 @@ python3 tools/dev.py build
 python3 tools/dev.py run
 ```
 
-首次构建需要联网还原依赖。开发配置和缓存在 `.work` 下，与正式版隔离。启动后在右下角版本号旁点 **English**，再次点 **简体中文** 切回。语言偏好保存在当前数据目录。部分运行日志、后端错误和第三方内容保留原文。
+首次构建需要联网还原依赖。开发配置和缓存在 `.work` 下，与正式版隔离。双语模式全局可用：顶部与右下角状态栏均可切换 **English / 简体中文**，macOS 顶部入口位于「视图」菜单。语言偏好保存在当前数据目录。部分运行日志、后端错误和第三方内容保留原文。
 
 **v2.4.18 首次升级**　发布签名密钥已更换。旧版用户请从下方发行页手动安装一次，以后可继续在线更新。「提交发布 → 开源仓库」可查看 GitHub 与 Gitee 源码。
 
@@ -40,6 +42,7 @@ python3 tools/dev.py run
 
 - [插件开发指南](docs/plugins.md) · [Agent 开发 Skill](skills/daxing-plugin-dev/SKILL.md) · [社区模板与校验](market/README.md)
 - [架构与开发工作流](docs/agent-workflow.md) · [RPC 接口](docs/api.md) · [历史使用手册](docs/legacy-guide.md) · [更新记录](docs/CHANGELOG.md)
+- [发布检查清单](docs/release-checklist.md) · [打包与签名发布指南](docs/packaging-and-signing.md) · [安装与下载](docs/安装与下载.md)
 
 ## 验证
 

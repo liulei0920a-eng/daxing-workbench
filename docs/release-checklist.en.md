@@ -1,5 +1,8 @@
 # Release Checklist
 
+For the full packaging, signing, and publishing flow, see the
+[Packaging and Signing Guide](packaging-and-signing.en.md).
+
 One theme per release, patch version +1. If any step fails, stop: do not
 commit, push, or publish packages, and report the failed step and the next
 action. Never report a check that did not run as passed.
@@ -45,9 +48,11 @@ variables, or the user directory.
   `dist-mac/DailyCheckin-<version>-arm64.dmg` and the signed manifest in
   the same folder.
 - Windows: on the Windows packaging machine, run the existing chain
-  `tools/build.py` → `tools/make_release.py` → `tools/make_installer.py`
-  (NSIS) → signing → `tools/publish_release.py`. If the machine is offline
-  or unreachable, skip it and report that; do not pretend it finished.
+  `tools/build.py` → `tools/make_release.py` (signed manifest; the key
+  defaults to `~/.workbuddy/dx-release-signing-key.pem` or
+  `DXB_SIGNING_KEY`) → `tools/make_installer.py` (NSIS) →
+  `tools/publish_release.py`. If the machine is offline or unreachable,
+  skip it and report that; do not pretend it finished.
 - Artifacts do not go into the source repository; publish them through
   GitHub / Gitee Releases as today.
 - Verify artifacts against the manifest before publishing:

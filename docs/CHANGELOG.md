@@ -3,6 +3,7 @@
 ## v2.4.21 · 2027-01-02
 
 - 新增双语发布检查清单（docs/release-checklist.md / .en.md）：基线确认、推送前 build/test/probe 门禁、GitHub 与 Gitee 双平台同步核对、Mac/Windows 打包与签名清单校验、每版报告要素。Agent 工作流文档已链接该清单。
+- 文档完善（不单独升版）：新增双语打包与签名发布指南（docs/packaging-and-signing.md / .en.md），系统整理 Mac 打包、Windows 打包、清单签名与验签、双平台发布核对与每日两版门禁；README 中英同步更新当前版本、全局双语入口与文档链接。
 
 ## v2.4.20 · 2026-12-31
 
